@@ -33,6 +33,7 @@ import { AuditAdminModule } from './audit/audit-admin.module.js';
 import { TwitchAdminModule } from './twitch/twitch-admin.module.js';
 import { TwitchServiceModule } from './twitch/service/twitch-service.module.js';
 import { ShortenerModule } from './shortener/shortener.module.js';
+import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ShortenerModule } from './shortener/shortener.module.js';
     TwitchAdminModule,
     TwitchServiceModule,
     ShortenerModule,
+    YouTubeAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────

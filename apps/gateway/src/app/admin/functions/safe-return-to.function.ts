@@ -3,6 +3,7 @@ import { ADMIN_PATHS } from '../constants/index.js';
 const ALLOWED_PREFIXES: ReadonlyArray<string> = [
   ADMIN_PATHS.QUEUES,
   ADMIN_PATHS.TWITCH,
+  ADMIN_PATHS.YOUTUBE,
 ];
 
 export const safeReturnTo = (value: unknown): string => {

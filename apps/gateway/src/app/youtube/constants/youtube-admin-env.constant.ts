@@ -1,0 +1,3 @@
+export const YOUTUBE_ADMIN_ENV = {
+  REDIRECT_URI: 'YOUTUBE_REDIRECT_URI',
+} as const;

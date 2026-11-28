@@ -22,6 +22,12 @@ describe('safeReturnTo', () => {
     expect(safeReturnTo('/admin/twitch/connect')).toBe('/admin/twitch/connect');
   });
 
+  it('keeps paths inside the youtube admin', () => {
+    expect(safeReturnTo('/admin/youtube/connect')).toBe(
+      '/admin/youtube/connect',
+    );
+  });
+
   it.each([
     ['https://evil.example'],
     ['//evil.example'],
