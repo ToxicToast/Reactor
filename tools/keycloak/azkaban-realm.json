@@ -68,6 +68,7 @@
               "security.ban.manage",
               "audit.read",
               "twitch-bot.channel.manage",
+              "youtube.channel.manage",
               "twitch.stats.read",
               "twitch.webhook.manage",
               "shortener.link.write",
@@ -156,6 +157,14 @@
         {
           "name": "shortener.link.delete",
           "description": "Delete and restore short links"
+        },
+        {
+          "name": "youtube.channel.manage",
+          "description": "Connect and disconnect YouTube channels"
+        },
+        {
+          "name": "youtube.sync",
+          "description": "Synchronise channel, uploads and metrics from YouTube"
         }
       ]
     }

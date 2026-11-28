@@ -5,5 +5,6 @@ export * from './twitch-bot-grpc-client.constant.js';
 export * from './twitch-grpc-client.constant.js';
 export * from './shortener-grpc-client.constant.js';
 export * from './publisher-grpc-client.constant.js';
+export * from './youtube-grpc-client.constant.js';
 
 export * from './grpc-client-env.constant.js';
