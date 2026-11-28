@@ -10,6 +10,7 @@ import {
   SHORTENER_TOPIC_RETENTION_MS,
   SOCIAL_TOPIC_RETENTION_MS,
   WEBHOOK_TOPIC_RETENTION_MS,
+  YOUTUBE_TOPIC_RETENTION_MS,
 } from '@toxictoast/contracts-events';
 import {
   HealthModule,
@@ -45,6 +46,7 @@ import { AuditModule } from './audit.module.js';
         ...WEBHOOK_TOPIC_RETENTION_MS,
         ...SHORTENER_TOPIC_RETENTION_MS,
         ...SOCIAL_TOPIC_RETENTION_MS,
+        ...YOUTUBE_TOPIC_RETENTION_MS,
       },
     }),
     HealthModule.forRoot({ database: true }),
