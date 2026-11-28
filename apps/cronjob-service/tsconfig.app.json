@@ -36,6 +36,9 @@
     },
     {
       "path": "../../libs/contracts/grpc/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/events/tsconfig.lib.json"
     }
   ]
 }
