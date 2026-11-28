@@ -8,5 +8,6 @@ export const YOUTUBE_API = {
   /** list kostet unabhängig von der Zahl der parts eine Quota-Einheit */
   CHANNEL_PARTS: ['snippet', 'statistics', 'contentDetails'],
   PLAYLIST_ITEM_PARTS: ['contentDetails'],
-  VIDEO_PARTS: ['snippet', 'contentDetails', 'statistics'],
+  /** status für privacyStatus: nur öffentliche Videos zählen */
+  VIDEO_PARTS: ['snippet', 'contentDetails', 'statistics', 'status'],
 } as const;

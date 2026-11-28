@@ -74,6 +74,7 @@ describe('youtube mappers', () => {
           snippet: { title: 'Clip', publishedAt: '2026-11-01T10:00:00Z' },
           contentDetails: { duration: 'PT1M5S' },
           statistics: { viewCount: '490', likeCount: '12' },
+          status: { privacyStatus: 'public' },
         }),
       ).toEqual({
         video_id: 'abc',
@@ -87,11 +88,33 @@ describe('youtube mappers', () => {
     });
 
     it('skips videos without id or publish date', () => {
-      expect(videoFromApi({ snippet: { title: 'Clip' } })).toBeNull();
       expect(
-        videoFromApi({ id: 'abc', snippet: { title: 'Clip' } }),
+        videoFromApi({
+          snippet: { title: 'Clip' },
+          status: { privacyStatus: 'public' },
+        }),
+      ).toBeNull();
+      expect(
+        videoFromApi({
+          id: 'abc',
+          snippet: { title: 'Clip' },
+          status: { privacyStatus: 'public' },
+        }),
       ).toBeNull();
     });
+
+    it.each([['private'], ['unlisted'], [undefined]])(
+      'skips videos that are %p',
+      (privacyStatus) => {
+        expect(
+          videoFromApi({
+            id: 'abc',
+            snippet: { title: 'Clip', publishedAt: '2026-11-01T10:00:00Z' },
+            status: { privacyStatus },
+          }),
+        ).toBeNull();
+      },
+    );
   });
 
   describe('uploadsPlaylistOf', () => {
