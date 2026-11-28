@@ -35,6 +35,9 @@
       "path": "../../libs/contracts/proto/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/publisher/infrastructure/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/publisher/application/tsconfig.lib.json"
     },
     {

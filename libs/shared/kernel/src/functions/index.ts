@@ -12,3 +12,4 @@ export * from './stats-day-of.function.js';
 export * from './metrics-changed.function.js';
 export * from './normalize-scopes.function.js';
 export * from './missing-scopes.function.js';
+export * from './chunks-of.function.js';

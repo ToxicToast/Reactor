@@ -10,6 +10,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "import": "./src/testing/index.ts",
+      "default": "./src/testing/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "nx": {
@@ -17,9 +22,33 @@
     "tags": [
       "scope:youtube",
       "type:infrastructure"
-    ]
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/youtube/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/youtube/infrastructure/typeorm.data-source.ts libs/youtube/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/youtube/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/youtube/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/youtube/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/youtube/infrastructure/typeorm.data-source.ts"
+      },
+      "integration": {}
+    }
   },
-  "dependencies": {},
+  "dependencies": {
+    "@googleapis/youtube": "^40.1.0",
+    "@googleapis/youtubeanalytics": "^11.0.1",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@toxictoast/shared-types": "*",
+    "@toxictoast/youtube-application": "*",
+    "@toxictoast/youtube-domain": "*",
+    "google-auth-library": "^11.3.4",
+    "typeorm": "^1.1.2"
+  },
   "devDependencies": {
     "@toxictoast/contracts-events": "*",
     "@toxictoast/shared-social": "*"
