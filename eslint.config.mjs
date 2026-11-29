@@ -223,6 +223,33 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:publisher',
+              onlyDependOnLibsWithTags: [
+                'scope:publisher',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
+            {
+              sourceTag: 'scope:youtube',
+              onlyDependOnLibsWithTags: [
+                'scope:youtube',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
+            {
+              sourceTag: 'scope:instagram',
+              onlyDependOnLibsWithTags: [
+                'scope:instagram',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],

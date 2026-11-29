@@ -194,6 +194,21 @@
     },
     {
       "path": "./libs/shared/social"
+    },
+    {
+      "path": "./libs/instagram/domain"
+    },
+    {
+      "path": "./libs/instagram/application"
+    },
+    {
+      "path": "./libs/instagram/infrastructure"
+    },
+    {
+      "path": "./libs/instagram/api"
+    },
+    {
+      "path": "./apps/instagram-integration"
     }
   ],
   "compilerOptions": {}
