@@ -6,6 +6,7 @@ import {
 } from '@toxictoast/audit-infrastructure';
 import {
   EVENT_TOPICS,
+  INSTAGRAM_TOPIC_RETENTION_MS,
   SECURITY_TOPIC_RETENTION_MS,
   SHORTENER_TOPIC_RETENTION_MS,
   SOCIAL_TOPIC_RETENTION_MS,
@@ -47,6 +48,7 @@ import { AuditModule } from './audit.module.js';
         ...SHORTENER_TOPIC_RETENTION_MS,
         ...SOCIAL_TOPIC_RETENTION_MS,
         ...YOUTUBE_TOPIC_RETENTION_MS,
+        ...INSTAGRAM_TOPIC_RETENTION_MS,
       },
     }),
     HealthModule.forRoot({ database: true }),

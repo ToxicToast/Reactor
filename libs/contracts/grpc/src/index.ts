@@ -17,5 +17,7 @@ export * from './generated/publisher/v1/social_post.js';
 
 export * from './generated/youtube/v1/youtube.js';
 
+export * from './generated/instagram/v1/instagram.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';

@@ -20,5 +20,13 @@
       "type:api"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@toxictoast/contracts-grpc": "*",
+    "@toxictoast/instagram-application": "*",
+    "@toxictoast/instagram-domain": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-grpc": "*",
+    "@toxictoast/shared-kernel": "*"
+  }
 }

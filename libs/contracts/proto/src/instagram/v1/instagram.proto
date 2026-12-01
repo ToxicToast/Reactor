@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package instagram.v1;
+
+service InstagramService {
+  rpc StartInstagramAuthorization(StartInstagramAuthorizationRequest) returns (StartInstagramAuthorizationResponse);
+  rpc CompleteInstagramAuthorization(CompleteInstagramAuthorizationRequest) returns (CompleteInstagramAuthorizationResponse);
+  rpc ListInstagramAccounts(ListInstagramAccountsRequest) returns (ListInstagramAccountsResponse);
+  rpc DisconnectInstagramAccount(DisconnectInstagramAccountRequest) returns (DisconnectInstagramAccountResponse);
+  /** für den Cronjob: Follower und Beitragsanzahl */
+  rpc SyncInstagramAccount(SyncInstagramAccountRequest) returns (SyncInstagramAccountResponse);
+  /** für den Cronjob: alle Beiträge samt Kennzahlen */
+  rpc SyncInstagramPosts(SyncInstagramPostsRequest) returns (SyncInstagramPostsResponse);
+  /** für den Cronjob: die fälligen Beiträge aus publisher.v1.ListDuePosts */
+  rpc SyncInstagramPostMetrics(SyncInstagramPostMetricsRequest) returns (SyncInstagramPostMetricsResponse);
+}
+
+message InstagramAccount {
+  string id = 1;
+  string instagram_id = 2;
+  string username = 3;
+  string page_id = 4;
+  repeated string scopes = 5;
+  bool connected = 6;
+  string created_at = 7;
+  optional string updated_at = 8;
+}
+
+message StartInstagramAuthorizationRequest {
+  string state = 1;
+  string redirect_uri = 2;
+}
+
+message StartInstagramAuthorizationResponse {
+  string url = 1;
+}
+
+message CompleteInstagramAuthorizationRequest {
+  string code = 1;
+  string redirect_uri = 2;
+}
+
+message CompleteInstagramAuthorizationResponse {
+  InstagramAccount account = 1;
+}
+
+message ListInstagramAccountsRequest {}
+
+message ListInstagramAccountsResponse {
+  repeated InstagramAccount accounts = 1;
+}
+
+message DisconnectInstagramAccountRequest {
+  string id = 1;
+}
+
+message DisconnectInstagramAccountResponse {
+  InstagramAccount account = 1;
+}
+
+message SyncInstagramAccountRequest {}
+
+message SyncInstagramAccountResponse {
+  int32 observed = 1;
+}
+
+message SyncInstagramPostsRequest {}
+
+message SyncInstagramPostsResponse {
+  int32 observed = 1;
+}
+
+message SyncInstagramPostMetricsRequest {
+  repeated string remote_ids = 1;
+}
+
+message SyncInstagramPostMetricsResponse {
+  int32 observed = 1;
+  int32 failed = 2;
+}

@@ -69,3 +69,11 @@ export const YOUTUBE_PACKAGE = 'youtube.v1';
 export const YOUTUBE_PROTO_FILES = ['youtube/v1/youtube.proto'].map((file) =>
   join(PROTO_ROOT, file),
 );
+
+/* --------------------- */
+
+export const INSTAGRAM_PACKAGE = 'instagram.v1';
+
+export const INSTAGRAM_PROTO_FILES = ['instagram/v1/instagram.proto'].map(
+  (file) => join(PROTO_ROOT, file),
+);

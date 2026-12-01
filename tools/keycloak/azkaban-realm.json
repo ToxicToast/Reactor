@@ -69,6 +69,7 @@
               "audit.read",
               "twitch-bot.channel.manage",
               "youtube.channel.manage",
+              "instagram.account.manage",
               "twitch.stats.read",
               "twitch.webhook.manage",
               "shortener.link.write",
@@ -165,6 +166,14 @@
         {
           "name": "youtube.sync",
           "description": "Synchronise channel, uploads and metrics from YouTube"
+        },
+        {
+          "name": "instagram.account.manage",
+          "description": "Connect and disconnect Instagram accounts"
+        },
+        {
+          "name": "instagram.sync",
+          "description": "Synchronise account, posts and insights from Instagram"
         }
       ]
     }
