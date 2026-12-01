@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package tiktok.v1;
+
+service TikTokService {
+  rpc StartTikTokAuthorization(StartTikTokAuthorizationRequest) returns (StartTikTokAuthorizationResponse);
+  rpc CompleteTikTokAuthorization(CompleteTikTokAuthorizationRequest) returns (CompleteTikTokAuthorizationResponse);
+  rpc ListTikTokAccounts(ListTikTokAccountsRequest) returns (ListTikTokAccountsResponse);
+  rpc DisconnectTikTokAccount(DisconnectTikTokAccountRequest) returns (DisconnectTikTokAccountResponse);
+  /** für den Cronjob: Follower und Videoanzahl */
+  rpc SyncTikTokAccount(SyncTikTokAccountRequest) returns (SyncTikTokAccountResponse);
+  /** für den Cronjob: alle öffentlichen Videos samt Kennzahlen */
+  rpc SyncTikTokPosts(SyncTikTokPostsRequest) returns (SyncTikTokPostsResponse);
+  /** für den Cronjob: die fälligen Videos aus publisher.v1.ListDuePosts */
+  rpc SyncTikTokPostMetrics(SyncTikTokPostMetricsRequest) returns (SyncTikTokPostMetricsResponse);
+}
+
+message TikTokAccount {
+  string id = 1;
+  string open_id = 2;
+  string username = 3;
+  repeated string scopes = 4;
+  bool connected = 5;
+  string created_at = 6;
+  optional string updated_at = 7;
+}
+
+message StartTikTokAuthorizationRequest {
+  string state = 1;
+  string redirect_uri = 2;
+}
+
+message StartTikTokAuthorizationResponse {
+  string url = 1;
+}
+
+message CompleteTikTokAuthorizationRequest {
+  string code = 1;
+  string redirect_uri = 2;
+}
+
+message CompleteTikTokAuthorizationResponse {
+  TikTokAccount account = 1;
+}
+
+message ListTikTokAccountsRequest {}
+
+message ListTikTokAccountsResponse {
+  repeated TikTokAccount accounts = 1;
+}
+
+message DisconnectTikTokAccountRequest {
+  string id = 1;
+}
+
+message DisconnectTikTokAccountResponse {
+  TikTokAccount account = 1;
+}
+
+message SyncTikTokAccountRequest {}
+
+message SyncTikTokAccountResponse {
+  int32 observed = 1;
+}
+
+message SyncTikTokPostsRequest {}
+
+message SyncTikTokPostsResponse {
+  int32 observed = 1;
+}
+
+message SyncTikTokPostMetricsRequest {
+  repeated string remote_ids = 1;
+}
+
+message SyncTikTokPostMetricsResponse {
+  int32 observed = 1;
+  int32 failed = 2;
+}

@@ -7,5 +7,6 @@ export * from './shortener-grpc-client.constant.js';
 export * from './publisher-grpc-client.constant.js';
 export * from './youtube-grpc-client.constant.js';
 export * from './instagram-grpc-client.constant.js';
+export * from './tiktok-grpc-client.constant.js';
 
 export * from './grpc-client-env.constant.js';

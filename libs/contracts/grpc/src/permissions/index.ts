@@ -8,3 +8,4 @@ export * from './shortener-permission.constant.js';
 export * from './publisher-permission.constant.js';
 export * from './youtube-permission.constant.js';
 export * from './instagram-permission.constant.js';
+export * from './tiktok-permission.constant.js';
