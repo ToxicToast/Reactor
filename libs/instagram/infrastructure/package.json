@@ -10,6 +10,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "import": "./src/testing/index.ts",
+      "default": "./src/testing/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "nx": {
@@ -17,7 +22,28 @@
     "tags": [
       "scope:instagram",
       "type:infrastructure"
-    ]
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/instagram/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/instagram/infrastructure/typeorm.data-source.ts libs/instagram/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/instagram/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/instagram/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/instagram/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/instagram/infrastructure/typeorm.data-source.ts"
+      },
+      "integration": {}
+    }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/instagram-application": "*",
+    "@toxictoast/instagram-domain": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@toxictoast/shared-types": "*",
+    "typeorm": "^1.1.2"
+  }
 }
