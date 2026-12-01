@@ -2,7 +2,6 @@
   "name": "@toxictoast/tiktok-infrastructure",
   "version": "0.0.1",
   "private": true,
-  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -11,6 +10,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "import": "./src/testing/index.ts",
+      "default": "./src/testing/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "nx": {
@@ -18,7 +22,28 @@
     "tags": [
       "scope:tiktok",
       "type:infrastructure"
-    ]
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/tiktok/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/tiktok/infrastructure/typeorm.data-source.ts libs/tiktok/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/tiktok/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/tiktok/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/tiktok/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/tiktok/infrastructure/typeorm.data-source.ts"
+      },
+      "integration": {}
+    }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@toxictoast/shared-types": "*",
+    "@toxictoast/tiktok-application": "*",
+    "@toxictoast/tiktok-domain": "*",
+    "typeorm": "^1.1.2"
+  }
 }
