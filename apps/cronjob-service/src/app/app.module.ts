@@ -12,6 +12,7 @@ import { AuditJobsModule } from './audit/audit-jobs.module.js';
 import { BlogJobsModule } from './blog/blog-jobs.module.js';
 import { CronjobConfigModule } from './cronjob-config.module.js';
 import { defaultJobOptionsFromEnv } from './functions/index.js';
+import { InstagramJobsModule } from './instagram/instagram-jobs.module.js';
 import { SocialJobsModule } from './social/social-jobs.module.js';
 import { TwitchBotJobsModule } from './twitch-bot/twitch-bot-jobs.module.js';
 import { TwitchJobsModule } from './twitch/twitch-jobs.module.js';
@@ -41,6 +42,7 @@ import { YouTubeJobsModule } from './youtube/youtube-jobs.module.js';
     TwitchBotJobsModule,
     TwitchJobsModule,
     YouTubeJobsModule,
+    InstagramJobsModule,
     SocialJobsModule,
   ],
 })

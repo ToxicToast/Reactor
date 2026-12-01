@@ -4,10 +4,13 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import {
   GRPC_CLIENT_ENV,
+  INSTAGRAM_GRPC_CLIENT,
   PUBLISHER_GRPC_CLIENT,
   YOUTUBE_GRPC_CLIENT,
 } from '@toxictoast/contracts-grpc';
 import {
+  INSTAGRAM_PACKAGE,
+  INSTAGRAM_PROTO_FILES,
   PUBLISHER_PACKAGE,
   PUBLISHER_PROTO_FILES,
   YOUTUBE_PACKAGE,
@@ -36,6 +39,12 @@ import { SocialSchedules } from './social.schedules.js';
       package: YOUTUBE_PACKAGE,
       protoPath: YOUTUBE_PROTO_FILES,
       urlEnv: GRPC_CLIENT_ENV.YOUTUBE,
+    }),
+    GrpcClientModule.register({
+      name: INSTAGRAM_GRPC_CLIENT,
+      package: INSTAGRAM_PACKAGE,
+      protoPath: INSTAGRAM_PROTO_FILES,
+      urlEnv: GRPC_CLIENT_ENV.INSTAGRAM,
     }),
   ],
   providers: [SocialProcessor, SocialSchedules],

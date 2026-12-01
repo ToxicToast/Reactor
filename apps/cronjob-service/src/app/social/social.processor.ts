@@ -3,21 +3,24 @@ import { Inject, Logger } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { SocialPlatforms } from '@toxictoast/contracts-events';
 import {
+  INSTAGRAM_GRPC_CLIENT,
+  INSTAGRAM_SERVICE_NAME,
+  InstagramPermission,
   PUBLISHER_GRPC_CLIENT,
   PublisherPermission,
   SOCIAL_POST_SERVICE_NAME,
   YOU_TUBE_SERVICE_NAME,
   YOUTUBE_GRPC_CLIENT,
   YouTubePermission,
+  type InstagramServiceClient,
   type SocialPostServiceClient,
-  type SyncYouTubePostMetricsResponse,
   type YouTubeServiceClient,
 } from '@toxictoast/contracts-grpc';
 import type { DomainContext } from '@toxictoast/shared-kernel';
 import { GrpcServiceClient, TOKENS } from '@toxictoast/shared-nest';
 import { CorrelationContext } from '@toxictoast/shared-system';
 import type { Job } from 'bullmq';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { SystemJobProcessor } from '../common/processors/index.js';
 import { CRONJOB_TOKENS } from '../constants/index.js';
 import {
@@ -26,7 +29,10 @@ import {
   SocialJobs,
 } from './constants/index.js';
 import { remoteIdsOf } from './functions/index.js';
-import type { PostMetricsSyncResult } from './interfaces/index.js';
+import type {
+  PlatformMetricsSync,
+  PostMetricsSyncResult,
+} from './interfaces/index.js';
 
 /**
  * Fragt den publisher-service, welche Posts fällig sind, und verteilt sie an
@@ -38,10 +44,12 @@ export class SocialProcessor extends SystemJobProcessor {
   private readonly logger = new Logger(SocialProcessor.name);
   private readonly publisher: GrpcServiceClient<SocialPostServiceClient>;
   private readonly youtube: GrpcServiceClient<YouTubeServiceClient>;
+  private readonly instagram: GrpcServiceClient<InstagramServiceClient>;
 
   constructor(
     @Inject(PUBLISHER_GRPC_CLIENT) publisherGrpc: ClientGrpc,
     @Inject(YOUTUBE_GRPC_CLIENT) youtubeGrpc: ClientGrpc,
+    @Inject(INSTAGRAM_GRPC_CLIENT) instagramGrpc: ClientGrpc,
     @Inject(CRONJOB_TOKENS.ACTOR_ID) actorId: string,
     @Inject(TOKENS.DOMAIN_CONTEXT) ctx: DomainContext,
     correlations: CorrelationContext,
@@ -54,6 +62,10 @@ export class SocialProcessor extends SystemJobProcessor {
     this.youtube = new GrpcServiceClient<YouTubeServiceClient>(
       youtubeGrpc,
       YOU_TUBE_SERVICE_NAME,
+    );
+    this.instagram = new GrpcServiceClient<InstagramServiceClient>(
+      instagramGrpc,
+      INSTAGRAM_SERVICE_NAME,
     );
   }
 
@@ -74,29 +86,45 @@ export class SocialProcessor extends SystemJobProcessor {
       ),
     );
 
-    const youtube = await this.syncYouTube(
+    const youtube = await this.syncPlatform(
+      SocialPlatforms.YOUTUBE,
       remoteIdsOf(posts, SocialPlatforms.YOUTUBE),
+      (remoteIds) => {
+        return this.youtube.service.syncYouTubePostMetrics(
+          { remote_ids: remoteIds },
+          this.metadataFor([YouTubePermission.SYNC]),
+        );
+      },
     );
-    if (youtube.observed > 0 || youtube.failed > 0) {
-      this.logger.log(
-        `YouTube metrics: ${youtube.observed} observed, ${youtube.failed} failed`,
-      );
-    }
+    const instagram = await this.syncPlatform(
+      SocialPlatforms.INSTAGRAM,
+      remoteIdsOf(posts, SocialPlatforms.INSTAGRAM),
+      (remoteIds) => {
+        return this.instagram.service.syncInstagramPostMetrics(
+          { remote_ids: remoteIds },
+          this.metadataFor([InstagramPermission.SYNC]),
+        );
+      },
+    );
 
-    return { due: posts.length, youtube };
+    return { due: posts.length, youtube, instagram };
   }
 
-  private async syncYouTube(
+  /** ohne fällige Posts wird die Plattform gar nicht erst gefragt */
+  private async syncPlatform(
+    platform: string,
     remoteIds: Array<string>,
-  ): Promise<SyncYouTubePostMetricsResponse> {
+    sync: (remoteIds: Array<string>) => Observable<PlatformMetricsSync>,
+  ): Promise<PlatformMetricsSync> {
     if (remoteIds.length === 0) {
       return EMPTY_METRICS_SYNC;
     }
-    return firstValueFrom(
-      this.youtube.service.syncYouTubePostMetrics(
-        { remote_ids: remoteIds },
-        this.metadataFor([YouTubePermission.SYNC]),
-      ),
-    );
+    const response = await firstValueFrom(sync(remoteIds));
+    if (response.observed > 0 || response.failed > 0) {
+      this.logger.log(
+        `${platform} metrics: ${response.observed} observed, ${response.failed} failed`,
+      );
+    }
+    return response;
   }
 }

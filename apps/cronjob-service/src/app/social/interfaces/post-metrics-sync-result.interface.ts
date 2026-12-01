@@ -1,7 +1,8 @@
-import type { SyncYouTubePostMetricsResponse } from '@toxictoast/contracts-grpc';
+import type { PlatformMetricsSync } from './platform-metrics-sync.interface.js';
 
 export interface PostMetricsSyncResult {
   /** alle fälligen Posts, über alle Plattformen */
   readonly due: number;
-  readonly youtube: SyncYouTubePostMetricsResponse;
+  readonly youtube: PlatformMetricsSync;
+  readonly instagram: PlatformMetricsSync;
 }

@@ -13,6 +13,7 @@ const PUBLISHED_AT = '2026-11-27T18:00:00.000Z';
 describe('SocialProcessor', () => {
   let listDuePosts: jest.Mock;
   let syncYouTubePostMetrics: jest.Mock;
+  let syncInstagramPostMetrics: jest.Mock;
   let processor: SocialProcessor;
 
   beforeEach(() => {
@@ -30,6 +31,11 @@ describe('SocialProcessor', () => {
             published_at: PUBLISHED_AT,
           },
           {
+            platform: 'tiktok',
+            remote_id: 'clip-1',
+            published_at: PUBLISHED_AT,
+          },
+          {
             platform: 'youtube',
             remote_id: 'video-2',
             published_at: PUBLISHED_AT,
@@ -40,23 +46,30 @@ describe('SocialProcessor', () => {
     syncYouTubePostMetrics = jest
       .fn()
       .mockReturnValue(of({ observed: 1, failed: 1 }));
+    syncInstagramPostMetrics = jest
+      .fn()
+      .mockReturnValue(of({ observed: 1, failed: 0 }));
     const publisher = {
       getService: () => ({ listDuePosts }),
     } as unknown as ClientGrpc;
     const youtube = {
       getService: () => ({ syncYouTubePostMetrics }),
     } as unknown as ClientGrpc;
+    const instagram = {
+      getService: () => ({ syncInstagramPostMetrics }),
+    } as unknown as ClientGrpc;
     const ctx = { id: { generate: () => CID } } as unknown as DomainContext;
     processor = new SocialProcessor(
       publisher,
       youtube,
+      instagram,
       ACTOR_ID,
       ctx,
       new CorrelationContext(),
     );
   });
 
-  it('hands only the youtube posts to youtube', async () => {
+  it('hands each platform only its own posts', async () => {
     const result = await processor.process({
       name: 'post-metrics.sync',
     } as Job);
@@ -64,10 +77,17 @@ describe('SocialProcessor', () => {
     expect(syncYouTubePostMetrics.mock.calls[0][0]).toEqual({
       remote_ids: ['video-1', 'video-2'],
     });
-    expect(result).toEqual({ due: 3, youtube: { observed: 1, failed: 1 } });
+    expect(syncInstagramPostMetrics.mock.calls[0][0]).toEqual({
+      remote_ids: ['reel-1'],
+    });
+    expect(result).toEqual({
+      due: 4,
+      youtube: { observed: 1, failed: 1 },
+      instagram: { observed: 1, failed: 0 },
+    });
   });
 
-  it('does not call youtube when nothing is due there', async () => {
+  it('does not call a platform when nothing is due there', async () => {
     listDuePosts.mockReturnValue(of({ posts: [] }));
 
     const result = await processor.process({
@@ -75,7 +95,12 @@ describe('SocialProcessor', () => {
     } as Job);
 
     expect(syncYouTubePostMetrics).not.toHaveBeenCalled();
-    expect(result).toEqual({ due: 0, youtube: { observed: 0, failed: 0 } });
+    expect(syncInstagramPostMetrics).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      due: 0,
+      youtube: { observed: 0, failed: 0 },
+      instagram: { observed: 0, failed: 0 },
+    });
   });
 
   it('asks each service with only its own sync permission', async () => {
@@ -83,13 +108,18 @@ describe('SocialProcessor', () => {
 
     const publisherMetadata = listDuePosts.mock.calls[0][1] as Metadata;
     const youtubeMetadata = syncYouTubePostMetrics.mock.calls[0][1] as Metadata;
+    const instagramMetadata = syncInstagramPostMetrics.mock
+      .calls[0][1] as Metadata;
     expect(publisherMetadata.get('x-actor-permissions')).toEqual([
       'publisher.sync',
     ]);
     expect(youtubeMetadata.get('x-actor-permissions')).toEqual([
       'youtube.sync',
     ]);
-    expect(youtubeMetadata.get('x-actor-type')).toEqual(['system']);
+    expect(instagramMetadata.get('x-actor-permissions')).toEqual([
+      'instagram.sync',
+    ]);
+    expect(instagramMetadata.get('x-actor-type')).toEqual(['system']);
   });
 
   it('does not retry unknown jobs', async () => {
