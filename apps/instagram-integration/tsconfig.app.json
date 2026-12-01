@@ -20,5 +20,40 @@
     "eslint.config.js",
     "eslint.config.cjs",
     "eslint.config.mjs"
+  ],
+  "references": [
+    {
+      "path": "../../libs/shared/system/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/persistence/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/nest/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/kernel/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/events/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/proto/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/instagram/infrastructure/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/instagram/domain/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/instagram/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/instagram/api/tsconfig.lib.json"
+    }
   ]
 }

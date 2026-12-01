@@ -4,6 +4,10 @@
   "private": true,
   "nx": {
     "name": "instagram-integration",
+    "tags": [
+      "scope:instagram",
+      "type:app"
+    ],
     "targets": {
       "prune-lockfile": {
         "dependsOn": [
@@ -48,7 +52,10 @@
         ],
         "options": {
           "buildTarget": "instagram-integration:build",
-          "runBuildTargetDependencies": false
+          "runBuildTargetDependencies": false,
+          "runtimeArgs": [
+            "--env-file=apps/instagram-integration/.env"
+          ]
         },
         "configurations": {
           "development": {
@@ -63,18 +70,52 @@
         "options": {
           "passWithNoTests": true
         }
+      },
+      "docker-build": {
+        "dependsOn": [
+          "prune"
+        ],
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "command": "docker build -f apps/instagram-integration/Dockerfile -t {args.REGISTRY}/instagram-integration:{args.VERSION} -t {args.REGISTRY}/instagram-integration:latest apps/instagram-integration/dist"
+        }
+      },
+      "docker-push": {
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "parallel": false,
+          "commands": [
+            "docker push {args.REGISTRY}/instagram-integration:{args.VERSION}",
+            "docker push {args.REGISTRY}/instagram-integration:latest"
+          ]
+        }
       }
-    },
-    "tags": [
-      "scope:instagram",
-      "type:app"
-    ]
+    }
   },
   "dependencies": {
+    "@toxictoast/instagram-api": "*",
+    "@toxictoast/instagram-application": "*",
+    "@toxictoast/instagram-domain": "*",
+    "@toxictoast/instagram-infrastructure": "*",
+    "@toxictoast/contracts-proto": "*",
+    "@toxictoast/contracts-events": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-nest": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
     "reflect-metadata": "^0.2.0",
-    "tslib": "^2.3.0"
+    "rxjs": "^7.8.2",
+    "tslib": "^2.3.0",
+    "typeorm": "^1.1.2",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.0"
