@@ -21,6 +21,7 @@
     "serve:publisher": "nx serve publisher-service",
     "serve:youtube": "nx serve youtube-integration",
     "serve:instagram": "nx serve instagram-integration",
+    "serve:tiktok": "nx serve tiktok-integration",
     "prepare": "husky",
     "lint:staged": "lint-staged"
   },
