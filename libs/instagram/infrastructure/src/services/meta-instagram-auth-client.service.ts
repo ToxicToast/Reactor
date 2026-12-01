@@ -12,6 +12,7 @@ import {
 } from '../constants/index.js';
 import type {
   MetaAccessToken,
+  MetaBusiness,
   MetaGraphList,
   MetaInstagramUser,
   MetaPage,
@@ -21,13 +22,16 @@ import {
   grantedScopesOf,
   instagramPageOf,
   profileFromGraph,
+  uniquePagesOf,
 } from '../functions/index.js';
 import type { InstagramConfig } from '../interfaces/index.js';
 import type { MetaGraphClient } from './meta-graph-client.service.js';
 
 /**
  * Code → kurzlebiger User-Token → langlebiger User-Token → Page-Token der
- * einen Seite mit Instagram-Konto. Gespeichert wird nur der Page-Token.
+ * einen Seite mit Instagram-Konto. Seiten kommen über die eigene Rolle
+ * (/me/accounts) und über Business-Portfolios (owned_pages). Gespeichert
+ * wird nur der Page-Token; aus einem langlebigen User-Token läuft er nicht ab.
  */
 export class MetaInstagramAuthClient implements InstagramAuthClient {
   constructor(
@@ -68,24 +72,20 @@ export class MetaInstagramAuthClient implements InstagramAuthClient {
       {},
       longLived,
     );
-    const pages = await this.graph.get<MetaGraphList<MetaPage>>(
-      META_GRAPH_PATHS.ACCOUNTS,
-      { fields: META_GRAPH_FIELDS.PAGES.join(META_GRAPH.FIELD_SEPARATOR) },
-      longLived,
-    );
-    const page = instagramPageOf(pages.data ?? []);
-    const pageToken = page.access_token ?? '';
-    const instagramId = page.instagram_business_account?.id ?? '';
+    const page = instagramPageOf(await this.pages(longLived));
+    const pageId = page.id ?? '';
+    const pageToken =
+      page.access_token ?? (await this.pageToken(pageId, longLived));
 
     const user = await this.graph.get<MetaInstagramUser>(
-      instagramId,
+      page.instagram_business_account?.id ?? '',
       { fields: META_GRAPH_FIELDS.ACCOUNT.join(META_GRAPH.FIELD_SEPARATOR) },
       pageToken,
     );
 
     return {
       profile: profileFromGraph(user),
-      page_id: page.id ?? '',
+      page_id: pageId,
       token: {
         access_token: pageToken,
         refresh_token: null,
@@ -94,6 +94,51 @@ export class MetaInstagramAuthClient implements InstagramAuthClient {
         obtained_at: this.clock.now(),
       },
     };
+  }
+
+  private async pages(token: string): Promise<Array<MetaPage>> {
+    const own = await this.graph.get<MetaGraphList<MetaPage>>(
+      META_GRAPH_PATHS.ACCOUNTS,
+      { fields: META_GRAPH_FIELDS.PAGES.join(META_GRAPH.FIELD_SEPARATOR) },
+      token,
+    );
+    const businesses = await this.graph.get<MetaGraphList<MetaBusiness>>(
+      META_GRAPH_PATHS.BUSINESSES,
+      { fields: META_GRAPH_FIELDS.BUSINESSES.join(META_GRAPH.FIELD_SEPARATOR) },
+      token,
+    );
+
+    const pages: Array<MetaPage> = [...(own.data ?? [])];
+    for (const business of businesses.data ?? []) {
+      if (!business.id) {
+        continue;
+      }
+      const owned = await this.graph.get<MetaGraphList<MetaPage>>(
+        `${business.id}/${META_GRAPH_PATHS.OWNED_PAGES}`,
+        {
+          fields: META_GRAPH_FIELDS.OWNED_PAGES.join(
+            META_GRAPH.FIELD_SEPARATOR,
+          ),
+        },
+        token,
+      );
+      pages.push(...(owned.data ?? []));
+    }
+    return uniquePagesOf(pages);
+  }
+
+  private async pageToken(pageId: string, token: string): Promise<string> {
+    const page = await this.graph.get<MetaPage>(
+      pageId,
+      { fields: META_GRAPH_FIELDS.PAGE_TOKEN.join(META_GRAPH.FIELD_SEPARATOR) },
+      token,
+    );
+    if (!page.access_token) {
+      throw new ValidationError(
+        INSTAGRAM_INFRASTRUCTURE_MESSAGES.NO_PAGE_TOKEN,
+      );
+    }
+    return page.access_token;
   }
 
   private async userToken(code: string, redirectUri: string): Promise<string> {

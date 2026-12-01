@@ -19,6 +19,10 @@ export interface MetaPermission {
   readonly status?: string;
 }
 
+export interface MetaBusiness {
+  readonly id?: string;
+}
+
 export interface MetaPage {
   readonly id?: string;
   readonly name?: string;

@@ -1,4 +1,3 @@
-import { ValidationError } from '@toxictoast/shared-kernel';
 import { MetaGraphError } from '../errors/index.js';
 import { grantedScopesOf } from './granted-scopes-of.function.js';
 import { insightsFromGraph } from './insights-from-graph.function.js';
@@ -8,6 +7,7 @@ import { mediaFromGraph } from './media-from-graph.function.js';
 import { metaDateOf } from './meta-date-of.function.js';
 import { metaGraphErrorOf } from './meta-graph-error-of.function.js';
 import { profileFromGraph } from './profile-from-graph.function.js';
+import { uniquePagesOf } from './unique-pages-of.function.js';
 
 describe('instagram mappers', () => {
   it('reads meta timestamps without colon in the offset', () => {
@@ -31,26 +31,31 @@ describe('instagram mappers', () => {
       return {
         id,
         name,
-        access_token: `token-${id}`,
         ...(withInstagram
           ? { instagram_business_account: { id: `ig-${id}` } }
           : {}),
       };
     };
 
-    it('takes the one page with an instagram account', () => {
+    it('takes the one page with an instagram account, with or without page token', () => {
       expect(
         instagramPageOf([
-          page('1', 'Privat', false),
-          page('2', 'ToxicToast', true),
+          page('1', 'Celestial-Gate', false),
+          page('2', 'Toxictoast', true),
         ]).id,
       ).toBe('2');
     });
 
-    it('refuses when no page has an instagram account', () => {
+    it('says when no page was granted at all', () => {
       expect(() => {
-        return instagramPageOf([page('1', 'Privat', false)]);
-      }).toThrow(ValidationError);
+        return instagramPageOf([]);
+      }).toThrow('No Facebook page was granted');
+    });
+
+    it('names the pages when none has an instagram account', () => {
+      expect(() => {
+        return instagramPageOf([page('1', 'Celestial-Gate', false)]);
+      }).toThrow('Celestial-Gate');
     });
 
     it('names the pages when more than one has an instagram account', () => {
@@ -61,6 +66,16 @@ describe('instagram mappers', () => {
         ]);
       }).toThrow('Eins, Zwei');
     });
+  });
+
+  it('keeps a page once and prefers the one with a page token', () => {
+    expect(
+      uniquePagesOf([
+        { id: '1', name: 'Toxictoast' },
+        { id: '1', name: 'Toxictoast', access_token: 'page-token' },
+        { name: 'ohne id' },
+      ]),
+    ).toEqual([{ id: '1', name: 'Toxictoast', access_token: 'page-token' }]);
   });
 
   it('maps the profile', () => {

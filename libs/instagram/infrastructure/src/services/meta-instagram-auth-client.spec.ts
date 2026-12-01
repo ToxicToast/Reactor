@@ -4,8 +4,9 @@ import type { MetaFetch } from '../types/index.js';
 import { MetaGraphClient } from './meta-graph-client.service.js';
 import { MetaInstagramAuthClient } from './meta-instagram-auth-client.service.js';
 
-const NOW = new Date('2026-11-29T12:00:00Z');
+const NOW = new Date('2026-12-01T12:00:00Z');
 const REDIRECT = 'http://localhost:4000/admin/instagram/callback';
+const INSTAGRAM_ID = '17841405822304914';
 
 const json = (body: unknown, status = 200): Response => {
   return new Response(JSON.stringify(body), { status });
@@ -13,11 +14,13 @@ const json = (body: unknown, status = 200): Response => {
 
 describe('MetaInstagramAuthClient', () => {
   const calls: Array<{ url: URL; authorization: string | null }> = [];
+  let ownPages: Array<unknown> = [];
 
   const fakeFetch: MetaFetch = async (url, init) => {
     const headers = new Headers(init.headers);
     calls.push({ url, authorization: headers.get('Authorization') });
-    if (url.pathname.endsWith('/oauth/access_token')) {
+    const path = url.pathname;
+    if (path.endsWith('/oauth/access_token')) {
       if (url.searchParams.get('code') === 'kaputt') {
         return json({ error: { message: 'Invalid code', code: 100 } }, 400);
       }
@@ -27,28 +30,36 @@ describe('MetaInstagramAuthClient', () => {
           : 'short-user-token',
       });
     }
-    if (url.pathname.endsWith('/me/permissions')) {
+    if (path.endsWith('/me/permissions')) {
       return json({
         data: INSTAGRAM_SCOPES.map((permission) => {
           return { permission, status: 'granted' };
         }),
       });
     }
-    if (url.pathname.endsWith('/me/accounts')) {
+    if (path.endsWith('/me/accounts')) {
+      return json({ data: ownPages });
+    }
+    if (path.endsWith('/me/businesses')) {
+      return json({ data: [{ id: '900' }] });
+    }
+    if (path.endsWith('/900/owned_pages')) {
       return json({
         data: [
-          { id: '111', name: 'Privat', access_token: 'other' },
           {
             id: '222',
-            name: 'ToxicToast',
-            access_token: 'page-token',
-            instagram_business_account: { id: '17841405822304914' },
+            name: 'Toxictoast',
+            instagram_business_account: { id: INSTAGRAM_ID },
           },
+          { id: '333', name: 'Celestial-Gate' },
         ],
       });
     }
+    if (path.endsWith('/222')) {
+      return json({ id: '222', access_token: 'page-token' });
+    }
     return json({
-      id: '17841405822304914',
+      id: INSTAGRAM_ID,
       username: 'toxictoastttv',
       name: 'ToxicToast',
       followers_count: 80,
@@ -64,6 +75,7 @@ describe('MetaInstagramAuthClient', () => {
 
   beforeEach(() => {
     calls.length = 0;
+    ownPages = [];
   });
 
   it('builds the facebook login url with a code response', () => {
@@ -83,12 +95,12 @@ describe('MetaInstagramAuthClient', () => {
     });
   });
 
-  it('exchanges the code for the page token of the instagram page', async () => {
+  it('finds the page through the business portfolio and fetches its page token', async () => {
     const authorization = await client.exchangeCode('code-1', REDIRECT);
 
     expect(authorization).toEqual({
       profile: {
-        instagram_id: '17841405822304914',
+        instagram_id: INSTAGRAM_ID,
         username: 'toxictoastttv',
         name: 'ToxicToast',
         followers: 80,
@@ -103,6 +115,26 @@ describe('MetaInstagramAuthClient', () => {
         obtained_at: NOW,
       },
     });
+  });
+
+  it('uses the page token from /me/accounts without asking again', async () => {
+    ownPages = [
+      {
+        id: '222',
+        name: 'Toxictoast',
+        access_token: 'direct-page-token',
+        instagram_business_account: { id: INSTAGRAM_ID },
+      },
+    ];
+
+    const authorization = await client.exchangeCode('code-1', REDIRECT);
+
+    expect(authorization.token.access_token).toBe('direct-page-token');
+    expect(
+      calls.some((call) => {
+        return call.url.pathname.endsWith('/222');
+      }),
+    ).toBe(false);
   });
 
   it('reads the profile with the page token and never puts a token into the url', async () => {
