@@ -209,6 +209,21 @@
     },
     {
       "path": "./apps/instagram-integration"
+    },
+    {
+      "path": "./libs/tiktok/domain"
+    },
+    {
+      "path": "./libs/tiktok/application"
+    },
+    {
+      "path": "./libs/tiktok/infrastructure"
+    },
+    {
+      "path": "./libs/tiktok/api"
+    },
+    {
+      "path": "./apps/tiktok-integration"
     }
   ],
   "compilerOptions": {}

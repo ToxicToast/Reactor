@@ -250,6 +250,15 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:tiktok',
+              onlyDependOnLibsWithTags: [
+                'scope:tiktok',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],
