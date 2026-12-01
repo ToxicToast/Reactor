@@ -1,11 +1,14 @@
 import { Controller, Get, Inject, Query, Req, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import type { OAuthConnectOptions } from '../../admin/interfaces/index.js';
+import { oauthConnectOptions } from '../../admin/functions/index.js';
+import type {
+  OAuthAdminConfig,
+  OAuthConnectOptions,
+} from '../../admin/interfaces/index.js';
 import { OAuthConnectFlow } from '../../admin/services/index.js';
 import { GATEWAY_TOKENS } from '../../constants/index.js';
-import { twitchConnectOptions } from '../functions/index.js';
-import type { TwitchAdminConfig } from '../interfaces/index.js';
+import { TWITCH_OAUTH_PLATFORM } from '../constants/index.js';
 import { TwitchGateway } from '../twitch.gateway.js';
 
 @ApiExcludeController()
@@ -17,9 +20,9 @@ export class TwitchConnectController {
     private readonly flow: OAuthConnectFlow,
     private readonly twitch: TwitchGateway,
     @Inject(GATEWAY_TOKENS.TWITCH_ADMIN_CONFIG)
-    config: TwitchAdminConfig,
+    config: OAuthAdminConfig,
   ) {
-    this.options = twitchConnectOptions(config);
+    this.options = oauthConnectOptions(TWITCH_OAUTH_PLATFORM, config);
   }
 
   @Get('connect')

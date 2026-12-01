@@ -1,11 +1,14 @@
 import { Controller, Get, Inject, Query, Req, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import type { OAuthConnectOptions } from '../../admin/interfaces/index.js';
+import { oauthConnectOptions } from '../../admin/functions/index.js';
+import type {
+  OAuthAdminConfig,
+  OAuthConnectOptions,
+} from '../../admin/interfaces/index.js';
 import { OAuthConnectFlow } from '../../admin/services/index.js';
 import { GATEWAY_TOKENS } from '../../constants/index.js';
-import { youtubeConnectOptions } from '../functions/index.js';
-import type { YouTubeAdminConfig } from '../interfaces/index.js';
+import { YOUTUBE_OAUTH_PLATFORM } from '../constants/index.js';
 import { YouTubeGateway } from '../youtube.gateway.js';
 
 @ApiExcludeController()
@@ -17,9 +20,9 @@ export class YouTubeConnectController {
     private readonly flow: OAuthConnectFlow,
     private readonly youtube: YouTubeGateway,
     @Inject(GATEWAY_TOKENS.YOUTUBE_ADMIN_CONFIG)
-    config: YouTubeAdminConfig,
+    config: OAuthAdminConfig,
   ) {
-    this.options = youtubeConnectOptions(config);
+    this.options = oauthConnectOptions(YOUTUBE_OAUTH_PLATFORM, config);
   }
 
   @Get('connect')

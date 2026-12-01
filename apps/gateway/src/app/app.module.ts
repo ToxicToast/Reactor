@@ -24,6 +24,7 @@ import { HttpActorInterceptor } from './auth/interceptors/index.js';
 import { BlogModule } from './blog/blog.module.js';
 import { CorrelationMiddleware } from './correlation/middlewares/index.js';
 import { GrpcExceptionFilter } from './grpc/filters/index.js';
+import { InstagramAdminModule } from './instagram/instagram-admin.module.js';
 import { AccessReportModule } from './security/access-report.module.js';
 import { BanListModule } from './security/ban-list.module.js';
 import { IpBanHandler } from './security/consumers/index.js';
@@ -71,6 +72,7 @@ import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
     TwitchServiceModule,
     ShortenerModule,
     YouTubeAdminModule,
+    InstagramAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────

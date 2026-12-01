@@ -18,14 +18,12 @@ describe('safeReturnTo', () => {
     );
   });
 
-  it('keeps paths inside the twitch admin', () => {
-    expect(safeReturnTo('/admin/twitch/connect')).toBe('/admin/twitch/connect');
-  });
-
-  it('keeps paths inside the youtube admin', () => {
-    expect(safeReturnTo('/admin/youtube/connect')).toBe(
-      '/admin/youtube/connect',
-    );
+  it.each([
+    ['/admin/twitch/connect'],
+    ['/admin/youtube/connect'],
+    ['/admin/instagram/connect'],
+  ])('keeps the connect path %p', (path) => {
+    expect(safeReturnTo(path)).toBe(path);
   });
 
   it.each([

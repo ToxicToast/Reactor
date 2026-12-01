@@ -1,0 +1,3 @@
+export const INSTAGRAM_ADMIN_ENV = {
+  REDIRECT_URI: 'INSTAGRAM_REDIRECT_URI',
+} as const;

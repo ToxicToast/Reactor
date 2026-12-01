@@ -4,6 +4,7 @@ const ALLOWED_PREFIXES: ReadonlyArray<string> = [
   ADMIN_PATHS.QUEUES,
   ADMIN_PATHS.TWITCH,
   ADMIN_PATHS.YOUTUBE,
+  ADMIN_PATHS.INSTAGRAM,
 ];
 
 export const safeReturnTo = (value: unknown): string => {

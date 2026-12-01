@@ -7,4 +7,6 @@ export const ADMIN_PATHS = {
   TWITCH_CONNECT: '/admin/twitch/connect',
   YOUTUBE: '/admin/youtube',
   YOUTUBE_CONNECT: '/admin/youtube/connect',
+  INSTAGRAM: '/admin/instagram',
+  INSTAGRAM_CONNECT: '/admin/instagram/connect',
 } as const;
