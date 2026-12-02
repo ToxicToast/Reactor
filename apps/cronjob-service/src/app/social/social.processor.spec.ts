@@ -14,6 +14,7 @@ describe('SocialProcessor', () => {
   let listDuePosts: jest.Mock;
   let syncYouTubePostMetrics: jest.Mock;
   let syncInstagramPostMetrics: jest.Mock;
+  let syncTikTokPostMetrics: jest.Mock;
   let processor: SocialProcessor;
 
   beforeEach(() => {
@@ -49,6 +50,9 @@ describe('SocialProcessor', () => {
     syncInstagramPostMetrics = jest
       .fn()
       .mockReturnValue(of({ observed: 1, failed: 0 }));
+    syncTikTokPostMetrics = jest
+      .fn()
+      .mockReturnValue(of({ observed: 1, failed: 0 }));
     const publisher = {
       getService: () => ({ listDuePosts }),
     } as unknown as ClientGrpc;
@@ -58,11 +62,15 @@ describe('SocialProcessor', () => {
     const instagram = {
       getService: () => ({ syncInstagramPostMetrics }),
     } as unknown as ClientGrpc;
+    const tiktok = {
+      getService: () => ({ syncTikTokPostMetrics }),
+    } as unknown as ClientGrpc;
     const ctx = { id: { generate: () => CID } } as unknown as DomainContext;
     processor = new SocialProcessor(
       publisher,
       youtube,
       instagram,
+      tiktok,
       ACTOR_ID,
       ctx,
       new CorrelationContext(),
@@ -80,10 +88,14 @@ describe('SocialProcessor', () => {
     expect(syncInstagramPostMetrics.mock.calls[0][0]).toEqual({
       remote_ids: ['reel-1'],
     });
+    expect(syncTikTokPostMetrics.mock.calls[0][0]).toEqual({
+      remote_ids: ['clip-1'],
+    });
     expect(result).toEqual({
       due: 4,
       youtube: { observed: 1, failed: 1 },
       instagram: { observed: 1, failed: 0 },
+      tiktok: { observed: 1, failed: 0 },
     });
   });
 
@@ -96,10 +108,12 @@ describe('SocialProcessor', () => {
 
     expect(syncYouTubePostMetrics).not.toHaveBeenCalled();
     expect(syncInstagramPostMetrics).not.toHaveBeenCalled();
+    expect(syncTikTokPostMetrics).not.toHaveBeenCalled();
     expect(result).toEqual({
       due: 0,
       youtube: { observed: 0, failed: 0 },
       instagram: { observed: 0, failed: 0 },
+      tiktok: { observed: 0, failed: 0 },
     });
   });
 
@@ -110,6 +124,7 @@ describe('SocialProcessor', () => {
     const youtubeMetadata = syncYouTubePostMetrics.mock.calls[0][1] as Metadata;
     const instagramMetadata = syncInstagramPostMetrics.mock
       .calls[0][1] as Metadata;
+    const tiktokMetadata = syncTikTokPostMetrics.mock.calls[0][1] as Metadata;
     expect(publisherMetadata.get('x-actor-permissions')).toEqual([
       'publisher.sync',
     ]);
@@ -119,7 +134,8 @@ describe('SocialProcessor', () => {
     expect(instagramMetadata.get('x-actor-permissions')).toEqual([
       'instagram.sync',
     ]);
-    expect(instagramMetadata.get('x-actor-type')).toEqual(['system']);
+    expect(tiktokMetadata.get('x-actor-permissions')).toEqual(['tiktok.sync']);
+    expect(tiktokMetadata.get('x-actor-type')).toEqual(['system']);
   });
 
   it('does not retry unknown jobs', async () => {

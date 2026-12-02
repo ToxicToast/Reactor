@@ -9,11 +9,15 @@ import {
   PUBLISHER_GRPC_CLIENT,
   PublisherPermission,
   SOCIAL_POST_SERVICE_NAME,
+  TIK_TOK_SERVICE_NAME,
+  TIKTOK_GRPC_CLIENT,
+  TikTokPermission,
   YOU_TUBE_SERVICE_NAME,
   YOUTUBE_GRPC_CLIENT,
   YouTubePermission,
   type InstagramServiceClient,
   type SocialPostServiceClient,
+  type TikTokServiceClient,
   type YouTubeServiceClient,
 } from '@toxictoast/contracts-grpc';
 import type { DomainContext } from '@toxictoast/shared-kernel';
@@ -45,11 +49,13 @@ export class SocialProcessor extends SystemJobProcessor {
   private readonly publisher: GrpcServiceClient<SocialPostServiceClient>;
   private readonly youtube: GrpcServiceClient<YouTubeServiceClient>;
   private readonly instagram: GrpcServiceClient<InstagramServiceClient>;
+  private readonly tiktok: GrpcServiceClient<TikTokServiceClient>;
 
   constructor(
     @Inject(PUBLISHER_GRPC_CLIENT) publisherGrpc: ClientGrpc,
     @Inject(YOUTUBE_GRPC_CLIENT) youtubeGrpc: ClientGrpc,
     @Inject(INSTAGRAM_GRPC_CLIENT) instagramGrpc: ClientGrpc,
+    @Inject(TIKTOK_GRPC_CLIENT) tiktokGrpc: ClientGrpc,
     @Inject(CRONJOB_TOKENS.ACTOR_ID) actorId: string,
     @Inject(TOKENS.DOMAIN_CONTEXT) ctx: DomainContext,
     correlations: CorrelationContext,
@@ -66,6 +72,10 @@ export class SocialProcessor extends SystemJobProcessor {
     this.instagram = new GrpcServiceClient<InstagramServiceClient>(
       instagramGrpc,
       INSTAGRAM_SERVICE_NAME,
+    );
+    this.tiktok = new GrpcServiceClient<TikTokServiceClient>(
+      tiktokGrpc,
+      TIK_TOK_SERVICE_NAME,
     );
   }
 
@@ -106,8 +116,18 @@ export class SocialProcessor extends SystemJobProcessor {
         );
       },
     );
+    const tiktok = await this.syncPlatform(
+      SocialPlatforms.TIKTOK,
+      remoteIdsOf(posts, SocialPlatforms.TIKTOK),
+      (remoteIds) => {
+        return this.tiktok.service.syncTikTokPostMetrics(
+          { remote_ids: remoteIds },
+          this.metadataFor([TikTokPermission.SYNC]),
+        );
+      },
+    );
 
-    return { due: posts.length, youtube, instagram };
+    return { due: posts.length, youtube, instagram, tiktok };
   }
 
   /** ohne fällige Posts wird die Plattform gar nicht erst gefragt */

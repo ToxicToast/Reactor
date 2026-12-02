@@ -6,6 +6,7 @@ import {
   GRPC_CLIENT_ENV,
   INSTAGRAM_GRPC_CLIENT,
   PUBLISHER_GRPC_CLIENT,
+  TIKTOK_GRPC_CLIENT,
   YOUTUBE_GRPC_CLIENT,
 } from '@toxictoast/contracts-grpc';
 import {
@@ -13,6 +14,8 @@ import {
   INSTAGRAM_PROTO_FILES,
   PUBLISHER_PACKAGE,
   PUBLISHER_PROTO_FILES,
+  TIKTOK_PACKAGE,
+  TIKTOK_PROTO_FILES,
   YOUTUBE_PACKAGE,
   YOUTUBE_PROTO_FILES,
 } from '@toxictoast/contracts-proto';
@@ -45,6 +48,12 @@ import { SocialSchedules } from './social.schedules.js';
       package: INSTAGRAM_PACKAGE,
       protoPath: INSTAGRAM_PROTO_FILES,
       urlEnv: GRPC_CLIENT_ENV.INSTAGRAM,
+    }),
+    GrpcClientModule.register({
+      name: TIKTOK_GRPC_CLIENT,
+      package: TIKTOK_PACKAGE,
+      protoPath: TIKTOK_PROTO_FILES,
+      urlEnv: GRPC_CLIENT_ENV.TIKTOK,
     }),
   ],
   providers: [SocialProcessor, SocialSchedules],

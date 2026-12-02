@@ -5,4 +5,5 @@ export interface PostMetricsSyncResult {
   readonly due: number;
   readonly youtube: PlatformMetricsSync;
   readonly instagram: PlatformMetricsSync;
+  readonly tiktok: PlatformMetricsSync;
 }
