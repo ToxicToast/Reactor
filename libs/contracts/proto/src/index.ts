@@ -53,3 +53,35 @@ export const SHORTENER_PACKAGE = 'shortener.v1';
 export const SHORTENER_PROTO_FILES = ['shortener/v1/link.proto'].map((file) =>
   join(PROTO_ROOT, file),
 );
+
+/* --------------------- */
+
+export const PUBLISHER_PACKAGE = 'publisher.v1';
+
+export const PUBLISHER_PROTO_FILES = ['publisher/v1/social_post.proto'].map(
+  (file) => join(PROTO_ROOT, file),
+);
+
+/* --------------------- */
+
+export const YOUTUBE_PACKAGE = 'youtube.v1';
+
+export const YOUTUBE_PROTO_FILES = ['youtube/v1/youtube.proto'].map((file) =>
+  join(PROTO_ROOT, file),
+);
+
+/* --------------------- */
+
+export const INSTAGRAM_PACKAGE = 'instagram.v1';
+
+export const INSTAGRAM_PROTO_FILES = ['instagram/v1/instagram.proto'].map(
+  (file) => join(PROTO_ROOT, file),
+);
+
+/* --------------------- */
+
+export const TIKTOK_PACKAGE = 'tiktok.v1';
+
+export const TIKTOK_PROTO_FILES = ['tiktok/v1/tiktok.proto'].map((file) =>
+  join(PROTO_ROOT, file),
+);

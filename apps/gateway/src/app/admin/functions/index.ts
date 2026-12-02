@@ -5,3 +5,5 @@ export * from './safe-return-to.function.js';
 export * from './proxy-error-handler.function.js';
 export * from './admin-actor.function.js';
 export * from './missing-permission-message.function.js';
+export * from './oauth-admin-config-from-env.function.js';
+export * from './oauth-connect-options.function.js';

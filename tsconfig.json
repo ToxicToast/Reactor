@@ -161,6 +161,69 @@
     },
     {
       "path": "./libs/shared/geoip"
+    },
+    {
+      "path": "./libs/publisher/domain"
+    },
+    {
+      "path": "./libs/publisher/application"
+    },
+    {
+      "path": "./libs/publisher/infrastructure"
+    },
+    {
+      "path": "./libs/publisher/api"
+    },
+    {
+      "path": "./apps/publisher-service"
+    },
+    {
+      "path": "./libs/youtube/domain"
+    },
+    {
+      "path": "./libs/youtube/application"
+    },
+    {
+      "path": "./libs/youtube/infrastructure"
+    },
+    {
+      "path": "./libs/youtube/api"
+    },
+    {
+      "path": "./apps/youtube-integration"
+    },
+    {
+      "path": "./libs/shared/social"
+    },
+    {
+      "path": "./libs/instagram/domain"
+    },
+    {
+      "path": "./libs/instagram/application"
+    },
+    {
+      "path": "./libs/instagram/infrastructure"
+    },
+    {
+      "path": "./libs/instagram/api"
+    },
+    {
+      "path": "./apps/instagram-integration"
+    },
+    {
+      "path": "./libs/tiktok/domain"
+    },
+    {
+      "path": "./libs/tiktok/application"
+    },
+    {
+      "path": "./libs/tiktok/infrastructure"
+    },
+    {
+      "path": "./libs/tiktok/api"
+    },
+    {
+      "path": "./apps/tiktok-integration"
     }
   ],
   "compilerOptions": {}

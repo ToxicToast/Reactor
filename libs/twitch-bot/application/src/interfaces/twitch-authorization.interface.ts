@@ -1,7 +1,6 @@
-import type { TwitchToken } from './twitch-token.interface.js';
+import type { OAuthAuthorization } from '@toxictoast/shared-application';
 import type { TwitchUser } from './twitch-user.interface.js';
 
-export interface TwitchAuthorization {
+export interface TwitchAuthorization extends OAuthAuthorization {
   readonly user: TwitchUser;
-  readonly token: TwitchToken;
 }

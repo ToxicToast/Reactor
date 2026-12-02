@@ -1,10 +1,11 @@
+import { chunksOf } from '@toxictoast/shared-kernel';
 import type {
   TwitchLiveStream,
   TwitchStreamSource,
 } from '@toxictoast/twitch-bot-application';
 import type { TrackedChannel } from '@toxictoast/twitch-bot-domain';
 import { HELIX_LIMITS } from '../constants/index.js';
-import { chunksOf, streamFromHelix } from '../functions/index.js';
+import { streamFromHelix } from '../functions/index.js';
 import type { TwitchConnection } from './twitch-connection.service.js';
 
 export class TwurpleStreamSource implements TwitchStreamSource {

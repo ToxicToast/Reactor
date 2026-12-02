@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package youtube.v1;
+
+service YouTubeService {
+  rpc StartYouTubeAuthorization(StartYouTubeAuthorizationRequest) returns (StartYouTubeAuthorizationResponse);
+  rpc CompleteYouTubeAuthorization(CompleteYouTubeAuthorizationRequest) returns (CompleteYouTubeAuthorizationResponse);
+  rpc ListYouTubeChannels(ListYouTubeChannelsRequest) returns (ListYouTubeChannelsResponse);
+  rpc DisconnectYouTubeChannel(DisconnectYouTubeChannelRequest) returns (DisconnectYouTubeChannelResponse);
+  /** für den Cronjob: Abonnenten und Videoanzahl */
+  rpc SyncYouTubeAccount(SyncYouTubeAccountRequest) returns (SyncYouTubeAccountResponse);
+  /** für den Cronjob: alle Uploads samt Kennzahlen */
+  rpc SyncYouTubePosts(SyncYouTubePostsRequest) returns (SyncYouTubePostsResponse);
+  /** für den Cronjob: die fälligen Videos aus publisher.v1.ListDuePosts */
+  rpc SyncYouTubePostMetrics(SyncYouTubePostMetricsRequest) returns (SyncYouTubePostMetricsResponse);
+}
+
+message YouTubeChannel {
+  string id = 1;
+  string youtube_id = 2;
+  optional string handle = 3;
+  string title = 4;
+  repeated string scopes = 5;
+  bool connected = 6;
+  string created_at = 7;
+  optional string updated_at = 8;
+}
+
+message StartYouTubeAuthorizationRequest {
+  string state = 1;
+  string redirect_uri = 2;
+}
+
+message StartYouTubeAuthorizationResponse {
+  string url = 1;
+}
+
+message CompleteYouTubeAuthorizationRequest {
+  string code = 1;
+  string redirect_uri = 2;
+}
+
+message CompleteYouTubeAuthorizationResponse {
+  YouTubeChannel channel = 1;
+}
+
+message ListYouTubeChannelsRequest {}
+
+message ListYouTubeChannelsResponse {
+  repeated YouTubeChannel channels = 1;
+}
+
+message DisconnectYouTubeChannelRequest {
+  string id = 1;
+}
+
+message DisconnectYouTubeChannelResponse {
+  YouTubeChannel channel = 1;
+}
+
+message SyncYouTubeAccountRequest {}
+
+message SyncYouTubeAccountResponse {
+  int32 observed = 1;
+}
+
+message SyncYouTubePostsRequest {}
+
+message SyncYouTubePostsResponse {
+  int32 observed = 1;
+}
+
+message SyncYouTubePostMetricsRequest {
+  repeated string remote_ids = 1;
+}
+
+message SyncYouTubePostMetricsResponse {
+  int32 observed = 1;
+  int32 failed = 2;
+}

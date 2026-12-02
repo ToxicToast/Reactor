@@ -1,0 +1,3 @@
+export const TIKTOK_INTEGRATION_ENV = {
+  TOKEN_KEYRING_PREFIX: 'TIKTOK_TOKEN',
+} as const;

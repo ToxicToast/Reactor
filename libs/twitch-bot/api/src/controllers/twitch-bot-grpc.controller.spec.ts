@@ -1,7 +1,11 @@
 import { status } from '@grpc/grpc-js';
-import { DomainPersistence } from '@toxictoast/shared-application';
+import {
+  DomainPersistence,
+  StartOAuthUseCase,
+} from '@toxictoast/shared-application';
 import {
   ImmediateUnitOfWork,
+  InMemoryOAuthTokenStore,
   InMemoryOutbox,
 } from '@toxictoast/shared-application/testing';
 import { createFixedTestContext } from '@toxictoast/shared-kernel/testing';
@@ -17,7 +21,6 @@ import {
   ListChannelsUseCase,
   ListFriendsUseCase,
   RemoveFriendUseCase,
-  StartAuthorizationUseCase,
   SyncChattersUseCase,
   SyncClipsUseCase,
   SyncFollowersUseCase,
@@ -28,6 +31,7 @@ import {
   RefreshArchiveUseCase,
   SyncStreamsUseCase,
   SyncFollowerCountsUseCase,
+  TWITCH_BOT_SCOPES,
 } from '@toxictoast/twitch-bot-application';
 import {
   createTestContext,
@@ -41,7 +45,6 @@ import {
   InMemoryPublishedClipLedger,
   InMemoryTwitchChannelRepository,
   InMemoryTwitchFriendRepository,
-  InMemoryTwitchTokenStore,
   RecordingTwitchEventSubscriber,
   twitchChannelAnemic,
   FakeTwitchVideoSource,
@@ -71,7 +74,7 @@ describe('TwitchBotGrpcController', () => {
     const channels = new InMemoryTwitchChannelRepository();
     const friends = new InMemoryTwitchFriendRepository();
     const tracked = new TrackedChannels(channels, friends);
-    const tokens = new InMemoryTwitchTokenStore();
+    const tokens = new InMemoryOAuthTokenStore();
     const subscriber = new RecordingTwitchEventSubscriber();
     const outbox = new InMemoryOutbox();
     const uow = new ImmediateUnitOfWork();
@@ -107,7 +110,7 @@ describe('TwitchBotGrpcController', () => {
 
     actors = new TestActorProvider(testActor(['twitch-bot.channel.manage']));
     controller = new TwitchBotGrpcController(
-      new StartAuthorizationUseCase(auth),
+      new StartOAuthUseCase(auth, TWITCH_BOT_SCOPES),
       new CompleteAuthorizationUseCase(
         factory,
         channels,

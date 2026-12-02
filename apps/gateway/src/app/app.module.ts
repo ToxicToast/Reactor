@@ -24,6 +24,7 @@ import { HttpActorInterceptor } from './auth/interceptors/index.js';
 import { BlogModule } from './blog/blog.module.js';
 import { CorrelationMiddleware } from './correlation/middlewares/index.js';
 import { GrpcExceptionFilter } from './grpc/filters/index.js';
+import { InstagramAdminModule } from './instagram/instagram-admin.module.js';
 import { AccessReportModule } from './security/access-report.module.js';
 import { BanListModule } from './security/ban-list.module.js';
 import { IpBanHandler } from './security/consumers/index.js';
@@ -33,6 +34,8 @@ import { AuditAdminModule } from './audit/audit-admin.module.js';
 import { TwitchAdminModule } from './twitch/twitch-admin.module.js';
 import { TwitchServiceModule } from './twitch/service/twitch-service.module.js';
 import { ShortenerModule } from './shortener/shortener.module.js';
+import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
+import { TikTokAdminModule } from './tiktok/tiktok-admin.module.js';
 
 @Module({
   imports: [
@@ -69,6 +72,9 @@ import { ShortenerModule } from './shortener/shortener.module.js';
     TwitchAdminModule,
     TwitchServiceModule,
     ShortenerModule,
+    YouTubeAdminModule,
+    InstagramAdminModule,
+    TikTokAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────

@@ -1,0 +1,3 @@
+export const YOUTUBE_INTEGRATION_ENV = {
+  TOKEN_KEYRING_PREFIX: 'YOUTUBE_TOKEN',
+} as const;

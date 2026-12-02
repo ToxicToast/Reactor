@@ -1,0 +1,123 @@
+{
+  "name": "@toxictoast/youtube-integration",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "youtube-integration",
+    "tags": [
+      "scope:youtube",
+      "type:app"
+    ],
+    "targets": {
+      "prune-lockfile": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "executor": "@nx/js:prune-lockfile",
+        "outputs": [
+          "{workspaceRoot}/apps/youtube-integration/dist/package.json",
+          "{workspaceRoot}/apps/youtube-integration/dist/package-lock.json"
+        ],
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "copy-workspace-modules": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "outputs": [
+          "{workspaceRoot}/apps/youtube-integration/dist/workspace_modules"
+        ],
+        "executor": "@nx/js:copy-workspace-modules",
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "prune": {
+        "dependsOn": [
+          "prune-lockfile",
+          "copy-workspace-modules"
+        ],
+        "executor": "nx:noop"
+      },
+      "serve": {
+        "continuous": true,
+        "executor": "@nx/js:node",
+        "defaultConfiguration": "development",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "buildTarget": "youtube-integration:build",
+          "runBuildTargetDependencies": false,
+          "runtimeArgs": [
+            "--env-file=apps/youtube-integration/.env"
+          ]
+        },
+        "configurations": {
+          "development": {
+            "buildTarget": "youtube-integration:build:development"
+          },
+          "production": {
+            "buildTarget": "youtube-integration:build:production"
+          }
+        }
+      },
+      "test": {
+        "options": {
+          "passWithNoTests": true
+        }
+      },
+      "docker-build": {
+        "dependsOn": [
+          "prune"
+        ],
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "command": "docker build -f apps/youtube-integration/Dockerfile -t {args.REGISTRY}/youtube-integration:{args.VERSION} -t {args.REGISTRY}/youtube-integration:latest apps/youtube-integration/dist"
+        }
+      },
+      "docker-push": {
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "parallel": false,
+          "commands": [
+            "docker push {args.REGISTRY}/youtube-integration:{args.VERSION}",
+            "docker push {args.REGISTRY}/youtube-integration:latest"
+          ]
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@toxictoast/youtube-api": "*",
+    "@toxictoast/youtube-application": "*",
+    "@toxictoast/youtube-domain": "*",
+    "@toxictoast/youtube-infrastructure": "*",
+    "@toxictoast/contracts-proto": "*",
+    "@toxictoast/contracts-events": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-nest": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.3.0",
+    "typeorm": "^1.1.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.0.0"
+  }
+}
