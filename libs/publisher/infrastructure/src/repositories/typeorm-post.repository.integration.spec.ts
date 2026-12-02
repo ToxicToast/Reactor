@@ -19,6 +19,7 @@ const post = (remoteId: string, overrides: Partial<Post> = {}): Post => {
     account_remote_id: 'channel-1',
     url: `https://www.youtube.com/shorts/${remoteId}`,
     title: 'Der Flamer war vielleicht eine dumme Idee',
+    caption: 'Der Flamer war vielleicht eine dumme Idee #warhammer',
     published_at: ago(HOUR),
     duration_seconds: 42.5,
     origin: PostOrigins.IMPORTED,

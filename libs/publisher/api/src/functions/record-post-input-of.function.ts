@@ -7,14 +7,15 @@ import { postMetricsOf } from './post-metrics-of.function.js';
 /** importiert ist der Normalfall; einen vom Publisher veröffentlichten Post lässt das Repository unberührt */
 export const recordPostInputOf = (event: PayloadReader): RecordPostInput => {
   const payload = event.record('payload');
-  const title = payload.nullableString('title');
+  const text = payload.nullableString('title');
   return {
     post: {
       platform: platformOf(payload),
       remote_id: payload.string('remote_id'),
       account_remote_id: payload.string('account_remote_id'),
       url: payload.string('url'),
-      title: title === null ? null : truncateText(title, POST_LIMITS.TITLE_MAX),
+      title: text === null ? null : truncateText(text, POST_LIMITS.TITLE_MAX),
+      caption: text,
       published_at: payload.date('published_at'),
       duration_seconds: payload.nullableNumber('duration_seconds'),
       origin: PostOrigins.IMPORTED,
