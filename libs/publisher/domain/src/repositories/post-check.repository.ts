@@ -6,4 +6,6 @@ export interface PostCheckRepository {
   save(check: PostCheck): Promise<void>;
   /** alle Posts mit weniger als maxFailures Fehlversuchen; noch nie abgefragte vorneweg, dann die älteste Abfrage zuerst */
   candidates(maxFailures: number): Promise<Array<DuePost>>;
+  /** die Abfragestände dieser Posts; nie abgefragte fehlen */
+  findMany(posts: ReadonlyArray<PostRef>): Promise<Array<PostCheck>>;
 }

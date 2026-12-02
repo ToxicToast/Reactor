@@ -126,4 +126,77 @@ describe('Publisher post repositories', () => {
     ]);
     expect(due[0].checked_at).toBeNull();
   });
+
+  it('matches posts by platform and publication range, newest first', async () => {
+    await posts.save(post('old', { published_at: ago(48 * HOUR) }));
+    await posts.save(post('new', { published_at: ago(HOUR) }));
+    await posts.save(
+      post('reel', { platform: 'instagram', published_at: ago(HOUR) }),
+    );
+
+    const found = await posts.matching({
+      platform: 'youtube',
+      account_remote_id: null,
+      published_from: ago(72 * HOUR),
+      published_to: NOW,
+    });
+
+    expect(found.map((entry) => entry.remote_id)).toEqual(['new', 'old']);
+    expect(
+      await posts.matching({
+        platform: null,
+        account_remote_id: null,
+        published_from: ago(2 * HOUR),
+        published_to: null,
+      }),
+    ).toHaveLength(2);
+  });
+
+  it('reads the history of several posts at once, oldest first', async () => {
+    const first = { platform: 'youtube' as const, remote_id: 'video-1' };
+    const second = { platform: 'instagram' as const, remote_id: 'reel-1' };
+    const other = { platform: 'youtube' as const, remote_id: 'video-9' };
+    await snapshots.record({
+      post: first,
+      observed_at: NOW,
+      metrics: metrics(),
+    });
+    await snapshots.record({
+      post: second,
+      observed_at: ago(HOUR),
+      metrics: metrics({ views: 7 }),
+    });
+    await snapshots.record({
+      post: other,
+      observed_at: NOW,
+      metrics: metrics(),
+    });
+
+    const history = await snapshots.history([first, second]);
+
+    expect(history.map((entry) => entry.post.remote_id)).toEqual([
+      'reel-1',
+      'video-1',
+    ]);
+    expect(await snapshots.history([])).toEqual([]);
+  });
+
+  it('finds the checks of several posts at once', async () => {
+    const checked = { platform: 'youtube' as const, remote_id: 'checked' };
+    await checks.save({
+      post: checked,
+      checked_at: NOW,
+      failures: 0,
+      last_error: null,
+    });
+
+    const found = await checks.findMany([
+      checked,
+      { platform: 'youtube', remote_id: 'never' },
+    ]);
+
+    expect(found).toEqual([
+      { post: checked, checked_at: NOW, failures: 0, last_error: null },
+    ]);
+  });
 });

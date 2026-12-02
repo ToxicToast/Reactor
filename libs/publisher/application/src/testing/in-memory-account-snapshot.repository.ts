@@ -21,4 +21,8 @@ export class InMemoryAccountSnapshotRepository
   async record(snapshot: AccountSnapshot): Promise<void> {
     this.append(snapshot);
   }
+
+  async history(account: AccountRef): Promise<Array<AccountSnapshot>> {
+    return this.historyFor([account]);
+  }
 }

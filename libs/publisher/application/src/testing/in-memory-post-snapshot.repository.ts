@@ -21,4 +21,8 @@ export class InMemoryPostSnapshotRepository
   async record(snapshot: PostSnapshot): Promise<void> {
     this.append(snapshot);
   }
+
+  async history(posts: ReadonlyArray<PostRef>): Promise<Array<PostSnapshot>> {
+    return this.historyFor(posts);
+  }
 }

@@ -15,6 +15,7 @@ import { REF_COLUMNS } from '../constants/index.js';
 import type { DuePostRow, PostCheckRow } from '../interfaces/index.js';
 import { PostCheckMapper } from '../mappers/index.js';
 import { PostCheckSchema, PostSchema } from '../schemas/index.js';
+import { whereRefsIn } from '../functions/index.js';
 
 export class TypeOrmPostCheckRepository
   extends TypeOrmTableRepository<PostCheckRow>
@@ -36,6 +37,18 @@ export class TypeOrmPostCheckRepository
 
   async save(check: PostCheck): Promise<void> {
     await this.repository().upsert(this.mapper.toRow(check), [...REF_COLUMNS]);
+  }
+
+  async findMany(posts: ReadonlyArray<PostRef>): Promise<Array<PostCheck>> {
+    if (posts.length === 0) {
+      return [];
+    }
+    const rows = await whereRefsIn(
+      this.repository().createQueryBuilder('c'),
+      'c',
+      posts,
+    ).getMany();
+    return rows.map((row) => this.mapper.toCheck(row));
   }
 
   async candidates(maxFailures: number): Promise<Array<DuePost>> {

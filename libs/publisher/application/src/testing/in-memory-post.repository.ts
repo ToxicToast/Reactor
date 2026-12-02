@@ -27,20 +27,32 @@ export class InMemoryPostRepository implements PostRepository {
     limit: number,
     offset = 0,
   ): Promise<Array<Post>> {
+    return (await this.matching(filter)).slice(offset, offset + limit);
+  }
+
+  async matching(filter: PostFilter): Promise<Array<Post>> {
     return [...this.items.values()]
       .filter((post) => {
-        return (
-          (filter.platform === null || post.platform === filter.platform) &&
-          (filter.account_remote_id === null ||
-            post.account_remote_id === filter.account_remote_id)
-        );
+        return this.matches(post, filter);
       })
-      .sort((a, b) => b.published_at.getTime() - a.published_at.getTime())
-      .slice(offset, offset + limit);
+      .sort((a, b) => b.published_at.getTime() - a.published_at.getTime());
   }
 
   /** nur für Tests; das echte Repository kennt keinen Rückgabewert dafür */
   all(): Array<Post> {
     return [...this.items.values()];
+  }
+
+  private matches(post: Post, filter: PostFilter): boolean {
+    const published = post.published_at.getTime();
+    return (
+      (filter.platform === null || post.platform === filter.platform) &&
+      (filter.account_remote_id === null ||
+        post.account_remote_id === filter.account_remote_id) &&
+      (filter.published_from === null ||
+        published >= filter.published_from.getTime()) &&
+      (filter.published_to === null ||
+        published < filter.published_to.getTime())
+    );
   }
 }

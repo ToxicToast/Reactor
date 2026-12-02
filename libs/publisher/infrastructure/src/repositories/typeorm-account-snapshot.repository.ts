@@ -29,4 +29,14 @@ export class TypeOrmAccountSnapshotRepository
   record(snapshot: AccountSnapshot): Promise<void> {
     return this.insertRow(this.mapper.toRow(snapshot));
   }
+
+  async history(account: AccountRef): Promise<Array<AccountSnapshot>> {
+    const rows = await this.repository()
+      .createQueryBuilder('s')
+      .where('s.platform = :platform', { platform: account.platform })
+      .andWhere('s.remote_id = :remoteId', { remoteId: account.remote_id })
+      .orderBy('s.observed_at', 'ASC')
+      .getMany();
+    return rows.map((row) => this.mapper.toSnapshot(row));
+  }
 }
