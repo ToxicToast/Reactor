@@ -46,3 +46,9 @@ export interface PostReportPage {
   readonly total: number;
   readonly items: Array<PostReport>;
 }
+
+export interface GetPostPatternsInput {
+  readonly filter: PostFilter;
+  /** welches Fenster und welche Kennzahl ausgewertet wird */
+  readonly measure: PostReportSort;
+}

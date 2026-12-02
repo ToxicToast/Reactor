@@ -16,6 +16,7 @@ import { GetAccountTimelineUseCase } from './get-account-timeline.usecase.js';
 import { GetPostReportUseCase } from './get-post-report.usecase.js';
 import { ListPostReportsUseCase } from './list-post-reports.usecase.js';
 import { ListReportAccountsUseCase } from './list-report-accounts.usecase.js';
+import { GetPostPatternsUseCase } from './get-post-patterns.usecase.js';
 
 const after = (published: Date, ms: number): Date => {
   return new Date(published.getTime() + ms);
@@ -140,5 +141,22 @@ describe('Report queries', () => {
     expect(result.value.windows.h24?.metrics.views).toBe(80);
     expect(result.value.snapshots).toHaveLength(1);
     expect(result.value.check?.failures).toBe(0);
+  });
+
+  it('groups the chosen measure into patterns', async () => {
+    const published = new Date(TEST_NOW.getTime() - 50 * TIME_MS.DAY);
+    await measured('video-1', published, 80);
+    await measured('video-2', published, 120);
+
+    const result = await new GetPostPatternsUseCase(
+      posts,
+      new PostReportReader(snapshots, checks),
+    ).execute({
+      filter: NO_FILTER,
+      measure: { window: 'total', metric: 'views' },
+    });
+
+    const busy = result.value.weekday.find((bucket) => bucket.posts > 0);
+    expect(busy).toMatchObject({ posts: 2, measured: 2, average: 100 });
   });
 });

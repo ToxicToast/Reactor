@@ -12,3 +12,7 @@ export * from './post-report-metrics.interface.js';
 export * from './post-total-metrics.interface.js';
 export * from './post-windows.interface.js';
 export * from './post-report-sort.interface.js';
+export * from './local-time.interface.js';
+export * from './pattern-bucket.interface.js';
+export * from './pattern-entry.interface.js';
+export * from './post-patterns.interface.js';
