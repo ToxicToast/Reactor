@@ -1,6 +1,6 @@
-import type { PostRef } from '@toxictoast/publisher-domain';
+import { refKeyOf, type PostRef } from '@toxictoast/publisher-domain';
 
-/** PostRef und AccountRef haben dieselbe Form; der Schlüssel gilt für beide */
+/** für die In-Memory-Ablagen; derselbe Schlüssel wie im Report */
 export const refKey = (ref: PostRef): string => {
-  return `${ref.platform}:${ref.remote_id}`;
+  return refKeyOf(ref);
 };

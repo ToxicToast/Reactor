@@ -74,7 +74,8 @@
               "twitch.webhook.manage",
               "shortener.link.write",
               "shortener.link.delete",
-              "tiktok.account.manage"
+              "tiktok.account.manage",
+              "publisher.report.read"
             ]
           }
         }
@@ -183,6 +184,10 @@
         {
           "name": "tiktok.sync",
           "description": "Synchronise account, videos and metrics from TikTok"
+        },
+        {
+          "name": "publisher.report.read",
+          "description": "Read reports on accounts, posts and patterns"
         }
       ]
     }

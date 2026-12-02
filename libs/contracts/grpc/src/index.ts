@@ -14,6 +14,7 @@ export * from './generated/twitch/v1/twitch.js';
 export * from './generated/shortener/v1/link.js';
 
 export * from './generated/publisher/v1/social_post.js';
+export * from './generated/publisher/v1/report.js';
 
 export * from './generated/youtube/v1/youtube.js';
 

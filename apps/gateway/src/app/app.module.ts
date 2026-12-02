@@ -36,6 +36,7 @@ import { TwitchServiceModule } from './twitch/service/twitch-service.module.js';
 import { ShortenerModule } from './shortener/shortener.module.js';
 import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
 import { TikTokAdminModule } from './tiktok/tiktok-admin.module.js';
+import { ReportsAdminModule } from './reports/reports-admin.module.js';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { TikTokAdminModule } from './tiktok/tiktok-admin.module.js';
     YouTubeAdminModule,
     InstagramAdminModule,
     TikTokAdminModule,
+    ReportsAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────

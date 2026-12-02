@@ -26,7 +26,8 @@
     "@toxictoast/publisher-application": "*",
     "@toxictoast/publisher-domain": "*",
     "@toxictoast/shared-grpc": "*",
-    "@toxictoast/shared-kernel": "*"
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-types": "*"
   },
   "devDependencies": {
     "@toxictoast/shared-application": "*"

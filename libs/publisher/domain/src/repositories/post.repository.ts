@@ -10,4 +10,6 @@ export interface PostRepository {
     limit: number,
     offset?: Optional<number>,
   ): Promise<Array<Post>>;
+  /** alle Treffer, neueste zuerst; für Auswertungen, die erst nach dem Rechnen sortieren */
+  matching(filter: PostFilter): Promise<Array<Post>>;
 }

@@ -1,11 +1,18 @@
 import { Module } from '@nestjs/common';
 import {
+  ReportGrpcController,
   SocialAccountHandler,
   SocialPostGrpcController,
   SocialPostHandler,
 } from '@toxictoast/publisher-api';
 import {
+  GetAccountTimelineUseCase,
+  GetPostPatternsUseCase,
+  GetPostReportUseCase,
   ListDuePostsUseCase,
+  ListPostReportsUseCase,
+  ListReportAccountsUseCase,
+  PostReportReader,
   RecordAccountUseCase,
   RecordPostFailureUseCase,
   RecordPostUseCase,
@@ -30,7 +37,7 @@ const {
 const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
 
 @Module({
-  controllers: [SocialPostGrpcController],
+  controllers: [SocialPostGrpcController, ReportGrpcController],
   providers: [
     // ── Repositories ────────────────────────────
     provideClass(TypeOrmAccountRepository, DATABASE_INJECT, ACCOUNT_REPOSITORY),
@@ -51,7 +58,7 @@ const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
       POST_CHECK_REPOSITORY,
     ),
 
-    // ── Reporting ───────────────────────────────
+    // ── Erfassung ───────────────────────────────
     provideClass(RecordAccountUseCase, [
       ACCOUNT_REPOSITORY,
       ACCOUNT_SNAPSHOT_REPOSITORY,
@@ -65,6 +72,27 @@ const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
     ]),
     provideClass(RecordPostFailureUseCase, [POST_CHECK_REPOSITORY]),
     provideClass(ListDuePostsUseCase, [POST_CHECK_REPOSITORY, DOMAIN_CONTEXT]),
+
+    // ── Auswertung ──────────────────────────────
+    provideClass(PostReportReader, [
+      POST_SNAPSHOT_REPOSITORY,
+      POST_CHECK_REPOSITORY,
+    ]),
+    provideClass(ListReportAccountsUseCase, [
+      ACCOUNT_REPOSITORY,
+      ACCOUNT_SNAPSHOT_REPOSITORY,
+    ]),
+    provideClass(GetAccountTimelineUseCase, [
+      ACCOUNT_REPOSITORY,
+      ACCOUNT_SNAPSHOT_REPOSITORY,
+    ]),
+    provideClass(ListPostReportsUseCase, [POST_REPOSITORY, PostReportReader]),
+    provideClass(GetPostReportUseCase, [
+      POST_REPOSITORY,
+      POST_SNAPSHOT_REPOSITORY,
+      POST_CHECK_REPOSITORY,
+    ]),
+    provideClass(GetPostPatternsUseCase, [POST_REPOSITORY, PostReportReader]),
 
     // ── Consumers ───────────────────────────────
     SocialAccountHandler,

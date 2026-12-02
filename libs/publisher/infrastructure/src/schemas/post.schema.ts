@@ -15,6 +15,7 @@ export const PostSchema = new EntitySchema<Post>({
       length: POST_LIMITS.TITLE_MAX,
       nullable: true,
     },
+    caption: { type: 'text', nullable: true },
     published_at: { type: 'timestamptz' },
     duration_seconds: { type: 'double precision', nullable: true },
     origin: { type: 'varchar', length: PUBLISHER_COLUMNS.ORIGIN_LENGTH },

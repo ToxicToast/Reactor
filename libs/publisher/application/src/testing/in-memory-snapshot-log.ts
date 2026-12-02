@@ -11,11 +11,15 @@ export class InMemorySnapshotLog<
   constructor(private readonly refOf: (snapshot: TSnapshot) => PostRef) {}
 
   protected latestFor(ref: PostRef): Nullable<TSnapshot> {
-    const key = refKey(ref);
-    const matching = this.items
-      .filter((snapshot) => refKey(this.refOf(snapshot)) === key)
+    return this.historyFor([ref]).at(-1) ?? null;
+  }
+
+  /** älteste zuerst */
+  protected historyFor(refs: ReadonlyArray<PostRef>): Array<TSnapshot> {
+    const keys = new Set(refs.map(refKey));
+    return this.items
+      .filter((snapshot) => keys.has(refKey(this.refOf(snapshot))))
       .sort((a, b) => a.observed_at.getTime() - b.observed_at.getTime());
-    return matching.at(-1) ?? null;
   }
 
   protected append(snapshot: TSnapshot): void {

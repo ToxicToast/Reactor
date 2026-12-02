@@ -61,4 +61,27 @@ describe('Publisher account repositories', () => {
       media_count: 41,
     });
   });
+
+  it('reads the whole history of one account, oldest first', async () => {
+    const ref = { platform: 'youtube' as const, remote_id: 'channel-1' };
+    await snapshots.record({
+      account: ref,
+      observed_at: NOW,
+      metrics: { followers: 125, media_count: 41 },
+    });
+    await snapshots.record({
+      account: ref,
+      observed_at: new Date('2026-11-24T12:00:00Z'),
+      metrics: { followers: 120, media_count: 40 },
+    });
+    await snapshots.record({
+      account: { platform: 'instagram', remote_id: 'other' },
+      observed_at: NOW,
+      metrics: { followers: 80, media_count: 30 },
+    });
+
+    const history = await snapshots.history(ref);
+
+    expect(history.map((entry) => entry.metrics.followers)).toEqual([120, 125]);
+  });
 });

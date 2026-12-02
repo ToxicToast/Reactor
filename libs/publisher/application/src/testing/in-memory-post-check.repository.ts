@@ -22,6 +22,17 @@ export class InMemoryPostCheckRepository implements PostCheckRepository {
     this.items.set(refKey(check.post), check);
   }
 
+  async findMany(posts: ReadonlyArray<PostRef>): Promise<Array<PostCheck>> {
+    const found: Array<PostCheck> = [];
+    for (const post of posts) {
+      const check = this.items.get(refKey(post));
+      if (check) {
+        found.push(check);
+      }
+    }
+    return found;
+  }
+
   async candidates(maxFailures: number): Promise<Array<DuePost>> {
     return this.posts
       .all()

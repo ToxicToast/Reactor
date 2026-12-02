@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package publisher.v1;
+
+/** Auswertung der beobachteten Konten und Beiträge; nur lesend */
+service ReportService {
+  rpc ListReportAccounts(ListReportAccountsRequest) returns (ListReportAccountsResponse);
+  rpc GetAccountTimeline(GetAccountTimelineRequest) returns (GetAccountTimelineResponse);
+  rpc ListPostReports(ListPostReportsRequest) returns (ListPostReportsResponse);
+  rpc GetPostReport(GetPostReportRequest) returns (GetPostReportResponse);
+  rpc GetPostPatterns(GetPostPatternsRequest) returns (GetPostPatternsResponse);
+}
+
+/** nicht gesetzt heißt: nicht gemessen; 0 heißt: gemessen und null */
+message ReportMetrics {
+  optional double views = 1;
+  optional double likes = 2;
+  optional double comments = 3;
+  optional double shares = 4;
+  optional double saves = 5;
+  optional double reach = 6;
+  optional double avg_watch_time_ms = 7;
+  optional double total_watch_time_ms = 8;
+  optional double avg_view_percentage = 9;
+  optional double followers_gained = 10;
+}
+
+message ReportWindow {
+  ReportMetrics metrics = 1;
+  optional double engagement = 2;
+  optional double retention = 3;
+  /** nur beim neuesten Stand (total) */
+  optional string observed_at = 4;
+}
+
+message ReportWindows {
+  ReportWindow h24 = 1;
+  ReportWindow d7 = 2;
+  ReportWindow d30 = 3;
+  ReportWindow total = 4;
+}
+
+message ReportPostInfo {
+  string platform = 1;
+  string remote_id = 2;
+  string account_remote_id = 3;
+  string url = 4;
+  optional string title = 5;
+  optional string caption = 6;
+  string published_at = 7;
+  optional double duration_seconds = 8;
+  string origin = 9;
+}
+
+message ReportCheckInfo {
+  string checked_at = 1;
+  int32 failures = 2;
+  optional string last_error = 3;
+}
+
+message ReportPostEntry {
+  ReportPostInfo post = 1;
+  ReportWindows windows = 2;
+  /** nicht gesetzt: nie abgefragt */
+  ReportCheckInfo check = 3;
+}
+
+message ReportPostSnapshot {
+  string observed_at = 1;
+  ReportMetrics metrics = 2;
+}
+
+message ReportAccountProfile {
+  string platform = 1;
+  string remote_id = 2;
+  string handle = 3;
+  optional string display_name = 4;
+  optional string url = 5;
+}
+
+message ReportAccountMetrics {
+  optional double followers = 1;
+  optional double media_count = 2;
+}
+
+message ReportAccountSnapshot {
+  string observed_at = 1;
+  ReportAccountMetrics metrics = 2;
+}
+
+message ReportAccountEntry {
+  ReportAccountProfile account = 1;
+  ReportAccountSnapshot latest = 2;
+}
+
+message ReportPostFilter {
+  optional string platform = 1;
+  optional string account_remote_id = 2;
+  /** ISO 8601, einschließlich */
+  optional string published_from = 3;
+  /** ISO 8601, ausschließlich */
+  optional string published_to = 4;
+}
+
+/** window: h24, d7, d30, total; metric: eine Post-Kennzahl, engagement oder retention */
+message ReportMeasure {
+  string window = 1;
+  string metric = 2;
+}
+
+message ReportPatternBucket {
+  string key = 1;
+  int32 posts = 2;
+  int32 measured = 3;
+  optional double average = 4;
+  optional double median = 5;
+}
+
+message ListReportAccountsRequest {}
+
+message ListReportAccountsResponse {
+  repeated ReportAccountEntry accounts = 1;
+}
+
+message GetAccountTimelineRequest {
+  string platform = 1;
+  string remote_id = 2;
+}
+
+message GetAccountTimelineResponse {
+  ReportAccountProfile account = 1;
+  repeated ReportAccountSnapshot snapshots = 2;
+}
+
+message ListPostReportsRequest {
+  ReportPostFilter filter = 1;
+  /** nicht gesetzt: neueste zuerst */
+  ReportMeasure sort = 2;
+  /** 0: Standard */
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message ListPostReportsResponse {
+  int32 total = 1;
+  repeated ReportPostEntry items = 2;
+}
+
+message GetPostReportRequest {
+  string platform = 1;
+  string remote_id = 2;
+}
+
+message GetPostReportResponse {
+  ReportPostEntry report = 1;
+  repeated ReportPostSnapshot snapshots = 2;
+}
+
+message GetPostPatternsRequest {
+  ReportPostFilter filter = 1;
+  ReportMeasure measure = 2;
+}
+
+message GetPostPatternsResponse {
+  repeated ReportPatternBucket weekday = 1;
+  repeated ReportPatternBucket hour = 2;
+  repeated ReportPatternBucket text_length = 3;
+  repeated ReportPatternBucket hashtag = 4;
+}
