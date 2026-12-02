@@ -9,3 +9,5 @@ export * from './in-memory-post-check.repository.js';
 export * from './post.fixture.js';
 export * from './post-metrics.fixture.js';
 export * from './account.fixture.js';
+export * from './in-memory-clip.repository.js';
+export * from './clip-data.fixture.js';
