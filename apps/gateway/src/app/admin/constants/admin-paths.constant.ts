@@ -9,4 +9,6 @@ export const ADMIN_PATHS = {
   YOUTUBE_CONNECT: '/admin/youtube/connect',
   INSTAGRAM: '/admin/instagram',
   INSTAGRAM_CONNECT: '/admin/instagram/connect',
+  TIKTOK: '/admin/tiktok',
+  TIKTOK_CONNECT: '/admin/tiktok/connect',
 } as const;

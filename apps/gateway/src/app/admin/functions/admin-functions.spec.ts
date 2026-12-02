@@ -22,6 +22,7 @@ describe('safeReturnTo', () => {
     ['/admin/twitch/connect'],
     ['/admin/youtube/connect'],
     ['/admin/instagram/connect'],
+    ['/admin/tiktok/connect'],
   ])('keeps the connect path %p', (path) => {
     expect(safeReturnTo(path)).toBe(path);
   });

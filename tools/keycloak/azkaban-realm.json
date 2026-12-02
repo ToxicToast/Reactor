@@ -73,7 +73,8 @@
               "twitch.stats.read",
               "twitch.webhook.manage",
               "shortener.link.write",
-              "shortener.link.delete"
+              "shortener.link.delete",
+              "tiktok.account.manage"
             ]
           }
         }
@@ -174,6 +175,14 @@
         {
           "name": "instagram.sync",
           "description": "Synchronise account, posts and insights from Instagram"
+        },
+        {
+          "name": "tiktok.account.manage",
+          "description": "Connect and disconnect TikTok accounts"
+        },
+        {
+          "name": "tiktok.sync",
+          "description": "Synchronise account, videos and metrics from TikTok"
         }
       ]
     }
