@@ -28,9 +28,7 @@
   "dependencies": {
     "@toxictoast/publisher-domain": "*",
     "@toxictoast/shared-application": "*",
-    "@toxictoast/shared-kernel": "*"
-  },
-  "devDependencies": {
+    "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-types": "*"
   }
 }

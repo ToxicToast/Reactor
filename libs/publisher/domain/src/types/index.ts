@@ -5,3 +5,5 @@ export * from './account-metric-key.type.js';
 export * from './post-metrics.type.js';
 export * from './account-metrics.type.js';
 export * from './report-window-key.type.js';
+export * from './post-window-key.type.js';
+export * from './report-sort-metric.type.js';

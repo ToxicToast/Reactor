@@ -11,3 +11,4 @@ export * from './due-post.interface.js';
 export * from './post-report-metrics.interface.js';
 export * from './post-total-metrics.interface.js';
 export * from './post-windows.interface.js';
+export * from './post-report-sort.interface.js';

@@ -7,3 +7,4 @@ export * from './post-check-limits.constant.js';
 export * from './post-limits.constant.js';
 export * from './report-windows.constant.js';
 export * from './report-ratios.constant.js';
+export * from './report-derived-metrics.constant.js';

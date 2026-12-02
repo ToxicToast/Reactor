@@ -9,3 +9,5 @@ export * from './metrics-at.function.js';
 export * from './engagement-of.function.js';
 export * from './retention-of.function.js';
 export * from './windows-of.function.js';
+export * from './ref-key-of.function.js';
+export * from './report-value-of.function.js';
