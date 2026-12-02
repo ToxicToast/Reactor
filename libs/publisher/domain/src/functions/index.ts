@@ -17,3 +17,5 @@ export * from './text-length-steps.function.js';
 export * from './text-length-step-of.function.js';
 export * from './pattern-bucket-of.function.js';
 export * from './patterns-of.function.js';
+export * from './is-post-window-key.function.js';
+export * from './is-report-sort-metric.function.js';
