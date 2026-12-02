@@ -5,3 +5,5 @@ export * from './post-snapshot.schema.js';
 export * from './account-snapshot.schema.js';
 export * from './post-check.schema.js';
 export * from './publisher.schemas.js';
+export * from './clip.schema.js';
+export * from './clip-target.schema.js';
