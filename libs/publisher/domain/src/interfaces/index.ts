@@ -8,3 +8,6 @@ export * from './account-snapshot.interface.js';
 export * from './metrics-interval.interface.js';
 export * from './post-check.interface.js';
 export * from './due-post.interface.js';
+export * from './post-report-metrics.interface.js';
+export * from './post-total-metrics.interface.js';
+export * from './post-windows.interface.js';
