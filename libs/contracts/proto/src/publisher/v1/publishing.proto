@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package publisher.v1;
+
+/** Clips einplanen und veröffentlichen */
+service PublishingService {
+  /** für dich: Clip als Entwurf anlegen, Antwort enthält die Upload-URL */
+  rpc RequestClipUpload(RequestClipUploadRequest) returns (RequestClipUploadResponse);
+  rpc ConfirmClipUpload(ScheduledClipIdRequest) returns (ScheduledClipResponse);
+  rpc ReleaseClip(ScheduledClipIdRequest) returns (ScheduledClipResponse);
+  rpc RescheduleClip(RescheduleClipRequest) returns (ScheduledClipResponse);
+  rpc UpdateClipTargets(UpdateClipTargetsRequest) returns (ScheduledClipResponse);
+  rpc CancelClip(ScheduledClipIdRequest) returns (ScheduledClipResponse);
+  rpc RetryClipTarget(ClipTargetRequest) returns (ScheduledClipResponse);
+  rpc ListScheduledClips(ListScheduledClipsRequest) returns (ListScheduledClipsResponse);
+  rpc GetScheduledClip(ScheduledClipIdRequest) returns (ScheduledClipResponse);
+  /** für den Cronjob */
+  rpc ClaimDueClipTargets(ClaimDueClipTargetsRequest) returns (ClaimDueClipTargetsResponse);
+  rpc CompleteClipTarget(CompleteClipTargetRequest) returns (ScheduledClipResponse);
+  rpc FailClipTarget(FailClipTargetRequest) returns (ScheduledClipResponse);
+}
+
+message ScheduledClipTarget {
+  string platform = 1;
+  string status = 2;
+  optional string title = 3;
+  optional string caption = 4;
+  optional string privacy = 5;
+  optional string remote_id = 6;
+  int32 attempts = 7;
+  optional string next_attempt_at = 8;
+  optional string lease_expires_at = 9;
+  optional string last_error = 10;
+  optional string published_at = 11;
+}
+
+message ScheduledClip {
+  string id = 1;
+  string filename = 2;
+  string mime_type = 3;
+  int32 size = 4;
+  string upload_status = 5;
+  string publish_at = 6;
+  string status = 7;
+  repeated ScheduledClipTarget targets = 8;
+  string created_at = 9;
+  optional string updated_at = 10;
+}
+
+message ScheduledClipTargetInput {
+  string platform = 1;
+  optional string title = 2;
+  optional string caption = 3;
+  optional string privacy = 4;
+}
+
+message RequestClipUploadRequest {
+  string filename = 1;
+  string mime_type = 2;
+  int32 size = 3;
+  string publish_at = 4;
+  repeated ScheduledClipTargetInput targets = 5;
+}
+
+message RequestClipUploadResponse {
+  ScheduledClip clip = 1;
+  string upload_url = 2;
+  int32 expires_in = 3;
+}
+
+message ScheduledClipIdRequest {
+  string id = 1;
+}
+
+message ScheduledClipResponse {
+  ScheduledClip clip = 1;
+}
+
+message RescheduleClipRequest {
+  string id = 1;
+  string publish_at = 2;
+}
+
+message UpdateClipTargetsRequest {
+  string id = 1;
+  repeated ScheduledClipTargetInput targets = 2;
+}
+
+message ClipTargetRequest {
+  string id = 1;
+  string platform = 2;
+}
+
+message ListScheduledClipsRequest {
+  /** 0: Standard */
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListScheduledClipsResponse {
+  repeated ScheduledClip clips = 1;
+}
+
+message ClaimDueClipTargetsRequest {
+  int32 limit = 1;
+}
+
+message ClaimedClipTarget {
+  string clip_id = 1;
+  string platform = 2;
+  int32 attempt = 3;
+  optional string title = 4;
+  optional string caption = 5;
+  optional string privacy = 6;
+  string filename = 7;
+  string mime_type = 8;
+  int32 size = 9;
+  string media_url = 10;
+}
+
+message ClaimDueClipTargetsResponse {
+  repeated ClaimedClipTarget targets = 1;
+}
+
+message CompleteClipTargetRequest {
+  string id = 1;
+  string platform = 2;
+  string remote_id = 3;
+}
+
+message FailClipTargetRequest {
+  string id = 1;
+  string platform = 2;
+  string error = 3;
+  bool retryable = 4;
+}

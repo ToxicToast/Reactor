@@ -75,7 +75,8 @@
               "shortener.link.write",
               "shortener.link.delete",
               "tiktok.account.manage",
-              "publisher.report.read"
+              "publisher.report.read",
+              "publisher.clip.manage"
             ]
           }
         }
@@ -188,6 +189,14 @@
         {
           "name": "publisher.report.read",
           "description": "Read reports on accounts, posts and patterns"
+        },
+        {
+          "name": "publisher.clip.manage",
+          "description": "Create, schedule, release and cancel clips"
+        },
+        {
+          "name": "publisher.publish",
+          "description": "Claim due clip targets and report their results"
         }
       ]
     }

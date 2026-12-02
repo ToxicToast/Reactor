@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import {
+  PUBLISHER_TOPIC_RETENTION_MS,
+  PublisherTopics,
   SOCIAL_TOPIC_RETENTION_MS,
   SocialAccountEvents,
   SocialPostEvents,
@@ -19,6 +21,7 @@ import {
   MessagingModule,
   MetricsModule,
   PersistenceModule,
+  StorageModule,
   SystemModule,
 } from '@toxictoast/shared-nest';
 import { PublisherModule } from './publisher.module.js';
@@ -30,6 +33,7 @@ import { PublisherModule } from './publisher.module.js';
       schemas: publisherSchemas,
       migrations: publisherMigrations,
     }),
+    StorageModule,
     MessagingModule.forRoot({
       groupId: 'publisher-service',
       imports: [PublisherModule],
@@ -51,8 +55,14 @@ import { PublisherModule } from './publisher.module.js';
           };
         },
       },
-      topics: [...Object.values(SocialTopics)],
-      topicRetentionMs: SOCIAL_TOPIC_RETENTION_MS,
+      topics: [
+        ...Object.values(SocialTopics),
+        ...Object.values(PublisherTopics),
+      ],
+      topicRetentionMs: {
+        ...SOCIAL_TOPIC_RETENTION_MS,
+        ...PUBLISHER_TOPIC_RETENTION_MS,
+      },
     }),
     HealthModule.forRoot({ database: true }),
     MetricsModule.forRoot({ outbox: true, consumer: true }),

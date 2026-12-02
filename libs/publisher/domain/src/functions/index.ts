@@ -22,3 +22,4 @@ export * from './is-report-sort-metric.function.js';
 export * from './clip-status-of.function.js';
 export * from './is-target-due.function.js';
 export * from './new-clip-target.function.js';
+export * from './is-youtube-privacy.function.js';

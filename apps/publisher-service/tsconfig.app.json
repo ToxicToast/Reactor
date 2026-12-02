@@ -23,6 +23,12 @@
   ],
   "references": [
     {
+      "path": "../../libs/shared/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/publisher/domain/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/shared/kernel/tsconfig.lib.json"
     },
     {

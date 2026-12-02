@@ -51,3 +51,6 @@ export * from './instagram-topic-retention.constant.js';
 export * from './tiktok-topics.constant.js';
 export * from './tiktok-account-events.constant.js';
 export * from './tiktok-topic-retention.constant.js';
+export * from './publisher-topics.constant.js';
+export * from './publisher-clip-events.constant.js';
+export * from './publisher-topic-retention.constant.js';

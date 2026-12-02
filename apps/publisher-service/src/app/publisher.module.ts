@@ -1,14 +1,22 @@
 import { Module } from '@nestjs/common';
 import {
+  PublishingGrpcController,
   ReportGrpcController,
   SocialAccountHandler,
   SocialPostGrpcController,
   SocialPostHandler,
 } from '@toxictoast/publisher-api';
 import {
+  CancelClipUseCase,
+  ClaimDueTargetsUseCase,
+  CompleteClipTargetUseCase,
+  ConfirmClipUploadUseCase,
+  FailClipTargetUseCase,
   GetAccountTimelineUseCase,
+  GetClipUseCase,
   GetPostPatternsUseCase,
   GetPostReportUseCase,
+  ListClipsUseCase,
   ListDuePostsUseCase,
   ListPostReportsUseCase,
   ListReportAccountsUseCase,
@@ -16,14 +24,22 @@ import {
   RecordAccountUseCase,
   RecordPostFailureUseCase,
   RecordPostUseCase,
+  ReleaseClipUseCase,
+  RequestClipUploadUseCase,
+  RescheduleClipUseCase,
+  RetryClipTargetUseCase,
+  UpdateClipTargetsUseCase,
 } from '@toxictoast/publisher-application';
+import { ClipFactory } from '@toxictoast/publisher-domain';
 import {
   TypeOrmAccountRepository,
   TypeOrmAccountSnapshotRepository,
+  TypeOrmClipRepository,
   TypeOrmPostCheckRepository,
   TypeOrmPostRepository,
   TypeOrmPostSnapshotRepository,
 } from '@toxictoast/publisher-infrastructure';
+import { DomainPersistence } from '@toxictoast/shared-application';
 import { DATABASE_INJECT, provideClass, TOKENS } from '@toxictoast/shared-nest';
 import { PUBLISHER_TOKENS } from './constants/index.js';
 
@@ -33,11 +49,16 @@ const {
   POST_REPOSITORY,
   POST_SNAPSHOT_REPOSITORY,
   POST_CHECK_REPOSITORY,
+  CLIP_REPOSITORY,
 } = PUBLISHER_TOKENS;
-const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
+const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
 
 @Module({
-  controllers: [SocialPostGrpcController, ReportGrpcController],
+  controllers: [
+    SocialPostGrpcController,
+    ReportGrpcController,
+    PublishingGrpcController,
+  ],
   providers: [
     // ── Repositories ────────────────────────────
     provideClass(TypeOrmAccountRepository, DATABASE_INJECT, ACCOUNT_REPOSITORY),
@@ -57,6 +78,7 @@ const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
       DATABASE_INJECT,
       POST_CHECK_REPOSITORY,
     ),
+    provideClass(TypeOrmClipRepository, DATABASE_INJECT, CLIP_REPOSITORY),
 
     // ── Erfassung ───────────────────────────────
     provideClass(RecordAccountUseCase, [
@@ -93,6 +115,67 @@ const { DOMAIN_CONTEXT, UNIT_OF_WORK } = TOKENS;
       POST_CHECK_REPOSITORY,
     ]),
     provideClass(GetPostPatternsUseCase, [POST_REPOSITORY, PostReportReader]),
+
+    // ── Veröffentlichen ─────────────────────────
+    provideClass(ClipFactory, [DOMAIN_CONTEXT]),
+    provideClass(RequestClipUploadUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      FILE_STORAGE,
+      DomainPersistence,
+    ]),
+    provideClass(ConfirmClipUploadUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      FILE_STORAGE,
+      DomainPersistence,
+    ]),
+    provideClass(ReleaseClipUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RescheduleClipUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(UpdateClipTargetsUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(CancelClipUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RetryClipTargetUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(ListClipsUseCase, [CLIP_REPOSITORY]),
+    provideClass(GetClipUseCase, [CLIP_REPOSITORY]),
+    provideClass(ClaimDueTargetsUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      FILE_STORAGE,
+      DomainPersistence,
+      DOMAIN_CONTEXT,
+    ]),
+    provideClass(CompleteClipTargetUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+      DOMAIN_CONTEXT,
+    ]),
+    provideClass(FailClipTargetUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+      DOMAIN_CONTEXT,
+    ]),
 
     // ── Consumers ───────────────────────────────
     SocialAccountHandler,

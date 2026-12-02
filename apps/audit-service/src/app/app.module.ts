@@ -13,6 +13,7 @@ import {
   TIKTOK_TOPIC_RETENTION_MS,
   WEBHOOK_TOPIC_RETENTION_MS,
   YOUTUBE_TOPIC_RETENTION_MS,
+  PUBLISHER_TOPIC_RETENTION_MS,
 } from '@toxictoast/contracts-events';
 import {
   HealthModule,
@@ -51,6 +52,7 @@ import { AuditModule } from './audit.module.js';
         ...YOUTUBE_TOPIC_RETENTION_MS,
         ...INSTAGRAM_TOPIC_RETENTION_MS,
         ...TIKTOK_TOPIC_RETENTION_MS,
+        ...PUBLISHER_TOPIC_RETENTION_MS,
       },
     }),
     HealthModule.forRoot({ database: true }),
