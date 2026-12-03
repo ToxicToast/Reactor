@@ -9,4 +9,9 @@ export const INSTAGRAM_INFRASTRUCTURE_MESSAGES = {
     'Grant only one Facebook page with an Instagram account; found',
   INSIGHTS_FAILED: 'Reading Instagram insights failed',
   UNKNOWN_ERROR: 'Meta returned an error without details',
+  NO_CONTAINER_ID: 'Meta created no media container',
+  NO_MEDIA_ID: 'Meta published the reel without a media id',
+  PROCESSING_TIMEOUT: 'Instagram was still processing the reel after',
+  TOKEN_MISSING: 'No Instagram token is stored; connect the account again',
+  NETWORK: 'Network error while talking to Meta',
 } as const;

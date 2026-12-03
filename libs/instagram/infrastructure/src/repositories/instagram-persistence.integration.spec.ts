@@ -5,11 +5,17 @@ import {
   instagramAccountAnemic,
 } from '@toxictoast/instagram-application/testing';
 import type { InstagramAccountId } from '@toxictoast/instagram-domain';
-import { TypeOrmOAuthTokenStore } from '@toxictoast/shared-persistence';
 import { SecretCipher } from '@toxictoast/shared-system';
-import { InstagramTokenSchema } from '../schemas/index.js';
 import { InstagramTestDatabase } from '../testing/index.js';
 import { TypeOrmInstagramAccountRepository } from './typeorm-instagram-account.repository.js';
+import {
+  TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
+} from '@toxictoast/shared-persistence';
+import {
+  InstagramPublicationSchema,
+  InstagramTokenSchema,
+} from '../schemas/index.js';
 
 const ACCOUNT_ID = '0192f3a0-0000-7000-8000-000000000b01' as InstagramAccountId;
 const OTHER_ID = '0192f3a0-0000-7000-8000-000000000b02' as InstagramAccountId;
@@ -88,6 +94,28 @@ describe('instagram persistence', () => {
       );
       expect(row.access_token).not.toBe(token.access_token);
       expect(await tokens.find(ACCOUNT_ID)).toEqual(token);
+    });
+  });
+
+  describe('publications', () => {
+    const CLIP = '0192f3a0-0000-7000-8000-000000000d01';
+
+    it('keeps the container until the reel is published', async () => {
+      const checkpoints = new TypeOrmPublicationCheckpointStore(
+        database.dataSource,
+        database.context,
+        clock,
+        InstagramPublicationSchema,
+      );
+
+      await checkpoints.saveResumeToken(CLIP, 'container-1');
+      await checkpoints.saveRemoteId(CLIP, 'media-1');
+
+      expect(await checkpoints.find(CLIP)).toEqual({
+        clip_id: CLIP,
+        resume_token: 'container-1',
+        remote_id: 'media-1',
+      });
     });
   });
 });

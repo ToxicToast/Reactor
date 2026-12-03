@@ -21,11 +21,16 @@ const YOUTUBE_TARGET = {
   size: 1000,
   media_url: 'https://storage.test/download/clips/clip.mp4',
 };
-const TIKTOK_TARGET = {
+const INSTAGRAM_TARGET = {
   ...YOUTUBE_TARGET,
-  platform: 'tiktok',
+  platform: 'instagram',
   title: undefined,
+  caption: 'Der Flamer #wow',
   privacy: undefined,
+};
+const TIKTOK_TARGET = {
+  ...INSTAGRAM_TARGET,
+  platform: 'tiktok',
 };
 const PUBLISH_JOB = { name: 'clips.publish' } as Job;
 
@@ -34,6 +39,7 @@ describe('PublishingProcessor', () => {
   let completeClipTarget: jest.Mock;
   let failClipTarget: jest.Mock;
   let publishYouTubeVideo: jest.Mock;
+  let publishInstagramReel: jest.Mock;
   let processor: PublishingProcessor;
 
   beforeEach(() => {
@@ -45,6 +51,9 @@ describe('PublishingProcessor', () => {
     publishYouTubeVideo = jest
       .fn()
       .mockReturnValue(of({ remote_id: 'video-1', retryable: false }));
+    publishInstagramReel = jest
+      .fn()
+      .mockReturnValue(of({ remote_id: 'media-1', retryable: false }));
     const publisher = {
       getService: () => ({
         claimDueClipTargets,
@@ -55,10 +64,14 @@ describe('PublishingProcessor', () => {
     const youtube = {
       getService: () => ({ publishYouTubeVideo }),
     } as unknown as ClientGrpc;
+    const instagram = {
+      getService: () => ({ publishInstagramReel }),
+    } as unknown as ClientGrpc;
     const ctx = { id: { generate: () => CID } } as unknown as DomainContext;
     processor = new PublishingProcessor(
       publisher,
       youtube,
+      instagram,
       ACTOR_ID,
       ctx,
       new CorrelationContext(),
@@ -84,6 +97,24 @@ describe('PublishingProcessor', () => {
       remote_id: 'video-1',
     });
     expect(failClipTarget).not.toHaveBeenCalled();
+  });
+
+  it('publishes an instagram target as reel', async () => {
+    claimDueClipTargets.mockReturnValue(of({ targets: [INSTAGRAM_TARGET] }));
+
+    const result = await processor.process(PUBLISH_JOB);
+
+    expect(result).toEqual({ claimed: 1, published: 1, failed: 0 });
+    expect(publishInstagramReel.mock.calls[0][0]).toEqual({
+      clip_id: CLIP_ID,
+      caption: 'Der Flamer #wow',
+      media_url: 'https://storage.test/download/clips/clip.mp4',
+    });
+    expect(completeClipTarget.mock.calls[0][0]).toEqual({
+      id: CLIP_ID,
+      platform: 'instagram',
+      remote_id: 'media-1',
+    });
   });
 
   it('passes the retry hint of the integration on', async () => {
@@ -121,6 +152,7 @@ describe('PublishingProcessor', () => {
     await processor.process(PUBLISH_JOB);
 
     expect(publishYouTubeVideo).not.toHaveBeenCalled();
+    expect(publishInstagramReel).not.toHaveBeenCalled();
     expect(failClipTarget.mock.calls[0][0]).toMatchObject({
       platform: 'tiktok',
       retryable: false,
@@ -137,14 +169,20 @@ describe('PublishingProcessor', () => {
   });
 
   it('calls each service with only its publish permission', async () => {
+    claimDueClipTargets.mockReturnValue(
+      of({ targets: [YOUTUBE_TARGET, INSTAGRAM_TARGET] }),
+    );
+
     await processor.process(PUBLISH_JOB);
 
     const claim = claimDueClipTargets.mock.calls[0][1] as Metadata;
-    const upload = publishYouTubeVideo.mock.calls[0][1] as Metadata;
+    const youtube = publishYouTubeVideo.mock.calls[0][1] as Metadata;
+    const instagram = publishInstagramReel.mock.calls[0][1] as Metadata;
     expect(claim.get('x-actor-type')).toEqual(['system']);
     expect(claim.get('x-actor-permissions')).toEqual(['publisher.publish']);
-    expect(upload.get('x-actor-permissions')).toEqual(['youtube.publish']);
-    expect(upload.get('x-correlation-id')).toEqual([CID]);
+    expect(youtube.get('x-actor-permissions')).toEqual(['youtube.publish']);
+    expect(instagram.get('x-actor-permissions')).toEqual(['instagram.publish']);
+    expect(youtube.get('x-correlation-id')).toEqual([CID]);
   });
 
   it('does not retry unknown jobs', async () => {

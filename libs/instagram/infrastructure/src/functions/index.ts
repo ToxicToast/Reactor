@@ -9,3 +9,5 @@ export * from './instagram-page-of.function.js';
 export * from './profile-from-graph.function.js';
 export * from './media-from-graph.function.js';
 export * from './insights-from-graph.function.js';
+export * from './wait.function.js';
+export * from './instagram-publish-error-of.function.js';

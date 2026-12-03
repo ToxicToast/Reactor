@@ -16,4 +16,6 @@ export const META_GRAPH_FIELDS = {
     'like_count',
     'comments_count',
   ],
+  /** status enthält bei ERROR Metas Begründung */
+  CONTAINER_STATUS: ['status_code', 'status'],
 } as const;

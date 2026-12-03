@@ -13,6 +13,8 @@ service InstagramService {
   rpc SyncInstagramPosts(SyncInstagramPostsRequest) returns (SyncInstagramPostsResponse);
   /** für den Cronjob: die fälligen Beiträge aus publisher.v1.ListDuePosts */
   rpc SyncInstagramPostMetrics(SyncInstagramPostMetricsRequest) returns (SyncInstagramPostMetricsResponse);
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Reel veröffentlichen; wiederaufnehmbar pro clip_id */
+  rpc PublishInstagramReel(PublishInstagramReelRequest) returns (PublishInstagramReelResponse);
 }
 
 message InstagramAccount {
@@ -77,4 +79,18 @@ message SyncInstagramPostMetricsRequest {
 message SyncInstagramPostMetricsResponse {
   int32 observed = 1;
   int32 failed = 2;
+}
+
+message PublishInstagramReelRequest {
+  string clip_id = 1;
+  optional string caption = 2;
+  /** vorsigniert, gültig so lange wie die Lease; Meta lädt das Video selbst */
+  string media_url = 3;
+}
+
+/** entweder remote_id oder error */
+message PublishInstagramReelResponse {
+  optional string remote_id = 1;
+  optional string error = 2;
+  bool retryable = 3;
 }

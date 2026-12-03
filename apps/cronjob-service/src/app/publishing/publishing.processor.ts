@@ -3,6 +3,9 @@ import { Inject, Logger } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { SocialPlatforms } from '@toxictoast/contracts-events';
 import {
+  INSTAGRAM_GRPC_CLIENT,
+  INSTAGRAM_SERVICE_NAME,
+  InstagramPermission,
   PUBLISHER_GRPC_CLIENT,
   PUBLISHING_SERVICE_NAME,
   PublisherPermission,
@@ -10,6 +13,7 @@ import {
   YOUTUBE_GRPC_CLIENT,
   YouTubePermission,
   type ClaimedClipTarget,
+  type InstagramServiceClient,
   type PublishingServiceClient,
   type YouTubeServiceClient,
 } from '@toxictoast/contracts-grpc';
@@ -42,10 +46,12 @@ export class PublishingProcessor extends SystemJobProcessor {
   private readonly logger = new Logger(PublishingProcessor.name);
   private readonly publishing: GrpcServiceClient<PublishingServiceClient>;
   private readonly youtube: GrpcServiceClient<YouTubeServiceClient>;
+  private readonly instagram: GrpcServiceClient<InstagramServiceClient>;
 
   constructor(
     @Inject(PUBLISHER_GRPC_CLIENT) publisherGrpc: ClientGrpc,
     @Inject(YOUTUBE_GRPC_CLIENT) youtubeGrpc: ClientGrpc,
+    @Inject(INSTAGRAM_GRPC_CLIENT) instagramGrpc: ClientGrpc,
     @Inject(CRONJOB_TOKENS.ACTOR_ID) actorId: string,
     @Inject(TOKENS.DOMAIN_CONTEXT) ctx: DomainContext,
     correlations: CorrelationContext,
@@ -58,6 +64,10 @@ export class PublishingProcessor extends SystemJobProcessor {
     this.youtube = new GrpcServiceClient<YouTubeServiceClient>(
       youtubeGrpc,
       YOU_TUBE_SERVICE_NAME,
+    );
+    this.instagram = new GrpcServiceClient<InstagramServiceClient>(
+      instagramGrpc,
+      INSTAGRAM_SERVICE_NAME,
     );
   }
 
@@ -138,6 +148,17 @@ export class PublishingProcessor extends SystemJobProcessor {
                 media_url: target.media_url,
               },
               this.metadataFor([YouTubePermission.PUBLISH]),
+            ),
+          );
+        case SocialPlatforms.INSTAGRAM:
+          return await firstValueFrom(
+            this.instagram.service.publishInstagramReel(
+              {
+                clip_id: target.clip_id,
+                caption: target.caption,
+                media_url: target.media_url,
+              },
+              this.metadataFor([InstagramPermission.PUBLISH]),
             ),
           );
         default:

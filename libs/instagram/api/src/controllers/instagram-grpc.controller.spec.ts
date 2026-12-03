@@ -4,6 +4,7 @@ import {
   DisconnectInstagramAccountUseCase,
   INSTAGRAM_SCOPES,
   ListInstagramAccountsUseCase,
+  PublishInstagramReelUseCase,
   SyncInstagramAccountUseCase,
   SyncInstagramPostMetricsUseCase,
   SyncInstagramPostsUseCase,
@@ -14,6 +15,7 @@ import {
   FakeInstagramAuthClient,
   FakeInstagramInsightsSource,
   FakeInstagramMediaSource,
+  FakeInstagramReelPublisher,
   INSTAGRAM_ID,
   instagramAccountAnemic,
   InMemoryInstagramAccountRepository,
@@ -30,6 +32,7 @@ import {
   ImmediateUnitOfWork,
   InMemoryOAuthTokenStore,
   InMemoryOutbox,
+  InMemoryPublicationCheckpointStore,
 } from '@toxictoast/shared-application/testing';
 import {
   grpcCode,
@@ -39,8 +42,14 @@ import {
 import { InstagramGrpcController } from './instagram-grpc.controller.js';
 
 const ACCOUNT_ID = '0192f3a0-0000-7000-8000-000000000b01';
+const CLIP_ID = '0192f3a0-0000-7000-8000-000000000d01';
 const OTHER_INSTAGRAM_ID = '17841400000000000';
 const REDIRECT = 'http://localhost:4000/admin/instagram/callback';
+const PUBLISH = {
+  clip_id: CLIP_ID,
+  caption: 'Der Flamer #wow',
+  media_url: 'https://storage.test/download/clips/clip.mp4',
+};
 
 describe('InstagramGrpcController', () => {
   let actors: TestActorProvider;
@@ -101,6 +110,11 @@ describe('InstagramGrpcController', () => {
         outbox,
         uow,
         ctx,
+      ),
+      new PublishInstagramReelUseCase(
+        accounts,
+        new FakeInstagramReelPublisher(),
+        new InMemoryPublicationCheckpointStore(),
       ),
       actors,
     );
@@ -177,5 +191,29 @@ describe('InstagramGrpcController', () => {
     await expect(
       controller.syncInstagramPostMetrics({ remote_ids: ['missing'] }),
     ).resolves.toEqual({ observed: 0, failed: 1 });
+  });
+
+  it('publishes with the publish permission only', async () => {
+    await expect(
+      grpcCode(controller.publishInstagramReel(PUBLISH)),
+    ).resolves.toBe(status.PERMISSION_DENIED);
+
+    actors.actor = testActor(['instagram.publish']);
+
+    await expect(controller.publishInstagramReel(PUBLISH)).resolves.toEqual({
+      remote_id: 'media-1',
+      error: undefined,
+      retryable: false,
+    });
+  });
+
+  it('refuses a clip id that is not a uuid', async () => {
+    actors.actor = testActor(['instagram.publish']);
+
+    await expect(
+      grpcCode(
+        controller.publishInstagramReel({ ...PUBLISH, clip_id: 'kaputt' }),
+      ),
+    ).resolves.toBe(status.INVALID_ARGUMENT);
   });
 });

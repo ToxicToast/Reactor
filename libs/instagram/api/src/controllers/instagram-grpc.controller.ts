@@ -8,6 +8,8 @@ import {
   type DisconnectInstagramAccountResponse,
   type InstagramServiceController,
   type ListInstagramAccountsResponse,
+  type PublishInstagramReelRequest,
+  type PublishInstagramReelResponse,
   type StartInstagramAuthorizationRequest,
   type StartInstagramAuthorizationResponse,
   type SyncInstagramAccountResponse,
@@ -19,6 +21,7 @@ import {
   CompleteInstagramAuthorizationUseCase,
   DisconnectInstagramAccountUseCase,
   ListInstagramAccountsUseCase,
+  PublishInstagramReelUseCase,
   SyncInstagramAccountUseCase,
   SyncInstagramPostMetricsUseCase,
   SyncInstagramPostsUseCase,
@@ -41,6 +44,7 @@ export class InstagramGrpcController implements InstagramServiceController {
     private readonly syncAccountUseCase: SyncInstagramAccountUseCase,
     private readonly syncPostsUseCase: SyncInstagramPostsUseCase,
     private readonly syncPostMetricsUseCase: SyncInstagramPostMetricsUseCase,
+    private readonly publishReelUseCase: PublishInstagramReelUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -120,5 +124,23 @@ export class InstagramGrpcController implements InstagramServiceController {
         remote_ids: request.remote_ids,
       }),
     );
+  }
+
+  async publishInstagramReel(
+    request: PublishInstagramReelRequest,
+  ): Promise<PublishInstagramReelResponse> {
+    requirePermission(this.actors.current(), InstagramPermission.PUBLISH);
+    const output = unwrap(
+      await this.publishReelUseCase.execute({
+        clip_id: parseId<'Clip'>(request.clip_id, 'clip_id'),
+        caption: request.caption ?? null,
+        media_url: request.media_url,
+      }),
+    );
+    return {
+      remote_id: output.remote_id ?? undefined,
+      error: output.error ?? undefined,
+      retryable: output.retryable,
+    };
   }
 }
