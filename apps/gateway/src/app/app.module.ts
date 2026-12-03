@@ -37,6 +37,7 @@ import { ShortenerModule } from './shortener/shortener.module.js';
 import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
 import { TikTokAdminModule } from './tiktok/tiktok-admin.module.js';
 import { ReportsAdminModule } from './reports/reports-admin.module.js';
+import { PublishingAdminModule } from './publishing/publishing-admin.module.js';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { ReportsAdminModule } from './reports/reports-admin.module.js';
     InstagramAdminModule,
     TikTokAdminModule,
     ReportsAdminModule,
+    PublishingAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────
