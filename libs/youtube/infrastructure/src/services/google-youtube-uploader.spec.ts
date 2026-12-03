@@ -1,16 +1,26 @@
-import { youtubeChannelAnemic } from '@toxictoast/youtube-application/testing';
+import { NotFoundError } from '@toxictoast/shared-kernel';
 import { YouTubePublishError } from '@toxictoast/youtube-application';
+import { youtubeChannelAnemic } from '@toxictoast/youtube-application/testing';
 import type { YouTubeFetch } from '../types/index.js';
 import { GoogleYouTubeUploader } from './google-youtube-uploader.service.js';
 import type { YouTubeConnection } from './youtube-connection.service.js';
 
 const SESSION = 'https://upload.test/session-1';
 const MEDIA = 'https://storage.test/download/clips/clip.mp4';
+const METADATA = { title: 'x', description: null, privacy: 'private' };
 const channel = youtubeChannelAnemic('channel-1');
 
 const connection = {
   use: async () => ({ getAccessToken: async () => ({ token: 'access-1' }) }),
 } as unknown as YouTubeConnection;
+
+const failingConnection = (error: unknown): YouTubeConnection => {
+  return {
+    use: async () => {
+      throw error;
+    },
+  } as unknown as YouTubeConnection;
+};
 
 const response = (
   status: number,
@@ -92,20 +102,12 @@ describe('GoogleYouTubeUploader', () => {
       ),
     ];
     await expect(
-      uploader.createSession(
-        channel,
-        { title: 'x', description: null, privacy: 'private' },
-        1,
-      ),
+      uploader.createSession(channel, METADATA, 1),
     ).rejects.toMatchObject({ retryable: false });
 
     answers = [response(503, 'busy')];
     await expect(
-      uploader.createSession(
-        channel,
-        { title: 'x', description: null, privacy: 'private' },
-        1,
-      ),
+      uploader.createSession(channel, METADATA, 1),
     ).rejects.toMatchObject({ retryable: true });
   });
 
@@ -119,5 +121,44 @@ describe('GoogleYouTubeUploader', () => {
     await expect(
       uploader.upload(channel, SESSION, MEDIA, 0, 1000),
     ).rejects.toMatchObject({ retryable: false });
+  });
+
+  describe('token', () => {
+    it('gives up when google rejects the refresh token', async () => {
+      const rejected = new GoogleYouTubeUploader(
+        failingConnection({ response: { data: { error: 'invalid_grant' } } }),
+        fakeFetch,
+      );
+
+      await expect(
+        rejected.createSession(channel, METADATA, 1),
+      ).rejects.toMatchObject({
+        message: 'Google rejected the stored token; connect the channel again',
+        retryable: false,
+      });
+    });
+
+    it('gives up when no token is stored', async () => {
+      const missing = new GoogleYouTubeUploader(
+        failingConnection(new NotFoundError('YouTubeToken', 'channel-1')),
+        fakeFetch,
+      );
+
+      await expect(
+        missing.createSession(channel, METADATA, 1),
+      ).rejects.toMatchObject({ retryable: false });
+    });
+
+    it('tries again later when the refresh fails otherwise', async () => {
+      const flaky = new GoogleYouTubeUploader(
+        failingConnection(new Error('socket hang up')),
+        fakeFetch,
+      );
+
+      await expect(
+        flaky.createSession(channel, METADATA, 1),
+      ).rejects.toMatchObject({ retryable: true });
+      expect(calls).toEqual([]);
+    });
   });
 });

@@ -13,6 +13,7 @@ import {
 } from '../constants/index.js';
 import {
   confirmedOffsetOf,
+  isTokenRejected,
   youtubePublishErrorOf,
 } from '../functions/index.js';
 import type { YouTubeFetch } from '../types/index.js';
@@ -178,7 +179,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     return video.id;
   }
 
-  /** frischer Access-Token aus der Connection; ein abgelehnter Refresh ist endgültig */
+  /** frischer Access-Token aus der Connection; nur ein abgelehnter Token ist endgültig */
   private async send(
     channel: YouTubeChannelAnemic,
     url: string,
@@ -188,10 +189,16 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     try {
       const client = await this.connection.use(channel);
       token = (await client.getAccessToken()).token;
-    } catch {
+    } catch (error: unknown) {
+      if (isTokenRejected(error)) {
+        throw new YouTubePublishError(
+          YOUTUBE_INFRASTRUCTURE_MESSAGES.TOKEN_REJECTED,
+          false,
+        );
+      }
       throw new YouTubePublishError(
-        YOUTUBE_INFRASTRUCTURE_MESSAGES.TOKEN_REJECTED,
-        false,
+        YOUTUBE_INFRASTRUCTURE_MESSAGES.TOKEN_REFRESH_FAILED,
+        true,
       );
     }
     if (!token) {

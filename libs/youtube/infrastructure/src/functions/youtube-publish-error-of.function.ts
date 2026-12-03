@@ -1,12 +1,6 @@
 import { YouTubePublishError } from '@toxictoast/youtube-application';
 import { HTTP_STATUSES, YOUTUBE_UPLOAD } from '../constants/index.js';
-
-interface GoogleErrorBody {
-  readonly error?: {
-    readonly message?: string;
-    readonly errors?: ReadonlyArray<{ readonly reason?: string }>;
-  };
-}
+import type { GoogleErrorBody } from '../data/index.js';
 
 /** 429 und 5xx: später noch einmal; Quota, Limit, ungültige Daten: nein */
 export const youtubePublishErrorOf = (

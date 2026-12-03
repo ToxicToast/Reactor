@@ -3,4 +3,6 @@ export const YouTubePermission = {
   CHANNEL_MANAGE: 'youtube.channel.manage',
   /** Cronjob: Kanal, Uploads und Kennzahlen abfragen */
   SYNC: 'youtube.sync',
+  /** Cronjob: fällige Clips hochladen */
+  PUBLISH: 'youtube.publish',
 } as const;

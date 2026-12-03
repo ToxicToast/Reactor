@@ -7,6 +7,8 @@ import {
   type DisconnectYouTubeChannelRequest,
   type DisconnectYouTubeChannelResponse,
   type ListYouTubeChannelsResponse,
+  type PublishYouTubeVideoRequest,
+  type PublishYouTubeVideoResponse,
   type StartYouTubeAuthorizationRequest,
   type StartYouTubeAuthorizationResponse,
   type SyncYouTubeAccountResponse,
@@ -22,6 +24,7 @@ import {
   CompleteYouTubeAuthorizationUseCase,
   DisconnectYouTubeChannelUseCase,
   ListYouTubeChannelsUseCase,
+  PublishYouTubeVideoUseCase,
   SyncYouTubeAccountUseCase,
   SyncYouTubePostMetricsUseCase,
   SyncYouTubePostsUseCase,
@@ -41,6 +44,7 @@ export class YouTubeGrpcController implements YouTubeServiceController {
     private readonly syncAccountUseCase: SyncYouTubeAccountUseCase,
     private readonly syncPostsUseCase: SyncYouTubePostsUseCase,
     private readonly syncPostMetricsUseCase: SyncYouTubePostMetricsUseCase,
+    private readonly publishVideoUseCase: PublishYouTubeVideoUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -108,5 +112,26 @@ export class YouTubeGrpcController implements YouTubeServiceController {
         remote_ids: request.remote_ids,
       }),
     );
+  }
+
+  async publishYouTubeVideo(
+    request: PublishYouTubeVideoRequest,
+  ): Promise<PublishYouTubeVideoResponse> {
+    requirePermission(this.actors.current(), YouTubePermission.PUBLISH);
+    const output = unwrap(
+      await this.publishVideoUseCase.execute({
+        clip_id: parseId<'Clip'>(request.clip_id, 'clip_id'),
+        title: request.title,
+        description: request.description ?? null,
+        privacy: request.privacy,
+        size: request.size,
+        media_url: request.media_url,
+      }),
+    );
+    return {
+      remote_id: output.remote_id ?? undefined,
+      error: output.error ?? undefined,
+      retryable: output.retryable,
+    };
   }
 }

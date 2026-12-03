@@ -7,6 +7,7 @@ import {
   ImmediateUnitOfWork,
   InMemoryOAuthTokenStore,
   InMemoryOutbox,
+  InMemoryPublicationCheckpointStore,
 } from '@toxictoast/shared-application/testing';
 import {
   grpcCode,
@@ -17,6 +18,7 @@ import {
   CompleteYouTubeAuthorizationUseCase,
   DisconnectYouTubeChannelUseCase,
   ListYouTubeChannelsUseCase,
+  PublishYouTubeVideoUseCase,
   SyncYouTubeAccountUseCase,
   SyncYouTubePostMetricsUseCase,
   SyncYouTubePostsUseCase,
@@ -27,6 +29,7 @@ import {
   FakeYouTubeAnalyticsSource,
   FakeYouTubeAuthClient,
   FakeYouTubeChannelSource,
+  FakeYouTubeUploader,
   FakeYouTubeVideoSource,
   InMemoryYouTubeChannelRepository,
   YOUTUBE_ID,
@@ -39,8 +42,16 @@ import {
 import { YouTubeGrpcController } from './youtube-grpc.controller.js';
 
 const CHANNEL_ID = '0192f3a0-0000-7000-8000-000000000a01';
+const CLIP_ID = '0192f3a0-0000-7000-8000-000000000d01';
 const OTHER_YOUTUBE_ID = 'UCzyxwvutsrqponmlkjihgfe';
 const REDIRECT = 'http://localhost:4000/admin/youtube/callback';
+const PUBLISH = {
+  clip_id: CLIP_ID,
+  title: 'Der Flamer',
+  privacy: 'private',
+  size: 1000,
+  media_url: 'https://storage.test/download/clips/clip.mp4',
+};
 
 describe('YouTubeGrpcController', () => {
   let actors: TestActorProvider;
@@ -101,6 +112,11 @@ describe('YouTubeGrpcController', () => {
         outbox,
         uow,
         ctx,
+      ),
+      new PublishYouTubeVideoUseCase(
+        channels,
+        new FakeYouTubeUploader(),
+        new InMemoryPublicationCheckpointStore(),
       ),
       actors,
     );
@@ -177,5 +193,29 @@ describe('YouTubeGrpcController', () => {
     await expect(
       controller.syncYouTubePostMetrics({ remote_ids: ['missing'] }),
     ).resolves.toEqual({ observed: 0, failed: 1 });
+  });
+
+  it('publishes with the publish permission only', async () => {
+    await expect(
+      grpcCode(controller.publishYouTubeVideo(PUBLISH)),
+    ).resolves.toBe(status.PERMISSION_DENIED);
+
+    actors.actor = testActor(['youtube.publish']);
+
+    await expect(controller.publishYouTubeVideo(PUBLISH)).resolves.toEqual({
+      remote_id: 'video-1',
+      error: undefined,
+      retryable: false,
+    });
+  });
+
+  it('refuses a clip id that is not a uuid', async () => {
+    actors.actor = testActor(['youtube.publish']);
+
+    await expect(
+      grpcCode(
+        controller.publishYouTubeVideo({ ...PUBLISH, clip_id: 'kaputt' }),
+      ),
+    ).resolves.toBe(status.INVALID_ARGUMENT);
   });
 });

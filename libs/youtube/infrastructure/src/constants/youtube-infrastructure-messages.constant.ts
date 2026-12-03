@@ -13,4 +13,5 @@ export const YOUTUBE_INFRASTRUCTURE_MESSAGES = {
   MEDIA_UNAVAILABLE: 'The clip file could not be read from storage',
   NETWORK: 'Network error while talking to',
   TOKEN_REJECTED: 'Google rejected the stored token; connect the channel again',
+  TOKEN_REFRESH_FAILED: 'Refreshing the YouTube token failed',
 } as const;

@@ -17,4 +17,6 @@ export const YOUTUBE_UPLOAD = {
     'invalidTitle',
     'invalidDescription',
   ],
+  /** Refresh-Token widerrufen oder abgelaufen: nur neu verbinden hilft */
+  TOKEN_REJECTED_ERROR: 'invalid_grant',
 } as const;
