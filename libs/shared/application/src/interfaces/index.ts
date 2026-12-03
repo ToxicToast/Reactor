@@ -13,3 +13,5 @@ export * from './oauth-token-store.interface.js';
 export * from './oauth-authorization-url.interface.js';
 export * from './oauth-code-exchange.interface.js';
 export * from './oauth-authorization.interface.js';
+export * from './publication-checkpoint.interface.js';
+export * from './publication-checkpoint-store.interface.js';
