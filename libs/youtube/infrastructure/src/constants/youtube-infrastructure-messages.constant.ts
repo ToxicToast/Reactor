@@ -5,4 +5,12 @@ export const YOUTUBE_INFRASTRUCTURE_MESSAGES = {
   NO_ACCESS_TOKEN: 'Google returned no access token',
   REFRESH_NOT_STORED: 'Storing the refreshed YouTube token failed',
   ANALYTICS_FAILED: 'Reading YouTube analytics failed',
+  NO_SESSION_URL: 'YouTube returned no upload session',
+  NO_VIDEO_ID: 'YouTube finished the upload without a video id',
+  UPLOAD_INCOMPLETE: 'YouTube confirmed the upload only up to byte',
+  SESSION_GONE: 'The YouTube upload session expired',
+  MEDIA_MISSING: 'The clip file is missing in storage',
+  MEDIA_UNAVAILABLE: 'The clip file could not be read from storage',
+  NETWORK: 'Network error while talking to',
+  TOKEN_REJECTED: 'Google rejected the stored token; connect the channel again',
 } as const;
