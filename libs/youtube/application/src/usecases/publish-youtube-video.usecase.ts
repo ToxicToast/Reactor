@@ -1,6 +1,10 @@
-import type {
-  PublicationCheckpointStore,
-  UseCase,
+import {
+  failedOutcome,
+  failedOutcomeOf,
+  publishedOutcome,
+  type PublicationCheckpointStore,
+  type PublicationOutcome,
+  type UseCase,
 } from '@toxictoast/shared-application';
 import { Result } from '@toxictoast/shared-kernel';
 import type { Nullable } from '@toxictoast/shared-types';
@@ -9,11 +13,7 @@ import {
   YOUTUBE_PUBLISH_MESSAGES,
   YouTubeUploadStates,
 } from '../constants/index.js';
-import type {
-  PublishYouTubeVideoInput,
-  PublishYouTubeVideoOutput,
-} from '../data/index.js';
-import { YouTubePublishError } from '../errors/index.js';
+import type { PublishYouTubeVideoInput } from '../data/index.js';
 import type { YouTubeUploader } from '../interfaces/index.js';
 
 /**
@@ -23,7 +23,7 @@ import type { YouTubeUploader } from '../interfaces/index.js';
  */
 export class PublishYouTubeVideoUseCase implements UseCase<
   PublishYouTubeVideoInput,
-  PublishYouTubeVideoOutput
+  PublicationOutcome
 > {
   constructor(
     private readonly channels: YouTubeChannelRepository,
@@ -33,16 +33,18 @@ export class PublishYouTubeVideoUseCase implements UseCase<
 
   async execute(
     input: PublishYouTubeVideoInput,
-  ): Promise<Result<PublishYouTubeVideoOutput>> {
+  ): Promise<Result<PublicationOutcome>> {
     const [channel] = await this.channels.findConnected();
     if (!channel) {
-      return Result.ok(this.failed(YOUTUBE_PUBLISH_MESSAGES.NO_CHANNEL, false));
+      return Result.ok(
+        failedOutcome(YOUTUBE_PUBLISH_MESSAGES.NO_CHANNEL, false),
+      );
     }
 
     try {
       const checkpoint = await this.checkpoints.find(input.clip_id);
       if (checkpoint?.remote_id) {
-        return Result.ok(this.published(checkpoint.remote_id));
+        return Result.ok(publishedOutcome(checkpoint.remote_id));
       }
 
       let session: Nullable<string> = checkpoint?.resume_token ?? null;
@@ -55,7 +57,7 @@ export class PublishYouTubeVideoUseCase implements UseCase<
         );
         if (state.state === YouTubeUploadStates.COMPLETE && state.video_id) {
           await this.checkpoints.saveRemoteId(input.clip_id, state.video_id);
-          return Result.ok(this.published(state.video_id));
+          return Result.ok(publishedOutcome(state.video_id));
         }
         if (state.state === YouTubeUploadStates.INCOMPLETE) {
           offset = state.next_offset;
@@ -86,20 +88,9 @@ export class PublishYouTubeVideoUseCase implements UseCase<
         input.size,
       );
       await this.checkpoints.saveRemoteId(input.clip_id, videoId);
-      return Result.ok(this.published(videoId));
+      return Result.ok(publishedOutcome(videoId));
     } catch (error: unknown) {
-      if (error instanceof YouTubePublishError) {
-        return Result.ok(this.failed(error.message, error.retryable));
-      }
-      throw error;
+      return Result.ok(failedOutcomeOf(error));
     }
-  }
-
-  private published(remoteId: string): PublishYouTubeVideoOutput {
-    return { remote_id: remoteId, error: null, retryable: false };
-  }
-
-  private failed(error: string, retryable: boolean): PublishYouTubeVideoOutput {
-    return { remote_id: null, error, retryable };
   }
 }

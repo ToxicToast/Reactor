@@ -1,5 +1,5 @@
+import { PublishError } from '@toxictoast/shared-application';
 import { InMemoryPublicationCheckpointStore } from '@toxictoast/shared-application/testing';
-import { YouTubePublishError } from '../errors/index.js';
 import {
   FakeYouTubeUploader,
   InMemoryYouTubeChannelRepository,
@@ -100,7 +100,7 @@ describe('PublishYouTubeVideoUseCase', () => {
   });
 
   it('reports expected failures with their retry hint', async () => {
-    uploader.failWith = new YouTubePublishError('quotaExceeded', false);
+    uploader.failWith = new PublishError('quotaExceeded', false);
 
     const result = await publish.execute(INPUT);
 

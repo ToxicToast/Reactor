@@ -27,11 +27,3 @@ export interface PublishYouTubeVideoInput {
   /** vorsigniert, gültig so lange wie die Lease */
   readonly media_url: string;
 }
-
-/** entweder remote_id oder error */
-export interface PublishYouTubeVideoOutput {
-  readonly remote_id: Nullable<string>;
-  readonly error: Nullable<string>;
-  /** nur bei error: lohnt ein späterer Versuch? */
-  readonly retryable: boolean;
-}

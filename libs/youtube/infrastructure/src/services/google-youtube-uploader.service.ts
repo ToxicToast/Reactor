@@ -1,5 +1,5 @@
+import { PublishError } from '@toxictoast/shared-application';
 import {
-  YouTubePublishError,
   YouTubeUploadStates,
   type YouTubeUploader,
   type YouTubeUploadMetadata,
@@ -60,7 +60,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     }
     const location = response.headers.get('location');
     if (!location) {
-      throw new YouTubePublishError(
+      throw new PublishError(
         YOUTUBE_INFRASTRUCTURE_MESSAGES.NO_SESSION_URL,
         true,
       );
@@ -126,7 +126,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     } as RequestInit);
 
     if (response.status === HTTP_STATUSES.RESUME_INCOMPLETE) {
-      throw new YouTubePublishError(
+      throw new PublishError(
         `${YOUTUBE_INFRASTRUCTURE_MESSAGES.UPLOAD_INCOMPLETE} ${confirmedOffsetOf(response.headers.get('range'))}`,
         true,
       );
@@ -135,7 +135,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
       response.status === HTTP_STATUSES.NOT_FOUND ||
       response.status === HTTP_STATUSES.GONE
     ) {
-      throw new YouTubePublishError(
+      throw new PublishError(
         YOUTUBE_INFRASTRUCTURE_MESSAGES.SESSION_GONE,
         true,
       );
@@ -158,7 +158,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
       response.status === HTTP_STATUSES.PARTIAL_CONTENT ||
       (offset === 0 && response.status === HTTP_STATUSES.OK);
     if (!usable || !response.body) {
-      throw new YouTubePublishError(
+      throw new PublishError(
         response.status === HTTP_STATUSES.NOT_FOUND
           ? YOUTUBE_INFRASTRUCTURE_MESSAGES.MEDIA_MISSING
           : `${YOUTUBE_INFRASTRUCTURE_MESSAGES.MEDIA_UNAVAILABLE} (${response.status})`,
@@ -171,10 +171,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
   private async videoIdOf(response: Response): Promise<string> {
     const video = JSON.parse(await response.text()) as { id?: string };
     if (!video.id) {
-      throw new YouTubePublishError(
-        YOUTUBE_INFRASTRUCTURE_MESSAGES.NO_VIDEO_ID,
-        true,
-      );
+      throw new PublishError(YOUTUBE_INFRASTRUCTURE_MESSAGES.NO_VIDEO_ID, true);
     }
     return video.id;
   }
@@ -191,18 +188,18 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
       token = (await client.getAccessToken()).token;
     } catch (error: unknown) {
       if (isTokenRejected(error)) {
-        throw new YouTubePublishError(
+        throw new PublishError(
           YOUTUBE_INFRASTRUCTURE_MESSAGES.TOKEN_REJECTED,
           false,
         );
       }
-      throw new YouTubePublishError(
+      throw new PublishError(
         YOUTUBE_INFRASTRUCTURE_MESSAGES.TOKEN_REFRESH_FAILED,
         true,
       );
     }
     if (!token) {
-      throw new YouTubePublishError(
+      throw new PublishError(
         YOUTUBE_INFRASTRUCTURE_MESSAGES.NO_ACCESS_TOKEN,
         false,
       );
@@ -220,7 +217,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     try {
       return await this.fetcher(url, init);
     } catch {
-      throw new YouTubePublishError(
+      throw new PublishError(
         `${YOUTUBE_INFRASTRUCTURE_MESSAGES.NETWORK} ${new URL(url).host}`,
         true,
       );

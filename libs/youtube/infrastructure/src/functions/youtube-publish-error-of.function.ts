@@ -1,4 +1,4 @@
-import { YouTubePublishError } from '@toxictoast/youtube-application';
+import { PublishError } from '@toxictoast/shared-application';
 import { HTTP_STATUSES, YOUTUBE_UPLOAD } from '../constants/index.js';
 import type { GoogleErrorBody } from '../data/index.js';
 
@@ -6,7 +6,7 @@ import type { GoogleErrorBody } from '../data/index.js';
 export const youtubePublishErrorOf = (
   status: number,
   body: string,
-): YouTubePublishError => {
+): PublishError => {
   let parsed: GoogleErrorBody = {};
   try {
     parsed = JSON.parse(body) as GoogleErrorBody;
@@ -20,11 +20,11 @@ export const youtubePublishErrorOf = (
     reason !== null &&
     (YOUTUBE_UPLOAD.PERMANENT_REASONS as ReadonlyArray<string>).includes(reason)
   ) {
-    return new YouTubePublishError(message, false);
+    return new PublishError(message, false);
   }
   const retryable =
     status === HTTP_STATUSES.UNAUTHORIZED ||
     status === HTTP_STATUSES.TOO_MANY_REQUESTS ||
     status >= HTTP_STATUSES.SERVER_ERROR;
-  return new YouTubePublishError(message, retryable);
+  return new PublishError(message, retryable);
 };

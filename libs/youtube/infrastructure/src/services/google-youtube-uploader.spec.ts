@@ -1,5 +1,5 @@
+import { PublishError } from '@toxictoast/shared-application';
 import { NotFoundError } from '@toxictoast/shared-kernel';
-import { YouTubePublishError } from '@toxictoast/youtube-application';
 import { youtubeChannelAnemic } from '@toxictoast/youtube-application/testing';
 import type { YouTubeFetch } from '../types/index.js';
 import { GoogleYouTubeUploader } from './google-youtube-uploader.service.js';
@@ -116,7 +116,7 @@ describe('GoogleYouTubeUploader', () => {
 
     await expect(
       uploader.upload(channel, SESSION, MEDIA, 0, 1000),
-    ).rejects.toEqual(expect.any(YouTubePublishError));
+    ).rejects.toEqual(expect.any(PublishError));
     answers = [response(404)];
     await expect(
       uploader.upload(channel, SESSION, MEDIA, 0, 1000),

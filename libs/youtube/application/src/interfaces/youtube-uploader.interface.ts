@@ -2,7 +2,7 @@ import type { YouTubeChannelAnemic } from '@toxictoast/youtube-domain';
 import type { YouTubeUploadMetadata } from './youtube-upload-metadata.interface.js';
 import type { YouTubeUploadSession } from './youtube-upload-session.interface.js';
 
-/** erwartbare Fehler wirft der Uploader als YouTubePublishError */
+/** erwartbare Fehler wirft der Uploader als PublishError (shared-application) */
 export interface YouTubeUploader {
   /** liefert die Session-URL */
   createSession(
