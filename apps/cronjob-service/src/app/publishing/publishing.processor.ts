@@ -1,0 +1,153 @@
+import { Processor } from '@nestjs/bullmq';
+import { Inject, Logger } from '@nestjs/common';
+import type { ClientGrpc } from '@nestjs/microservices';
+import { SocialPlatforms } from '@toxictoast/contracts-events';
+import {
+  PUBLISHER_GRPC_CLIENT,
+  PUBLISHING_SERVICE_NAME,
+  PublisherPermission,
+  YOU_TUBE_SERVICE_NAME,
+  YOUTUBE_GRPC_CLIENT,
+  YouTubePermission,
+  type ClaimedClipTarget,
+  type PublishingServiceClient,
+  type YouTubeServiceClient,
+} from '@toxictoast/contracts-grpc';
+import type { DomainContext } from '@toxictoast/shared-kernel';
+import { GrpcServiceClient, TOKENS } from '@toxictoast/shared-nest';
+import { CorrelationContext } from '@toxictoast/shared-system';
+import type { Job } from 'bullmq';
+import { firstValueFrom } from 'rxjs';
+import { SystemJobProcessor } from '../common/processors/index.js';
+import { CRONJOB_TOKENS } from '../constants/index.js';
+import {
+  PUBLISHING_LIMITS,
+  PUBLISHING_MESSAGES,
+  PUBLISHING_QUEUE,
+  PublishingJobs,
+} from './constants/index.js';
+import { failureMessageOf } from './functions/index.js';
+import type {
+  ClipPublishOutcome,
+  ClipPublishResult,
+} from './interfaces/index.js';
+
+/**
+ * Holt die fälligen Ziele aus dem publisher-service, lädt sie über die
+ * Integration ihrer Plattform hoch und meldet das Ergebnis zurück. Die
+ * Wiederholungen plant der publisher-service selbst.
+ */
+@Processor(PUBLISHING_QUEUE)
+export class PublishingProcessor extends SystemJobProcessor {
+  private readonly logger = new Logger(PublishingProcessor.name);
+  private readonly publishing: GrpcServiceClient<PublishingServiceClient>;
+  private readonly youtube: GrpcServiceClient<YouTubeServiceClient>;
+
+  constructor(
+    @Inject(PUBLISHER_GRPC_CLIENT) publisherGrpc: ClientGrpc,
+    @Inject(YOUTUBE_GRPC_CLIENT) youtubeGrpc: ClientGrpc,
+    @Inject(CRONJOB_TOKENS.ACTOR_ID) actorId: string,
+    @Inject(TOKENS.DOMAIN_CONTEXT) ctx: DomainContext,
+    correlations: CorrelationContext,
+  ) {
+    super(actorId, ctx, correlations);
+    this.publishing = new GrpcServiceClient<PublishingServiceClient>(
+      publisherGrpc,
+      PUBLISHING_SERVICE_NAME,
+    );
+    this.youtube = new GrpcServiceClient<YouTubeServiceClient>(
+      youtubeGrpc,
+      YOU_TUBE_SERVICE_NAME,
+    );
+  }
+
+  protected async dispatch(job: Job): Promise<unknown> {
+    switch (job.name) {
+      case PublishingJobs.CLIPS_PUBLISH:
+        return this.publishDue();
+      default:
+        return this.unknownJob(job);
+    }
+  }
+
+  private async publishDue(): Promise<ClipPublishResult> {
+    const { targets } = await firstValueFrom(
+      this.publishing.service.claimDueClipTargets(
+        { limit: PUBLISHING_LIMITS.CLAIM },
+        this.metadataFor([PublisherPermission.PUBLISH]),
+      ),
+    );
+
+    let published = 0;
+    let failed = 0;
+    for (const target of targets) {
+      const outcome = await this.publish(target);
+      if (outcome.remote_id) {
+        await firstValueFrom(
+          this.publishing.service.completeClipTarget(
+            {
+              id: target.clip_id,
+              platform: target.platform,
+              remote_id: outcome.remote_id,
+            },
+            this.metadataFor([PublisherPermission.PUBLISH]),
+          ),
+        );
+        this.logger.log(
+          `${target.platform} ${target.clip_id}: published as ${outcome.remote_id}`,
+        );
+        published += 1;
+      } else {
+        const error = outcome.error ?? PUBLISHING_MESSAGES.NO_RESULT;
+        await firstValueFrom(
+          this.publishing.service.failClipTarget(
+            {
+              id: target.clip_id,
+              platform: target.platform,
+              error,
+              retryable: outcome.retryable,
+            },
+            this.metadataFor([PublisherPermission.PUBLISH]),
+          ),
+        );
+        this.logger.warn(
+          `${target.platform} ${target.clip_id} (attempt ${target.attempt}): ${error}`,
+        );
+        failed += 1;
+      }
+    }
+
+    return { claimed: targets.length, published, failed };
+  }
+
+  /** ist die Integration selbst nicht erreichbar, lohnt ein späterer Versuch */
+  private async publish(
+    target: ClaimedClipTarget,
+  ): Promise<ClipPublishOutcome> {
+    try {
+      switch (target.platform) {
+        case SocialPlatforms.YOUTUBE:
+          return await firstValueFrom(
+            this.youtube.service.publishYouTubeVideo(
+              {
+                clip_id: target.clip_id,
+                title: target.title ?? '',
+                description: target.caption,
+                privacy: target.privacy ?? '',
+                size: target.size,
+                media_url: target.media_url,
+              },
+              this.metadataFor([YouTubePermission.PUBLISH]),
+            ),
+          );
+        default:
+          return {
+            error: `${PUBLISHING_MESSAGES.UNSUPPORTED} (${target.platform})`,
+            retryable: false,
+          };
+      }
+    } catch (error: unknown) {
+      return { error: failureMessageOf(error), retryable: true };
+    }
+  }
+}
