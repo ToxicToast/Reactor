@@ -1,7 +1,7 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { mediaRangeOf, type MediaFetch } from '@toxictoast/shared-storage';
 import { errorMessage, wait, type Sleep } from '@toxictoast/shared-system';
-import { HTTP_STATUSES } from '@toxictoast/shared-types';
+import { HTTP_STATUSES, type Nullable } from '@toxictoast/shared-types';
 import type {
   TikTokDraftStatus,
   TikTokDraftUploader,
@@ -67,8 +67,15 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
           true,
         );
       }
-      for (const chunk of chunks) {
-        await this.sendChunk(init.upload_url, mediaUrl, mimeType, chunk, size);
+      for (const [index, chunk] of chunks.entries()) {
+        await this.sendChunk(
+          init.upload_url,
+          mediaUrl,
+          mimeType,
+          chunk,
+          size,
+          index === chunks.length - 1,
+        );
       }
       return init.publish_id;
     });
@@ -81,38 +88,39 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
     return this.guarded(async () => {
       const token = await this.connection.accessToken(account);
       const request: TikTokPublishStatusRequest = { publish_id: publishId };
+      let last: Nullable<TikTokPublishStatus> = null;
       let polls = 0;
       while (polls < TIKTOK_UPLOAD.POLL_ATTEMPTS) {
         if (polls > 0) {
           await this.sleep(TIKTOK_UPLOAD.POLL_INTERVAL_MS);
         }
         polls += 1;
-        const status = draftStatusOf(
-          await this.api.post<TikTokPublishStatus>(
-            TIKTOK_API_PATHS.PUBLISH_STATUS,
-            [],
-            request,
-            token,
-          ),
+        last = await this.api.post<TikTokPublishStatus>(
+          TIKTOK_API_PATHS.PUBLISH_STATUS,
+          [],
+          request,
+          token,
         );
+        const status = draftStatusOf(last);
         if (status !== null) {
           return status;
         }
       }
       throw new PublishError(
-        `${TIKTOK_INFRASTRUCTURE_MESSAGES.PROCESSING_TIMEOUT} ${polls} polls (${publishId})`,
+        `${TIKTOK_INFRASTRUCTURE_MESSAGES.PROCESSING_TIMEOUT} ${polls} polls (${publishId}, ${last?.status}, ${last?.uploaded_bytes} bytes)`,
         true,
       );
     });
   }
 
-  /** 206: weitere Stücke erwartet, 201: alles da */
+  /** 206 für jedes Stück vor dem letzten, 201 erst, wenn TikTok alle Bytes hat */
   private async sendChunk(
     uploadUrl: string,
     mediaUrl: string,
     mimeType: string,
     chunk: TikTokUploadChunk,
     size: number,
+    isLast: boolean,
   ): Promise<void> {
     const body = await mediaRangeOf(
       this.fetcher,
@@ -138,15 +146,23 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
         true,
       );
     }
-    if (
-      response.status !== HTTP_STATUSES.PARTIAL_CONTENT &&
-      response.status !== HTTP_STATUSES.CREATED
-    ) {
+
+    const expected = isLast
+      ? HTTP_STATUSES.CREATED
+      : HTTP_STATUSES.PARTIAL_CONTENT;
+    if (response.status === expected) {
+      return;
+    }
+    if (isLast && response.status === HTTP_STATUSES.PARTIAL_CONTENT) {
       throw new PublishError(
-        `${TIKTOK_INFRASTRUCTURE_MESSAGES.CHUNK_REJECTED} ${chunk.first}-${chunk.last} (${response.status})`,
-        response.status >= HTTP_STATUSES.SERVER_ERROR,
+        `${TIKTOK_INFRASTRUCTURE_MESSAGES.UPLOAD_INCOMPLETE} (${chunk.last + 1}/${size} bytes sent)`,
+        true,
       );
     }
+    throw new PublishError(
+      `${TIKTOK_INFRASTRUCTURE_MESSAGES.CHUNK_REJECTED} ${chunk.first}-${chunk.last} (${response.status})`,
+      response.status >= HTTP_STATUSES.SERVER_ERROR,
+    );
   }
 
   /** jeder Fehler wird zu PublishError mit passender Einordnung */

@@ -153,12 +153,14 @@ describe('TikTokInboxDraftUploader', () => {
     });
   });
 
-  it('gives up waiting after the poll limit and retries later', async () => {
+  it('gives up waiting after the poll limit and names the last status', async () => {
     answers = Array.from({ length: 30 }, () => {
-      return ok({ status: 'PROCESSING_UPLOAD' });
+      return ok({ status: 'PROCESSING_UPLOAD', uploaded_bytes: 0 });
     });
 
     await expect(uploader.waitForInbox(account, 'p')).rejects.toMatchObject({
+      message:
+        'TikTok was still processing the draft after 30 polls (p, PROCESSING_UPLOAD, 0 bytes)',
       retryable: true,
     });
     expect(sleeps).toBe(29);
@@ -186,6 +188,22 @@ describe('TikTokInboxDraftUploader', () => {
     await expect(
       uploader.upload(account, MEDIA_URL, 'video/mp4', 1000),
     ).rejects.toMatchObject({ retryable: true });
+  });
+
+  it('does not accept the last chunk until tiktok has every byte', async () => {
+    answers = [
+      ok({ publish_id: 'v_inbox_file~v2.1', upload_url: UPLOAD_URL }),
+      new Response('chunk', { status: 206 }),
+      new Response(null, { status: 206 }),
+    ];
+
+    await expect(
+      uploader.upload(account, MEDIA_URL, 'video/mp4', 1000),
+    ).rejects.toMatchObject({
+      message:
+        'TikTok still expected bytes after the last chunk (1000/1000 bytes sent)',
+      retryable: true,
+    });
   });
 
   it('gives up without a stored token', async () => {
