@@ -1,5 +1,6 @@
 import { PublishError } from '@toxictoast/shared-application';
-import { HTTP_STATUSES, YOUTUBE_UPLOAD } from '../constants/index.js';
+import { HTTP_STATUSES } from '@toxictoast/shared-types';
+import { YOUTUBE_UPLOAD } from '../constants/index.js';
 import type { GoogleErrorBody } from '../data/index.js';
 
 /** 429 und 5xx: später noch einmal; Quota, Limit, ungültige Daten: nein */

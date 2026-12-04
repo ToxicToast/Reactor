@@ -19,7 +19,7 @@ import {
 } from '@toxictoast/contracts-grpc';
 import type { DomainContext } from '@toxictoast/shared-kernel';
 import { GrpcServiceClient, TOKENS } from '@toxictoast/shared-nest';
-import { CorrelationContext } from '@toxictoast/shared-system';
+import { CorrelationContext, errorMessage } from '@toxictoast/shared-system';
 import type { Job } from 'bullmq';
 import { firstValueFrom } from 'rxjs';
 import { SystemJobProcessor } from '../common/processors/index.js';
@@ -30,7 +30,6 @@ import {
   PUBLISHING_QUEUE,
   PublishingJobs,
 } from './constants/index.js';
-import { failureMessageOf } from './functions/index.js';
 import type {
   ClipPublishOutcome,
   ClipPublishResult,
@@ -168,7 +167,7 @@ export class PublishingProcessor extends SystemJobProcessor {
           };
       }
     } catch (error: unknown) {
-      return { error: failureMessageOf(error), retryable: true };
+      return { error: errorMessage(error), retryable: true };
     }
   }
 }

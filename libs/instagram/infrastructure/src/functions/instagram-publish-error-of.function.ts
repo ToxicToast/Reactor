@@ -1,8 +1,9 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { NotFoundError } from '@toxictoast/shared-kernel';
+import { errorMessage } from '@toxictoast/shared-system';
+import { HTTP_STATUSES } from '@toxictoast/shared-types';
 import {
   INSTAGRAM_INFRASTRUCTURE_MESSAGES,
-  META_HTTP_STATUSES,
   META_PUBLISH_ERROR_CODES,
 } from '../constants/index.js';
 import { MetaGraphError } from '../errors/index.js';
@@ -19,9 +20,8 @@ export const instagramPublishErrorOf = (error: unknown): PublishError => {
     );
   }
   if (!(error instanceof MetaGraphError)) {
-    const detail = error instanceof Error ? error.message : String(error);
     return new PublishError(
-      `${INSTAGRAM_INFRASTRUCTURE_MESSAGES.NETWORK}: ${detail}`,
+      `${INSTAGRAM_INFRASTRUCTURE_MESSAGES.NETWORK}: ${errorMessage(error)}`,
       true,
     );
   }
@@ -48,7 +48,7 @@ export const instagramPublishErrorOf = (error: unknown): PublishError => {
     }
   }
   const retryable =
-    error.status === META_HTTP_STATUSES.TOO_MANY_REQUESTS ||
-    error.status >= META_HTTP_STATUSES.SERVER_ERROR;
+    error.status === HTTP_STATUSES.TOO_MANY_REQUESTS ||
+    error.status >= HTTP_STATUSES.SERVER_ERROR;
   return new PublishError(message, retryable);
 };

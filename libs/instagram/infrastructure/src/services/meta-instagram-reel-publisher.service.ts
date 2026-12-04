@@ -5,6 +5,7 @@ import {
 } from '@toxictoast/instagram-application';
 import type { InstagramAccountAnemic } from '@toxictoast/instagram-domain';
 import { PublishError } from '@toxictoast/shared-application';
+import { wait, type Sleep } from '@toxictoast/shared-system';
 import type { Nullable } from '@toxictoast/shared-types';
 import {
   INSTAGRAM_INFRASTRUCTURE_MESSAGES,
@@ -16,8 +17,7 @@ import {
   META_GRAPH_PATHS,
 } from '../constants/index.js';
 import type { MetaContainer, MetaCreated } from '../data/index.js';
-import { instagramPublishErrorOf, wait } from '../functions/index.js';
-import type { Sleep } from '../types/index.js';
+import { instagramPublishErrorOf } from '../functions/index.js';
 import type { InstagramConnection } from './instagram-connection.service.js';
 import type { MetaGraphClient } from './meta-graph-client.service.js';
 

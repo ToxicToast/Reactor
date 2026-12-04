@@ -1,4 +1,0 @@
-export const META_HTTP_STATUSES = {
-  TOO_MANY_REQUESTS: 429,
-  SERVER_ERROR: 500,
-} as const;

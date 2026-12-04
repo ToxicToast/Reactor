@@ -1,4 +1,6 @@
 import { PublishError } from '@toxictoast/shared-application';
+import { mediaRangeOf } from '@toxictoast/shared-storage';
+import { HTTP_STATUSES } from '@toxictoast/shared-types';
 import {
   YouTubeUploadStates,
   type YouTubeUploader,
@@ -7,7 +9,6 @@ import {
 } from '@toxictoast/youtube-application';
 import type { YouTubeChannelAnemic } from '@toxictoast/youtube-domain';
 import {
-  HTTP_STATUSES,
   YOUTUBE_INFRASTRUCTURE_MESSAGES,
   YOUTUBE_UPLOAD,
 } from '../constants/index.js';
@@ -112,7 +113,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     offset: number,
     size: number,
   ): Promise<string> {
-    const media = await this.mediaFrom(mediaUrl, offset);
+    const media = await mediaRangeOf(this.fetcher, mediaUrl, offset);
     const response = await this.send(channel, sessionUrl, {
       method: 'PUT',
       headers: {
@@ -144,28 +145,6 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
       throw youtubePublishErrorOf(response.status, await response.text());
     }
     return this.videoIdOf(response);
-  }
-
-  /** Range ab offset; 206 bei Teilstück, 200 nur ab Byte 0 */
-  private async mediaFrom(
-    mediaUrl: string,
-    offset: number,
-  ): Promise<ReadableStream<Uint8Array>> {
-    const response = await this.call(mediaUrl, {
-      headers: { Range: `bytes=${offset}-` },
-    });
-    const usable =
-      response.status === HTTP_STATUSES.PARTIAL_CONTENT ||
-      (offset === 0 && response.status === HTTP_STATUSES.OK);
-    if (!usable || !response.body) {
-      throw new PublishError(
-        response.status === HTTP_STATUSES.NOT_FOUND
-          ? YOUTUBE_INFRASTRUCTURE_MESSAGES.MEDIA_MISSING
-          : `${YOUTUBE_INFRASTRUCTURE_MESSAGES.MEDIA_UNAVAILABLE} (${response.status})`,
-        response.status !== HTTP_STATUSES.NOT_FOUND,
-      );
-    }
-    return response.body;
   }
 
   private async videoIdOf(response: Response): Promise<string> {
