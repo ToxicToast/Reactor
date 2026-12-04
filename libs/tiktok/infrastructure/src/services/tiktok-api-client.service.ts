@@ -74,12 +74,15 @@ export class TikTokApiClient {
     return body.data ?? ({} as T);
   }
 
+  /** ohne Felder kein fields-Parameter; die Publish-Endpunkte kennen keinen */
   private urlOf(path: string, fields: ReadonlyArray<string>): URL {
     const url = new URL(`${TIKTOK_API.BASE_URL}/${path}`);
-    url.searchParams.set(
-      TIKTOK_API_PARAMS.FIELDS,
-      fields.join(TIKTOK_API.FIELD_SEPARATOR),
-    );
+    if (fields.length > 0) {
+      url.searchParams.set(
+        TIKTOK_API_PARAMS.FIELDS,
+        fields.join(TIKTOK_API.FIELD_SEPARATOR),
+      );
+    }
     return url;
   }
 }

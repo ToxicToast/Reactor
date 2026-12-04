@@ -7,6 +7,8 @@ import {
   type DisconnectTikTokAccountRequest,
   type DisconnectTikTokAccountResponse,
   type ListTikTokAccountsResponse,
+  type PublishTikTokDraftRequest,
+  type PublishTikTokDraftResponse,
   type StartTikTokAuthorizationRequest,
   type StartTikTokAuthorizationResponse,
   type SyncTikTokAccountResponse,
@@ -22,6 +24,7 @@ import {
   CompleteTikTokAuthorizationUseCase,
   DisconnectTikTokAccountUseCase,
   ListTikTokAccountsUseCase,
+  PublishTikTokDraftUseCase,
   SyncTikTokAccountUseCase,
   SyncTikTokPostMetricsUseCase,
   SyncTikTokPostsUseCase,
@@ -41,6 +44,7 @@ export class TikTokGrpcController implements TikTokServiceController {
     private readonly syncAccountUseCase: SyncTikTokAccountUseCase,
     private readonly syncPostsUseCase: SyncTikTokPostsUseCase,
     private readonly syncPostMetricsUseCase: SyncTikTokPostMetricsUseCase,
+    private readonly publishDraftUseCase: PublishTikTokDraftUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -108,5 +112,24 @@ export class TikTokGrpcController implements TikTokServiceController {
         remote_ids: request.remote_ids,
       }),
     );
+  }
+
+  async publishTikTokDraft(
+    request: PublishTikTokDraftRequest,
+  ): Promise<PublishTikTokDraftResponse> {
+    requirePermission(this.actors.current(), TikTokPermission.PUBLISH);
+    const output = unwrap(
+      await this.publishDraftUseCase.execute({
+        clip_id: parseId<'Clip'>(request.clip_id, 'clip_id'),
+        mime_type: request.mime_type,
+        size: request.size,
+        media_url: request.media_url,
+      }),
+    );
+    return {
+      remote_id: output.remote_id ?? undefined,
+      error: output.error ?? undefined,
+      retryable: output.retryable,
+    };
   }
 }

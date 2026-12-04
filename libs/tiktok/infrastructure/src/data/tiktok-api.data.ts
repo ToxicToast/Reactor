@@ -71,3 +71,28 @@ export interface TikTokVideoListRequest {
 export interface TikTokVideoQueryRequest {
   readonly filters: { readonly video_ids: ReadonlyArray<string> };
 }
+
+export interface TikTokInboxInitRequest {
+  readonly source_info: {
+    readonly source: string;
+    readonly video_size: number;
+    readonly chunk_size: number;
+    readonly total_chunk_count: number;
+  };
+}
+
+/** upload_url gilt eine Stunde */
+export interface TikTokInboxInit {
+  readonly publish_id?: string;
+  readonly upload_url?: string;
+}
+
+export interface TikTokPublishStatusRequest {
+  readonly publish_id: string;
+}
+
+export interface TikTokPublishStatus {
+  readonly status?: string;
+  readonly fail_reason?: string;
+  readonly uploaded_bytes?: number;
+}

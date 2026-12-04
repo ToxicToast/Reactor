@@ -9,12 +9,16 @@ import {
   PUBLISHER_GRPC_CLIENT,
   PUBLISHING_SERVICE_NAME,
   PublisherPermission,
+  TIK_TOK_SERVICE_NAME,
+  TIKTOK_GRPC_CLIENT,
+  TikTokPermission,
   YOU_TUBE_SERVICE_NAME,
   YOUTUBE_GRPC_CLIENT,
   YouTubePermission,
   type ClaimedClipTarget,
   type InstagramServiceClient,
   type PublishingServiceClient,
+  type TikTokServiceClient,
   type YouTubeServiceClient,
 } from '@toxictoast/contracts-grpc';
 import type { DomainContext } from '@toxictoast/shared-kernel';
@@ -46,11 +50,13 @@ export class PublishingProcessor extends SystemJobProcessor {
   private readonly publishing: GrpcServiceClient<PublishingServiceClient>;
   private readonly youtube: GrpcServiceClient<YouTubeServiceClient>;
   private readonly instagram: GrpcServiceClient<InstagramServiceClient>;
+  private readonly tiktok: GrpcServiceClient<TikTokServiceClient>;
 
   constructor(
     @Inject(PUBLISHER_GRPC_CLIENT) publisherGrpc: ClientGrpc,
     @Inject(YOUTUBE_GRPC_CLIENT) youtubeGrpc: ClientGrpc,
     @Inject(INSTAGRAM_GRPC_CLIENT) instagramGrpc: ClientGrpc,
+    @Inject(TIKTOK_GRPC_CLIENT) tiktokGrpc: ClientGrpc,
     @Inject(CRONJOB_TOKENS.ACTOR_ID) actorId: string,
     @Inject(TOKENS.DOMAIN_CONTEXT) ctx: DomainContext,
     correlations: CorrelationContext,
@@ -67,6 +73,10 @@ export class PublishingProcessor extends SystemJobProcessor {
     this.instagram = new GrpcServiceClient<InstagramServiceClient>(
       instagramGrpc,
       INSTAGRAM_SERVICE_NAME,
+    );
+    this.tiktok = new GrpcServiceClient<TikTokServiceClient>(
+      tiktokGrpc,
+      TIK_TOK_SERVICE_NAME,
     );
   }
 
@@ -158,6 +168,18 @@ export class PublishingProcessor extends SystemJobProcessor {
                 media_url: target.media_url,
               },
               this.metadataFor([InstagramPermission.PUBLISH]),
+            ),
+          );
+        case SocialPlatforms.TIKTOK:
+          return await firstValueFrom(
+            this.tiktok.service.publishTikTokDraft(
+              {
+                clip_id: target.clip_id,
+                mime_type: target.mime_type,
+                size: target.size,
+                media_url: target.media_url,
+              },
+              this.metadataFor([TikTokPermission.PUBLISH]),
             ),
           );
         default:

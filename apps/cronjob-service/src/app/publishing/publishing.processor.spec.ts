@@ -32,6 +32,10 @@ const TIKTOK_TARGET = {
   ...INSTAGRAM_TARGET,
   platform: 'tiktok',
 };
+const UNKNOWN_TARGET = {
+  ...INSTAGRAM_TARGET,
+  platform: 'mastodon',
+};
 const PUBLISH_JOB = { name: 'clips.publish' } as Job;
 
 describe('PublishingProcessor', () => {
@@ -40,6 +44,7 @@ describe('PublishingProcessor', () => {
   let failClipTarget: jest.Mock;
   let publishYouTubeVideo: jest.Mock;
   let publishInstagramReel: jest.Mock;
+  let publishTikTokDraft: jest.Mock;
   let processor: PublishingProcessor;
 
   beforeEach(() => {
@@ -54,6 +59,11 @@ describe('PublishingProcessor', () => {
     publishInstagramReel = jest
       .fn()
       .mockReturnValue(of({ remote_id: 'media-1', retryable: false }));
+    publishTikTokDraft = jest
+      .fn()
+      .mockReturnValue(
+        of({ remote_id: 'v_inbox_file~v2.1', retryable: false }),
+      );
     const publisher = {
       getService: () => ({
         claimDueClipTargets,
@@ -67,11 +77,15 @@ describe('PublishingProcessor', () => {
     const instagram = {
       getService: () => ({ publishInstagramReel }),
     } as unknown as ClientGrpc;
+    const tiktok = {
+      getService: () => ({ publishTikTokDraft }),
+    } as unknown as ClientGrpc;
     const ctx = { id: { generate: () => CID } } as unknown as DomainContext;
     processor = new PublishingProcessor(
       publisher,
       youtube,
       instagram,
+      tiktok,
       ACTOR_ID,
       ctx,
       new CorrelationContext(),
@@ -117,6 +131,25 @@ describe('PublishingProcessor', () => {
     });
   });
 
+  it('sends a tiktok target as draft into the inbox', async () => {
+    claimDueClipTargets.mockReturnValue(of({ targets: [TIKTOK_TARGET] }));
+
+    const result = await processor.process(PUBLISH_JOB);
+
+    expect(result).toEqual({ claimed: 1, published: 1, failed: 0 });
+    expect(publishTikTokDraft.mock.calls[0][0]).toEqual({
+      clip_id: CLIP_ID,
+      mime_type: 'video/mp4',
+      size: 1000,
+      media_url: 'https://storage.test/download/clips/clip.mp4',
+    });
+    expect(completeClipTarget.mock.calls[0][0]).toEqual({
+      id: CLIP_ID,
+      platform: 'tiktok',
+      remote_id: 'v_inbox_file~v2.1',
+    });
+  });
+
   it('passes the retry hint of the integration on', async () => {
     publishYouTubeVideo.mockReturnValue(
       of({ error: '403 quotaExceeded', retryable: false }),
@@ -147,14 +180,15 @@ describe('PublishingProcessor', () => {
   });
 
   it('fails platforms without an integration permanently', async () => {
-    claimDueClipTargets.mockReturnValue(of({ targets: [TIKTOK_TARGET] }));
+    claimDueClipTargets.mockReturnValue(of({ targets: [UNKNOWN_TARGET] }));
 
     await processor.process(PUBLISH_JOB);
 
     expect(publishYouTubeVideo).not.toHaveBeenCalled();
     expect(publishInstagramReel).not.toHaveBeenCalled();
+    expect(publishTikTokDraft).not.toHaveBeenCalled();
     expect(failClipTarget.mock.calls[0][0]).toMatchObject({
-      platform: 'tiktok',
+      platform: 'mastodon',
       retryable: false,
     });
   });
@@ -170,7 +204,7 @@ describe('PublishingProcessor', () => {
 
   it('calls each service with only its publish permission', async () => {
     claimDueClipTargets.mockReturnValue(
-      of({ targets: [YOUTUBE_TARGET, INSTAGRAM_TARGET] }),
+      of({ targets: [YOUTUBE_TARGET, INSTAGRAM_TARGET, TIKTOK_TARGET] }),
     );
 
     await processor.process(PUBLISH_JOB);
@@ -178,10 +212,12 @@ describe('PublishingProcessor', () => {
     const claim = claimDueClipTargets.mock.calls[0][1] as Metadata;
     const youtube = publishYouTubeVideo.mock.calls[0][1] as Metadata;
     const instagram = publishInstagramReel.mock.calls[0][1] as Metadata;
+    const tiktok = publishTikTokDraft.mock.calls[0][1] as Metadata;
     expect(claim.get('x-actor-type')).toEqual(['system']);
     expect(claim.get('x-actor-permissions')).toEqual(['publisher.publish']);
     expect(youtube.get('x-actor-permissions')).toEqual(['youtube.publish']);
     expect(instagram.get('x-actor-permissions')).toEqual(['instagram.publish']);
+    expect(tiktok.get('x-actor-permissions')).toEqual(['tiktok.publish']);
     expect(youtube.get('x-correlation-id')).toEqual([CID]);
   });
 
