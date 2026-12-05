@@ -45,6 +45,7 @@ describe('PublishingProcessor', () => {
   let publishYouTubeVideo: jest.Mock;
   let publishInstagramReel: jest.Mock;
   let publishTikTokDraft: jest.Mock;
+  let purgeClipFiles: jest.Mock;
   let processor: PublishingProcessor;
 
   beforeEach(() => {
@@ -64,11 +65,13 @@ describe('PublishingProcessor', () => {
       .mockReturnValue(
         of({ remote_id: 'v_inbox_file~v2.1', retryable: false }),
       );
+    purgeClipFiles = jest.fn().mockReturnValue(of({ purged: 2 }));
     const publisher = {
       getService: () => ({
         claimDueClipTargets,
         completeClipTarget,
         failClipTarget,
+        purgeClipFiles,
       }),
     } as unknown as ClientGrpc;
     const youtube = {
@@ -219,6 +222,18 @@ describe('PublishingProcessor', () => {
     expect(instagram.get('x-actor-permissions')).toEqual(['instagram.publish']);
     expect(tiktok.get('x-actor-permissions')).toEqual(['tiktok.publish']);
     expect(youtube.get('x-correlation-id')).toEqual([CID]);
+  });
+
+  it('purges clip files at night with only the purge permission', async () => {
+    const result = await processor.process({ name: 'clips.purge' } as Job);
+
+    expect(result).toEqual({ purged: 2 });
+    expect(purgeClipFiles.mock.calls[0][0]).toEqual({ limit: 100 });
+    const metadata = purgeClipFiles.mock.calls[0][1] as Metadata;
+    expect(metadata.get('x-actor-permissions')).toEqual([
+      'publisher.clip.purge',
+    ]);
+    expect(claimDueClipTargets).not.toHaveBeenCalled();
   });
 
   it('does not retry unknown jobs', async () => {

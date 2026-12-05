@@ -21,6 +21,7 @@ import {
   ListPostReportsUseCase,
   ListReportAccountsUseCase,
   PostReportReader,
+  PurgeClipFilesUseCase,
   RecordAccountUseCase,
   RecordPostFailureUseCase,
   RecordPostUseCase,
@@ -173,6 +174,13 @@ const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
     provideClass(FailClipTargetUseCase, [
       ClipFactory,
       CLIP_REPOSITORY,
+      DomainPersistence,
+      DOMAIN_CONTEXT,
+    ]),
+    provideClass(PurgeClipFilesUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      FILE_STORAGE,
       DomainPersistence,
       DOMAIN_CONTEXT,
     ]),

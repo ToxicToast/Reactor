@@ -7,6 +7,7 @@ import {
   FailClipTargetUseCase,
   GetClipUseCase,
   ListClipsUseCase,
+  PurgeClipFilesUseCase,
   ReleaseClipUseCase,
   RequestClipUploadUseCase,
   RescheduleClipUseCase,
@@ -72,6 +73,7 @@ describe('PublishingGrpcController', () => {
       new ClaimDueTargetsUseCase(factory, clips, storage, persistence, ctx),
       new CompleteClipTargetUseCase(factory, clips, persistence, ctx),
       new FailClipTargetUseCase(factory, clips, persistence, ctx),
+      new PurgeClipFilesUseCase(factory, clips, storage, persistence, ctx),
       actors,
     );
   });
@@ -139,5 +141,22 @@ describe('PublishingGrpcController', () => {
     await expect(
       grpcCode(controller.listScheduledClips({ limit: 0, offset: 0 })),
     ).resolves.toBe(status.PERMISSION_DENIED);
+  });
+
+  it('purges files with the purge permission only', async () => {
+    const created = await controller.requestClipUpload(UPLOAD);
+    const id = created.clip?.id ?? '';
+    await controller.cancelClip({ id });
+
+    actors.actor = testActor(['publisher.publish']);
+    await expect(
+      grpcCode(controller.purgeClipFiles({ limit: 0 })),
+    ).resolves.toBe(status.PERMISSION_DENIED);
+
+    actors.actor = testActor(['publisher.clip.purge']);
+    await expect(controller.purgeClipFiles({ limit: 0 })).resolves.toEqual({
+      purged: 1,
+    });
+    expect(storage.deleted).toHaveLength(1);
   });
 });

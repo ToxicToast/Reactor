@@ -18,6 +18,7 @@ import {
   type ClaimedClipTarget,
   type InstagramServiceClient,
   type PublishingServiceClient,
+  type PurgeClipFilesResponse,
   type TikTokServiceClient,
   type YouTubeServiceClient,
 } from '@toxictoast/contracts-grpc';
@@ -42,7 +43,8 @@ import type {
 /**
  * Holt die fälligen Ziele aus dem publisher-service, lädt sie über die
  * Integration ihrer Plattform hoch und meldet das Ergebnis zurück. Die
- * Wiederholungen plant der publisher-service selbst.
+ * Wiederholungen plant der publisher-service selbst. Nachts räumt er die
+ * Dateien erledigter Clips aus S3.
  */
 @Processor(PUBLISHING_QUEUE)
 export class PublishingProcessor extends SystemJobProcessor {
@@ -84,6 +86,8 @@ export class PublishingProcessor extends SystemJobProcessor {
     switch (job.name) {
       case PublishingJobs.CLIPS_PUBLISH:
         return this.publishDue();
+      case PublishingJobs.CLIPS_PURGE:
+        return this.purgeFiles();
       default:
         return this.unknownJob(job);
     }
@@ -137,6 +141,19 @@ export class PublishingProcessor extends SystemJobProcessor {
     }
 
     return { claimed: targets.length, published, failed };
+  }
+
+  private async purgeFiles(): Promise<PurgeClipFilesResponse> {
+    const result = await firstValueFrom(
+      this.publishing.service.purgeClipFiles(
+        { limit: PUBLISHING_LIMITS.PURGE },
+        this.metadataFor([PublisherPermission.CLIP_PURGE]),
+      ),
+    );
+    if (result.purged > 0) {
+      this.logger.log(`clip files purged: ${result.purged}`);
+    }
+    return result;
   }
 
   /** ist die Integration selbst nicht erreichbar, lohnt ein späterer Versuch */

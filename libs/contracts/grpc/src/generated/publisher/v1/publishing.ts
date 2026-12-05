@@ -124,6 +124,15 @@ export interface FailClipTargetRequest {
   retryable: boolean;
 }
 
+export interface PurgeClipFilesRequest {
+  /** höchstens so viele Clips je Lauf; 0: Standard */
+  limit: number;
+}
+
+export interface PurgeClipFilesResponse {
+  purged: number;
+}
+
 /** Clips einplanen und veröffentlichen */
 
 export interface PublishingServiceClient {
@@ -157,6 +166,10 @@ export interface PublishingServiceClient {
   completeClipTarget(request: CompleteClipTargetRequest, metadata?: Metadata): Observable<ScheduledClipResponse>;
 
   failClipTarget(request: FailClipTargetRequest, metadata?: Metadata): Observable<ScheduledClipResponse>;
+
+  /** für den Cronjob: Dateien abgeschlossener, abgebrochener und verwaister Clips aus S3 löschen */
+
+  purgeClipFiles(request: PurgeClipFilesRequest, metadata?: Metadata): Observable<PurgeClipFilesResponse>;
 }
 
 /** Clips einplanen und veröffentlichen */
@@ -225,6 +238,13 @@ export interface PublishingServiceController {
     request: FailClipTargetRequest,
     metadata?: Metadata,
   ): Promise<ScheduledClipResponse> | Observable<ScheduledClipResponse> | ScheduledClipResponse;
+
+  /** für den Cronjob: Dateien abgeschlossener, abgebrochener und verwaister Clips aus S3 löschen */
+
+  purgeClipFiles(
+    request: PurgeClipFilesRequest,
+    metadata?: Metadata,
+  ): Promise<PurgeClipFilesResponse> | Observable<PurgeClipFilesResponse> | PurgeClipFilesResponse;
 }
 
 export function PublishingServiceControllerMethods() {
@@ -242,6 +262,7 @@ export function PublishingServiceControllerMethods() {
       "claimDueClipTargets",
       "completeClipTarget",
       "failClipTarget",
+      "purgeClipFiles",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

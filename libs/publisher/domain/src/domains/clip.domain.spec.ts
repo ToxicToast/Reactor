@@ -194,4 +194,47 @@ describe('ClipDomain', () => {
       'released',
     ]);
   });
+
+  describe('purge', () => {
+    it('removes the file of a cancelled clip right away', () => {
+      const clip = factory.createDomain(VALID).value;
+      clip.confirmUpload(SIZE);
+      clip.cancel();
+
+      expect(clip.purge(now).isSuccess).toBe(true);
+      expect(clip.toAnemic().upload_status).toBe('purged');
+    });
+
+    it('waits a day before removing an upload that was never confirmed', () => {
+      const clip = factory.createDomain(VALID).value;
+
+      expect(
+        clip.purge(new Date(now.getTime() + 23 * TIME_MS.HOUR)).isFailure,
+      ).toBe(true);
+      expect(clip.purge(new Date(now.getTime() + TIME_MS.DAY)).isSuccess).toBe(
+        true,
+      );
+      expect(clip.confirmUpload(SIZE).isFailure).toBe(true);
+    });
+
+    it('keeps the file of a published clip for a week after the last target', () => {
+      const clip = released();
+      for (const platform of ['youtube', 'instagram', 'tiktok'] as const) {
+        clip.claim(platform, after(0));
+        clip.markPublished(platform, `${platform}-1`, after(0));
+      }
+
+      expect(clip.purge(after(6 * TIME_MS.DAY)).isFailure).toBe(true);
+      expect(clip.purge(after(7 * TIME_MS.DAY)).isSuccess).toBe(true);
+      expect(clip.purge(after(8 * TIME_MS.DAY)).isFailure).toBe(true);
+    });
+
+    it('never removes the file while a target can still be retried', () => {
+      const clip = released();
+      clip.claim('youtube', after(0));
+      clip.markFailed('youtube', 'quotaExceeded', false, after(0));
+
+      expect(clip.purge(after(365 * TIME_MS.DAY)).isFailure).toBe(true);
+    });
+  });
 });

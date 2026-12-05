@@ -2,6 +2,8 @@ export const CLIP_MESSAGES = {
   DELETED: 'Clip is deleted',
   UPLOAD_ALREADY_CONFIRMED: 'Upload is already confirmed',
   UPLOAD_PENDING: 'Upload is not confirmed yet',
+  FILE_PURGED: 'The clip file was removed from storage',
+  NOT_PURGEABLE: 'The clip file is not due for removal',
   NOT_EDITABLE: 'Clip can only be changed as draft or queued',
   NOT_DRAFT: 'Only a draft can be released',
   TARGET_UNKNOWN: 'Clip has no target for this platform',

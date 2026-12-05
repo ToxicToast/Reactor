@@ -10,6 +10,8 @@ import {
   type ListScheduledClipsRequest,
   type ListScheduledClipsResponse,
   type PublishingServiceController,
+  type PurgeClipFilesRequest,
+  type PurgeClipFilesResponse,
   type RequestClipUploadRequest,
   type RequestClipUploadResponse,
   type RescheduleClipRequest,
@@ -25,6 +27,7 @@ import {
   FailClipTargetUseCase,
   GetClipUseCase,
   ListClipsUseCase,
+  PurgeClipFilesUseCase,
   ReleaseClipUseCase,
   RequestClipUploadUseCase,
   RescheduleClipUseCase,
@@ -64,6 +67,7 @@ export class PublishingGrpcController implements PublishingServiceController {
     private readonly claimUseCase: ClaimDueTargetsUseCase,
     private readonly completeUseCase: CompleteClipTargetUseCase,
     private readonly failUseCase: FailClipTargetUseCase,
+    private readonly purgeUseCase: PurgeClipFilesUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -205,6 +209,14 @@ export class PublishingGrpcController implements PublishingServiceController {
         retryable: request.retryable,
       }),
     );
+  }
+
+  async purgeClipFiles(
+    request: PurgeClipFilesRequest,
+  ): Promise<PurgeClipFilesResponse> {
+    requirePermission(this.actors.current(), PublisherPermission.CLIP_PURGE);
+    const { limit } = reportPageOf(request.limit, 0);
+    return unwrap(await this.purgeUseCase.execute({ limit }));
   }
 
   private requireManage(): void {

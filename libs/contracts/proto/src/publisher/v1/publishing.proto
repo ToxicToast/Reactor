@@ -18,6 +18,8 @@ service PublishingService {
   rpc ClaimDueClipTargets(ClaimDueClipTargetsRequest) returns (ClaimDueClipTargetsResponse);
   rpc CompleteClipTarget(CompleteClipTargetRequest) returns (ScheduledClipResponse);
   rpc FailClipTarget(FailClipTargetRequest) returns (ScheduledClipResponse);
+  /** für den Cronjob: Dateien abgeschlossener, abgebrochener und verwaister Clips aus S3 löschen */
+  rpc PurgeClipFiles(PurgeClipFilesRequest) returns (PurgeClipFilesResponse);
 }
 
 message ScheduledClipTarget {
@@ -133,4 +135,13 @@ message FailClipTargetRequest {
   string platform = 2;
   string error = 3;
   bool retryable = 4;
+}
+
+message PurgeClipFilesRequest {
+  /** höchstens so viele Clips je Lauf; 0: Standard */
+  int32 limit = 1;
+}
+
+message PurgeClipFilesResponse {
+  int32 purged = 1;
 }

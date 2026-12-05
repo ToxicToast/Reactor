@@ -18,6 +18,7 @@ import type { ClipTargetData } from '../data/index.js';
 import { ClipEvents, type ClipEventPayload } from '../events/index.js';
 import {
   clipStatusOf,
+  isPurgeDue,
   isTargetDue,
   newClipTarget,
 } from '../functions/index.js';
@@ -40,6 +41,9 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
   confirmUpload(actualSize: number): Result<void> {
     if (this.isDeleted) {
       return Result.fail(new ConflictError(CLIP_MESSAGES.DELETED));
+    }
+    if (this.state.upload_status === ClipUploadStatuses.PURGED) {
+      return Result.fail(new ConflictError(CLIP_MESSAGES.FILE_PURGED));
     }
     if (this.state.upload_status === ClipUploadStatuses.READY) {
       return Result.fail(
@@ -193,6 +197,17 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
       last_error: null,
     });
     this.raise(ClipEvents.TARGET_RETRIED);
+    return Result.ok();
+  }
+
+  /** die Datei ist weg; der Clip bleibt als Verlauf stehen */
+  purge(now: Date): Result<void> {
+    if (!isPurgeDue(this.state, now)) {
+      return Result.fail(new ConflictError(CLIP_MESSAGES.NOT_PURGEABLE));
+    }
+    this.state.upload_status = ClipUploadStatuses.PURGED;
+    this.touch();
+    this.raise(ClipEvents.FILE_PURGED);
     return Result.ok();
   }
 

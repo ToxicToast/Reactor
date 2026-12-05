@@ -64,3 +64,12 @@ export interface FailClipTargetInput extends ClipTargetInput {
   /** false: Token weg, Datei abgelehnt; ein neuer Versuch ändert nichts */
   readonly retryable: boolean;
 }
+
+export interface PurgeClipFilesInput {
+  /** höchstens so viele Clips je Lauf */
+  readonly limit: number;
+}
+
+export interface PurgeClipFilesOutput {
+  readonly purged: number;
+}

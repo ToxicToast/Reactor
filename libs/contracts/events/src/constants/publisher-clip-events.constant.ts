@@ -9,4 +9,5 @@ export const PublisherClipEvents = {
   TARGET_PUBLISHED: 'target_published',
   TARGET_FAILED: 'target_failed',
   TARGET_RETRIED: 'target_retried',
+  FILE_PURGED: 'file_purged',
 } as const;

@@ -1,5 +1,6 @@
 import { paginate } from '@toxictoast/shared-application/testing';
 import {
+  isPurgeDue,
   isTargetDue,
   type ClipAnemic,
   type ClipId,
@@ -43,6 +44,15 @@ export class InMemoryClipRepository implements ClipRepository {
         return clip.targets.some((target) => isTargetDue(clip, target, now));
       })
       .sort((a, b) => a.publish_at.getTime() - b.publish_at.getTime())
+      .slice(0, limit);
+  }
+
+  async findPurgeable(now: Date, limit: number): Promise<Array<ClipAnemic>> {
+    return [...this.items.values()]
+      .filter((clip) => {
+        return clip.deleted_at === null && isPurgeDue(clip, now);
+      })
+      .sort((a, b) => a.created_at.getTime() - b.created_at.getTime())
       .slice(0, limit);
   }
 }

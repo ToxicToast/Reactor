@@ -1,4 +1,5 @@
 import {
+  CLIP_LIMITS,
   ClipStatuses,
   ClipTargetStatuses,
   ClipUploadStatuses,
@@ -82,6 +83,38 @@ export class TypeOrmClipRepository
           },
         )
         .orderBy('c.publish_at', 'ASC')
+        .take(limit)
+        .getMany(),
+    );
+  }
+
+  /** dieselben Regeln wie isPurgeDue, als Vorauswahl in SQL */
+  async findPurgeable(now: Date, limit: number): Promise<Array<ClipAnemic>> {
+    const targets = ClipTargetSchema.options.tableName;
+    return this.withTargets(
+      await this.query(false)
+        .andWhere('c.upload_status <> :purged', {
+          purged: ClipUploadStatuses.PURGED,
+        })
+        .andWhere(
+          `(c.status = :cancelled
+            OR (c.upload_status = :uploadPending AND c.created_at <= :pendingBefore)
+            OR (c.status = :published AND NOT EXISTS (
+              SELECT 1 FROM ${targets} t WHERE t.clip_id = c.id
+              AND (t.published_at IS NULL OR t.published_at > :publishedBefore))))`,
+          {
+            cancelled: ClipStatuses.CANCELLED,
+            uploadPending: ClipUploadStatuses.PENDING,
+            pendingBefore: new Date(
+              now.getTime() - CLIP_LIMITS.PURGE_PENDING_AFTER_MS,
+            ),
+            published: ClipStatuses.PUBLISHED,
+            publishedBefore: new Date(
+              now.getTime() - CLIP_LIMITS.PURGE_PUBLISHED_AFTER_MS,
+            ),
+          },
+        )
+        .orderBy('c.created_at', 'ASC')
         .take(limit)
         .getMany(),
     );

@@ -16,4 +16,8 @@ export const CLIP_LIMITS = {
   /** so lange gehört ein abgeholtes Ziel dem Abholer; danach darf es erneut abgeholt werden */
   LEASE_MS: 30 * TIME_MS.MINUTE,
   ERROR_MAX: 500,
+  /** Datei eines komplett veröffentlichten Clips bleibt so lange nach dem letzten Ziel */
+  PURGE_PUBLISHED_AFTER_MS: 7 * TIME_MS.DAY,
+  /** ein nie bestätigter Upload; die Upload-URL gilt nur eine Stunde */
+  PURGE_PENDING_AFTER_MS: TIME_MS.DAY,
 } as const;

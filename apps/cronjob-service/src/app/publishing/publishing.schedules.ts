@@ -24,6 +24,12 @@ export class PublishingSchedules extends JobSchedules {
         defaultPattern: PUBLISHING_SCHEDULES.CLIPS_PUBLISH.DEFAULT_PATTERN,
         attempts: PUBLISHING_JOB_ATTEMPTS.PUBLISH,
       },
+      {
+        name: PublishingJobs.CLIPS_PURGE,
+        patternEnv: PUBLISHING_SCHEDULES.CLIPS_PURGE.PATTERN_ENV,
+        defaultPattern: PUBLISHING_SCHEDULES.CLIPS_PURGE.DEFAULT_PATTERN,
+        attempts: PUBLISHING_JOB_ATTEMPTS.PURGE,
+      },
     ];
   }
 }

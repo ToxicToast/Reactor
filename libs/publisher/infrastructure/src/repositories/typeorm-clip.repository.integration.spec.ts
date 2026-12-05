@@ -127,4 +127,22 @@ describe('TypeOrmClipRepository', () => {
       await clips.findDue(new Date(NOW.getTime() + 31 * TIME_MS.MINUTE), 10),
     ).toHaveLength(1);
   });
+
+  it('finds cancelled clips for removal until their file is gone', async () => {
+    const cancelled = clip(NOW, false);
+    cancelled.cancel();
+    const queued = clip(NOW);
+    for (const domain of [cancelled, queued]) {
+      await clips.save(domain.toAnemic());
+    }
+
+    const found = await clips.findPurgeable(NOW, 10);
+
+    expect(found.map((entry) => entry.id)).toEqual([cancelled.toAnemic().id]);
+
+    cancelled.purge(NOW);
+    await clips.save(cancelled.toAnemic());
+
+    expect(await clips.findPurgeable(NOW, 10)).toEqual([]);
+  });
 });
