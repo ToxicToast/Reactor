@@ -1,6 +1,10 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { errorMessage } from '@toxictoast/shared-system';
-import { HTTP_STATUSES, type Nullable } from '@toxictoast/shared-types';
+import {
+  HTTP_STATUSES,
+  HTTP_TIMEOUTS,
+  type Nullable,
+} from '@toxictoast/shared-types';
 import { MEDIA_RANGE_MESSAGES } from '../constants/index.js';
 import type { MediaFetch } from '../types/index.js';
 
@@ -8,6 +12,7 @@ import type { MediaFetch } from '../types/index.js';
  * Bytes first bis last (einschließlich) aus der vorsignierten Media-URL;
  * ohne last bis zum Ende. 200 gilt nur, wenn ab Byte 0 bis zum Ende gefragt
  * war, sonst hätte der Server den Range ignoriert und die ganze Datei geschickt.
+ * Das Timeout gilt auch für den Body, der danach als Stream weitergereicht wird.
  */
 export const mediaRangeOf = async (
   fetcher: MediaFetch,
@@ -19,6 +24,7 @@ export const mediaRangeOf = async (
   try {
     response = await fetcher(url, {
       headers: { Range: `bytes=${first}-${last ?? ''}` },
+      signal: AbortSignal.timeout(HTTP_TIMEOUTS.TRANSFER_MS),
     });
   } catch (error: unknown) {
     throw new PublishError(

@@ -1,6 +1,6 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { mediaRangeOf } from '@toxictoast/shared-storage';
-import { HTTP_STATUSES } from '@toxictoast/shared-types';
+import { HTTP_STATUSES, HTTP_TIMEOUTS } from '@toxictoast/shared-types';
 import {
   YouTubeUploadStates,
   type YouTubeUploader,
@@ -36,26 +36,31 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     metadata: YouTubeUploadMetadata,
     size: number,
   ): Promise<string> {
-    const response = await this.send(channel, YOUTUBE_UPLOAD.SESSION_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': YOUTUBE_UPLOAD.JSON_CONTENT_TYPE,
-        'X-Upload-Content-Length': `${size}`,
-        'X-Upload-Content-Type': YOUTUBE_UPLOAD.VIDEO_CONTENT_TYPE,
+    const response = await this.send(
+      channel,
+      YOUTUBE_UPLOAD.SESSION_URL,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': YOUTUBE_UPLOAD.JSON_CONTENT_TYPE,
+          'X-Upload-Content-Length': `${size}`,
+          'X-Upload-Content-Type': YOUTUBE_UPLOAD.VIDEO_CONTENT_TYPE,
+        },
+        body: JSON.stringify({
+          snippet: {
+            title: metadata.title,
+            ...(metadata.description
+              ? { description: metadata.description }
+              : {}),
+          },
+          status: {
+            privacyStatus: metadata.privacy,
+            selfDeclaredMadeForKids: false,
+          },
+        }),
       },
-      body: JSON.stringify({
-        snippet: {
-          title: metadata.title,
-          ...(metadata.description
-            ? { description: metadata.description }
-            : {}),
-        },
-        status: {
-          privacyStatus: metadata.privacy,
-          selfDeclaredMadeForKids: false,
-        },
-      }),
-    });
+      HTTP_TIMEOUTS.API_MS,
+    );
     if (!response.ok) {
       throw youtubePublishErrorOf(response.status, await response.text());
     }
@@ -74,11 +79,16 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     sessionUrl: string,
     size: number,
   ): Promise<YouTubeUploadSession> {
-    const response = await this.send(channel, sessionUrl, {
-      method: 'PUT',
-      headers: { 'Content-Range': `bytes */${size}` },
-      redirect: 'manual',
-    });
+    const response = await this.send(
+      channel,
+      sessionUrl,
+      {
+        method: 'PUT',
+        headers: { 'Content-Range': `bytes */${size}` },
+        redirect: 'manual',
+      },
+      HTTP_TIMEOUTS.API_MS,
+    );
     if (response.status === HTTP_STATUSES.RESUME_INCOMPLETE) {
       return {
         state: YouTubeUploadStates.INCOMPLETE,
@@ -114,17 +124,22 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     size: number,
   ): Promise<string> {
     const media = await mediaRangeOf(this.fetcher, mediaUrl, offset);
-    const response = await this.send(channel, sessionUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Length': `${size - offset}`,
-        'Content-Range': `bytes ${offset}-${size - 1}/${size}`,
-        'Content-Type': YOUTUBE_UPLOAD.VIDEO_CONTENT_TYPE,
-      },
-      body: media,
-      redirect: 'manual',
-      duplex: YOUTUBE_UPLOAD.DUPLEX,
-    } as RequestInit);
+    const response = await this.send(
+      channel,
+      sessionUrl,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Length': `${size - offset}`,
+          'Content-Range': `bytes ${offset}-${size - 1}/${size}`,
+          'Content-Type': YOUTUBE_UPLOAD.VIDEO_CONTENT_TYPE,
+        },
+        body: media,
+        redirect: 'manual',
+        duplex: YOUTUBE_UPLOAD.DUPLEX,
+      } as RequestInit,
+      HTTP_TIMEOUTS.TRANSFER_MS,
+    );
 
     if (response.status === HTTP_STATUSES.RESUME_INCOMPLETE) {
       throw new PublishError(
@@ -160,6 +175,7 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
     channel: YouTubeChannelAnemic,
     url: string,
     init: RequestInit,
+    timeoutMs: number,
   ): Promise<Response> {
     let token: string | null | undefined;
     try {
@@ -183,18 +199,30 @@ export class GoogleYouTubeUploader implements YouTubeUploader {
         false,
       );
     }
-    return this.call(url, {
-      ...init,
-      headers: {
-        ...(init.headers as Record<string, string>),
-        Authorization: `Bearer ${token}`,
+    return this.call(
+      url,
+      {
+        ...init,
+        headers: {
+          ...(init.headers as Record<string, string>),
+          Authorization: `Bearer ${token}`,
+        },
       },
-    });
+      timeoutMs,
+    );
   }
 
-  private async call(url: string, init: RequestInit): Promise<Response> {
+  /** ein Timeout landet hier wie jeder andere Netzfehler: später noch einmal */
+  private async call(
+    url: string,
+    init: RequestInit,
+    timeoutMs: number,
+  ): Promise<Response> {
     try {
-      return await this.fetcher(url, init);
+      return await this.fetcher(url, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
     } catch {
       throw new PublishError(
         `${YOUTUBE_INFRASTRUCTURE_MESSAGES.NETWORK} ${new URL(url).host}`,

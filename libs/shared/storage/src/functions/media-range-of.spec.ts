@@ -31,6 +31,12 @@ describe('mediaRangeOf', () => {
     );
   });
 
+  it('limits the read to the transfer timeout', async () => {
+    await mediaRangeOf(answer(206), MEDIA_URL, 0);
+
+    expect(calls[0].signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('accepts the whole file only when the whole file was asked for', async () => {
     await expect(
       mediaRangeOf(answer(200), MEDIA_URL, 0),

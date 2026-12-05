@@ -1,7 +1,11 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { mediaRangeOf, type MediaFetch } from '@toxictoast/shared-storage';
 import { errorMessage, wait, type Sleep } from '@toxictoast/shared-system';
-import { HTTP_STATUSES, type Nullable } from '@toxictoast/shared-types';
+import {
+  HTTP_STATUSES,
+  HTTP_TIMEOUTS,
+  type Nullable,
+} from '@toxictoast/shared-types';
 import type {
   TikTokDraftStatus,
   TikTokDraftUploader,
@@ -139,6 +143,7 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
         },
         body,
         duplex: TIKTOK_UPLOAD.DUPLEX,
+        signal: AbortSignal.timeout(HTTP_TIMEOUTS.TRANSFER_MS),
       } as RequestInit);
     } catch (error: unknown) {
       throw new PublishError(

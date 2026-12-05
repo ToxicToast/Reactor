@@ -1,4 +1,4 @@
-import type { Nullable } from '@toxictoast/shared-types';
+import { HTTP_TIMEOUTS, type Nullable } from '@toxictoast/shared-types';
 import { META_GRAPH } from '../constants/index.js';
 import { metaGraphErrorOf } from '../functions/index.js';
 import type { MetaFetch } from '../types/index.js';
@@ -25,7 +25,12 @@ export class MetaGraphClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    return this.read<T>(await this.fetcher(url, { headers }));
+    return this.read<T>(
+      await this.fetcher(url, {
+        headers,
+        signal: AbortSignal.timeout(HTTP_TIMEOUTS.API_MS),
+      }),
+    );
   }
 
   /** Parameter als Formular im Body, nie in der URL */
@@ -42,6 +47,7 @@ export class MetaGraphClient {
           'Content-Type': META_GRAPH.FORM_CONTENT_TYPE,
         },
         body: new URLSearchParams(params).toString(),
+        signal: AbortSignal.timeout(HTTP_TIMEOUTS.API_MS),
       }),
     );
   }
