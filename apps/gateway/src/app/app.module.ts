@@ -38,6 +38,7 @@ import { YouTubeAdminModule } from './youtube/youtube-admin.module.js';
 import { TikTokAdminModule } from './tiktok/tiktok-admin.module.js';
 import { ReportsAdminModule } from './reports/reports-admin.module.js';
 import { PublishingAdminModule } from './publishing/publishing-admin.module.js';
+import { WebhooksAdminModule } from './webhooks/webhooks-admin.module.js';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { PublishingAdminModule } from './publishing/publishing-admin.module.js';
     TikTokAdminModule,
     ReportsAdminModule,
     PublishingAdminModule,
+    WebhooksAdminModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────
