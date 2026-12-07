@@ -87,3 +87,11 @@ export const TIKTOK_PACKAGE = 'tiktok.v1';
 export const TIKTOK_PROTO_FILES = ['tiktok/v1/tiktok.proto'].map((file) =>
   join(PROTO_ROOT, file),
 );
+
+/* --------------------- */
+
+export const WEBHOOK_PACKAGE = 'webhook.v1';
+
+export const WEBHOOK_PROTO_FILES = ['webhook/v1/webhook.proto'].map((file) =>
+  join(PROTO_ROOT, file),
+);

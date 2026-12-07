@@ -1,0 +1,43 @@
+{
+  "name": "@toxictoast/webhook-infrastructure",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "nx": {
+    "name": "webhook-infrastructure",
+    "tags": [
+      "scope:webhook",
+      "type:infrastructure"
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/webhook/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/webhook/infrastructure/typeorm.data-source.ts libs/webhook/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/webhook/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/webhook/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/webhook/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/webhook/infrastructure/typeorm.data-source.ts"
+      },
+      "test": {
+        "options": {
+          "passWithNoTests": true
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-webhooks-infrastructure": "*",
+    "typeorm": "^1.1.2"
+  }
+}

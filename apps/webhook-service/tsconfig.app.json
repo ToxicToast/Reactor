@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out-tsc/app",
+    "types": ["node"],
+    "rootDir": "src",
+    "tsBuildInfoFile": "out-tsc/app/tsconfig.app.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "out-tsc",
+    "dist",
+    "jest.config.ts",
+    "jest.config.cts",
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "eslint.config.js",
+    "eslint.config.cjs",
+    "eslint.config.mjs"
+  ],
+  "references": [
+    {
+      "path": "../../libs/shared/webhooks/infrastructure/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/nest/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/proto/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/events/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/webhook/infrastructure/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/webhook/api/tsconfig.lib.json"
+    }
+  ]
+}

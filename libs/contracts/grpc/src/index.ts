@@ -23,5 +23,7 @@ export * from './generated/instagram/v1/instagram.js';
 
 export * from './generated/tiktok/v1/tiktok.js';
 
+export * from './generated/webhook/v1/webhook.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';
