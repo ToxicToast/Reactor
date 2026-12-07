@@ -20,3 +20,4 @@ export * from './claim-due-targets.usecase.js';
 export * from './complete-clip-target.usecase.js';
 export * from './fail-clip-target.usecase.js';
 export * from './purge-clip-files.usecase.js';
+export * from './get-clip-report.usecase.js';

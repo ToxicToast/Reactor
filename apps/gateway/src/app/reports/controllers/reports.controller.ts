@@ -2,14 +2,17 @@ import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type {
   GetAccountTimelineResponse,
+  GetClipReportResponse,
   GetPostPatternsResponse,
   GetPostReportResponse,
   ListPostReportsResponse,
   ListReportAccountsResponse,
 } from '@toxictoast/contracts-grpc';
 import type { Observable } from 'rxjs';
+import { IdParamDto } from '../../common/dtos/index.js';
 import {
   AccountTimelineResponseDto,
+  ClipReportResponseDto,
   ListPostReportsQueryDto,
   PostPatternsQueryDto,
   PostPatternsResponseDto,
@@ -75,5 +78,11 @@ export class ReportsController {
       filter: reportFilterOf(query),
       measure: reportMeasureOf(query),
     });
+  }
+
+  @Get('clips/:id')
+  @ApiOkResponse({ type: ClipReportResponseDto })
+  clip(@Param() { id }: IdParamDto): Observable<GetClipReportResponse> {
+    return this.reports.clip(id);
   }
 }

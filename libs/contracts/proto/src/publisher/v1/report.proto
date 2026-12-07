@@ -9,6 +9,8 @@ service ReportService {
   rpc ListPostReports(ListPostReportsRequest) returns (ListPostReportsResponse);
   rpc GetPostReport(GetPostReportRequest) returns (GetPostReportResponse);
   rpc GetPostPatterns(GetPostPatternsRequest) returns (GetPostPatternsResponse);
+  /** ein Clip über alle Plattformen: je Ziel der verknüpfte Post samt Fenstern */
+  rpc GetClipReport(GetClipReportRequest) returns (GetClipReportResponse);
 }
 
 /** nicht gesetzt heißt: nicht gemessen; 0 heißt: gemessen und null */
@@ -166,4 +168,25 @@ message GetPostPatternsResponse {
   repeated ReportPatternBucket hour = 2;
   repeated ReportPatternBucket text_length = 3;
   repeated ReportPatternBucket hashtag = 4;
+}
+
+message ReportClipTarget {
+  string platform = 1;
+  string status = 2;
+  /** nicht gesetzt: noch kein Post bekannt (TikTok vor dem Posten) */
+  optional string post_remote_id = 3;
+  /** nicht gesetzt: Post noch nicht gesynct */
+  ReportPostEntry report = 4;
+}
+
+message GetClipReportRequest {
+  string id = 1;
+}
+
+message GetClipReportResponse {
+  string id = 1;
+  string filename = 2;
+  string publish_at = 3;
+  string status = 4;
+  repeated ReportClipTarget targets = 5;
 }

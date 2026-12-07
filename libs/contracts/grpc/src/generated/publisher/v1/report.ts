@@ -179,6 +179,29 @@ export interface GetPostPatternsResponse {
   hashtag: ReportPatternBucket[];
 }
 
+export interface ReportClipTarget {
+  platform: string;
+  status: string;
+  /** nicht gesetzt: noch kein Post bekannt (TikTok vor dem Posten) */
+  post_remote_id?:
+    | string
+    | undefined;
+  /** nicht gesetzt: Post noch nicht gesynct */
+  report: ReportPostEntry | undefined;
+}
+
+export interface GetClipReportRequest {
+  id: string;
+}
+
+export interface GetClipReportResponse {
+  id: string;
+  filename: string;
+  publish_at: string;
+  status: string;
+  targets: ReportClipTarget[];
+}
+
 /** Auswertung der beobachteten Konten und Beiträge; nur lesend */
 
 export interface ReportServiceClient {
@@ -191,6 +214,10 @@ export interface ReportServiceClient {
   getPostReport(request: GetPostReportRequest, metadata?: Metadata): Observable<GetPostReportResponse>;
 
   getPostPatterns(request: GetPostPatternsRequest, metadata?: Metadata): Observable<GetPostPatternsResponse>;
+
+  /** ein Clip über alle Plattformen: je Ziel der verknüpfte Post samt Fenstern */
+
+  getClipReport(request: GetClipReportRequest, metadata?: Metadata): Observable<GetClipReportResponse>;
 }
 
 /** Auswertung der beobachteten Konten und Beiträge; nur lesend */
@@ -220,6 +247,13 @@ export interface ReportServiceController {
     request: GetPostPatternsRequest,
     metadata?: Metadata,
   ): Promise<GetPostPatternsResponse> | Observable<GetPostPatternsResponse> | GetPostPatternsResponse;
+
+  /** ein Clip über alle Plattformen: je Ziel der verknüpfte Post samt Fenstern */
+
+  getClipReport(
+    request: GetClipReportRequest,
+    metadata?: Metadata,
+  ): Promise<GetClipReportResponse> | Observable<GetClipReportResponse> | GetClipReportResponse;
 }
 
 export function ReportServiceControllerMethods() {
@@ -230,6 +264,7 @@ export function ReportServiceControllerMethods() {
       "listPostReports",
       "getPostReport",
       "getPostPatterns",
+      "getClipReport",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

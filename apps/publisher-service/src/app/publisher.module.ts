@@ -13,6 +13,7 @@ import {
   ConfirmClipUploadUseCase,
   FailClipTargetUseCase,
   GetAccountTimelineUseCase,
+  GetClipReportUseCase,
   GetClipUseCase,
   GetPostPatternsUseCase,
   GetPostReportUseCase,
@@ -186,6 +187,7 @@ const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
       DomainPersistence,
       DOMAIN_CONTEXT,
     ]),
+    provideClass(GetClipReportUseCase, [CLIP_REPOSITORY, GetPostReportUseCase]),
 
     // ── Consumers ───────────────────────────────
     SocialAccountHandler,

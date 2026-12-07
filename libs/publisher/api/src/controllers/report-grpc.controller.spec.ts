@@ -1,6 +1,7 @@
 import { status } from '@grpc/grpc-js';
 import {
   GetAccountTimelineUseCase,
+  GetClipReportUseCase,
   GetPostPatternsUseCase,
   GetPostReportUseCase,
   ListPostReportsUseCase,
@@ -8,8 +9,10 @@ import {
   PostReportReader,
 } from '@toxictoast/publisher-application';
 import {
+  clipData,
   InMemoryAccountRepository,
   InMemoryAccountSnapshotRepository,
+  InMemoryClipRepository,
   InMemoryPostCheckRepository,
   InMemoryPostRepository,
   InMemoryPostSnapshotRepository,
@@ -17,6 +20,8 @@ import {
   postMetrics,
   TEST_NOW,
 } from '@toxictoast/publisher-application/testing';
+import { ClipFactory } from '@toxictoast/publisher-domain';
+import { createFixedTestContext } from '@toxictoast/shared-kernel/testing';
 import {
   grpcCode,
   TestActorProvider,
@@ -24,8 +29,11 @@ import {
 } from '@toxictoast/shared-grpc/testing';
 import { ReportGrpcController } from './report-grpc.controller.js';
 
+const CLIP_ID = '0192f3a0-0000-7000-8000-000000000d01';
+
 describe('ReportGrpcController', () => {
   let actors: TestActorProvider;
+  let clipId: string;
   let controller: ReportGrpcController;
 
   beforeEach(async () => {
@@ -44,13 +52,26 @@ describe('ReportGrpcController', () => {
       metrics: postMetrics({ views: 0, likes: 0, comments: null }),
     });
 
+    const clips = new InMemoryClipRepository();
+    const clip = new ClipFactory(
+      createFixedTestContext(CLIP_ID, () => TEST_NOW),
+    ).createDomain(clipData()).value;
+    clip.confirmUpload(clipData().size);
+    clip.release();
+    clip.claim('youtube', TEST_NOW);
+    clip.markPublished('youtube', 'video-1', TEST_NOW);
+    clip.toEvents();
+    clipId = (await clips.save(clip.toAnemic())).id;
+
     actors = new TestActorProvider(testActor(['publisher.report.read']));
+    const postReport = new GetPostReportUseCase(posts, snapshots, checks);
     controller = new ReportGrpcController(
       new ListReportAccountsUseCase(accounts, accountSnapshots),
       new GetAccountTimelineUseCase(accounts, accountSnapshots),
       new ListPostReportsUseCase(posts, reader),
-      new GetPostReportUseCase(posts, snapshots, checks),
+      postReport,
       new GetPostPatternsUseCase(posts, reader),
+      new GetClipReportUseCase(clips, postReport),
       actors,
     );
   });
@@ -121,5 +142,27 @@ describe('ReportGrpcController', () => {
     await expect(grpcCode(controller.listReportAccounts())).resolves.toBe(
       status.PERMISSION_DENIED,
     );
+  });
+
+  it('reports a clip across its platforms', async () => {
+    const response = await controller.getClipReport({ id: clipId });
+
+    expect(response.targets).toEqual([
+      expect.objectContaining({
+        platform: 'youtube',
+        post_remote_id: 'video-1',
+        report: expect.objectContaining({
+          post: expect.objectContaining({ remote_id: 'video-1' }),
+        }),
+      }),
+      expect.objectContaining({
+        platform: 'instagram',
+        post_remote_id: undefined,
+        report: undefined,
+      }),
+    ]);
+    await expect(
+      grpcCode(controller.getClipReport({ id: 'kaputt' })),
+    ).resolves.toBe(status.INVALID_ARGUMENT);
   });
 });
