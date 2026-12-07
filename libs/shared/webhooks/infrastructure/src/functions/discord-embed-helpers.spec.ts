@@ -2,6 +2,7 @@ import { webhookDeliveryAnemic } from '@toxictoast/shared-webhooks-application/t
 import { countField } from './count-field.function.js';
 import { discordEmbed } from './discord-embed.function.js';
 import { formatDate } from './format-date.function.js';
+import { formatDateTime } from './format-date-time.function.js';
 import { formatDuration } from './format-duration.function.js';
 import { optionalText } from './optional-text.function.js';
 
@@ -26,6 +27,9 @@ describe('discord embed helpers', () => {
     });
     expect(formatDate(new Date('2025-03-01T10:00:00.000Z'))).toBe(
       '1. März 2025',
+    );
+    expect(formatDateTime(new Date('2026-12-07T18:30:00.000Z'))).toBe(
+      '07.12.2026, 19:30',
     );
     expect(formatDuration(9300)).toBe('2 h 35 min');
     expect(formatDuration(600)).toBe('10 min');

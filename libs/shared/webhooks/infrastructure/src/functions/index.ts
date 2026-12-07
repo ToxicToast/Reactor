@@ -6,5 +6,6 @@ export * from './generic-discord-embed.function.js';
 export * from './discord-embed.function.js';
 export * from './count-field.function.js';
 export * from './format-date.function.js';
+export * from './format-date-time.function.js';
 export * from './format-duration.function.js';
 export * from './optional-text.function.js';
