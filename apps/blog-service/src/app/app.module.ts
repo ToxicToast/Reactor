@@ -40,8 +40,7 @@ import { eventKey } from '@toxictoast/shared-kernel';
               Object.values(BlogPostEvents).map((name) => {
                 return [
                   eventKey(BlogTopics.POST, name),
-                  (event: { payload: unknown }) =>
-                    postMedia.handle(event.payload),
+                  () => postMedia.handle(),
                 ];
               }),
             ),
