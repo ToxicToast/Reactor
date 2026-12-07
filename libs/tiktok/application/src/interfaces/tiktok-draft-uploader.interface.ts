@@ -1,3 +1,4 @@
+import type { Nullable } from '@toxictoast/shared-types';
 import type { TikTokAccountAnemic } from '@toxictoast/tiktok-domain';
 import type { TikTokDraftStatus } from './tiktok-draft-status.interface.js';
 
@@ -15,4 +16,9 @@ export interface TikTokDraftUploader {
     account: TikTokAccountAnemic,
     publishId: string,
   ): Promise<TikTokDraftStatus>;
+  /** die Video-ID, sobald der Entwurf öffentlich gepostet ist; sonst null */
+  postIdOf(
+    account: TikTokAccountAnemic,
+    publishId: string,
+  ): Promise<Nullable<string>>;
 }

@@ -19,6 +19,7 @@ import {
   DisconnectTikTokAccountUseCase,
   ListTikTokAccountsUseCase,
   PublishTikTokDraftUseCase,
+  ResolveTikTokDraftsUseCase,
   SyncTikTokAccountUseCase,
   SyncTikTokPostMetricsUseCase,
   SyncTikTokPostsUseCase,
@@ -65,6 +66,8 @@ describe('TikTokGrpcController', () => {
     const factory = new TikTokAccountFactory(ctx);
     const auth = new FakeTikTokAuthClient();
     const videos = new FakeTikTokVideoSource();
+    const uploader = new FakeTikTokDraftUploader();
+    uploader.posted.set('v_inbox_file~v2.1', '7512345678901234567');
 
     await accounts.save(
       tiktokAccountAnemic(ACCOUNT_ID, { open_id: OTHER_OPEN_ID }),
@@ -98,9 +101,10 @@ describe('TikTokGrpcController', () => {
       new SyncTikTokPostMetricsUseCase(accounts, videos, outbox, uow, ctx),
       new PublishTikTokDraftUseCase(
         accounts,
-        new FakeTikTokDraftUploader(),
+        uploader,
         new InMemoryPublicationCheckpointStore(),
       ),
+      new ResolveTikTokDraftsUseCase(accounts, uploader),
       actors,
     );
   });
@@ -200,5 +204,26 @@ describe('TikTokGrpcController', () => {
         controller.publishTikTokDraft({ ...PUBLISH, clip_id: 'kaputt' }),
       ),
     ).resolves.toBe(status.INVALID_ARGUMENT);
+  });
+
+  it('resolves drafts with the publish permission only', async () => {
+    await expect(
+      grpcCode(
+        controller.resolveTikTokDrafts({ publish_ids: ['v_inbox_file~v2.1'] }),
+      ),
+    ).resolves.toBe(status.PERMISSION_DENIED);
+
+    actors.actor = testActor(['tiktok.publish']);
+
+    await expect(
+      controller.resolveTikTokDrafts({
+        publish_ids: ['v_inbox_file~v2.1', 'v_inbox_file~v2.2'],
+      }),
+    ).resolves.toEqual({
+      drafts: [
+        { publish_id: 'v_inbox_file~v2.1', post_id: '7512345678901234567' },
+        { publish_id: 'v_inbox_file~v2.2', post_id: undefined },
+      ],
+    });
   });
 });

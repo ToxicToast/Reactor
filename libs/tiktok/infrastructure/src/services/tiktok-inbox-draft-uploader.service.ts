@@ -117,6 +117,23 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
     });
   }
 
+  async postIdOf(
+    account: TikTokAccountAnemic,
+    publishId: string,
+  ): Promise<Nullable<string>> {
+    return this.guarded(async () => {
+      const request: TikTokPublishStatusRequest = { publish_id: publishId };
+      const status = await this.api.post<TikTokPublishStatus>(
+        TIKTOK_API_PATHS.PUBLISH_STATUS,
+        [],
+        request,
+        await this.connection.accessToken(account),
+      );
+      const [postId] = status.publicaly_available_post_id ?? [];
+      return postId ?? null;
+    });
+  }
+
   /** 206 für jedes Stück vor dem letzten, 201 erst, wenn TikTok alle Bytes hat */
   private async sendChunk(
     uploadUrl: string,

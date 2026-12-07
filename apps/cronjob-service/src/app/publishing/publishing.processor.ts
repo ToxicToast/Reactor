@@ -36,6 +36,7 @@ import {
   PublishingJobs,
 } from './constants/index.js';
 import type {
+  ClipLinkResult,
   ClipPublishOutcome,
   ClipPublishResult,
 } from './interfaces/index.js';
@@ -88,6 +89,8 @@ export class PublishingProcessor extends SystemJobProcessor {
         return this.publishDue();
       case PublishingJobs.CLIPS_PURGE:
         return this.purgeFiles();
+      case PublishingJobs.CLIPS_LINK:
+        return this.linkTikTokPosts();
       default:
         return this.unknownJob(job);
     }
@@ -154,6 +157,51 @@ export class PublishingProcessor extends SystemJobProcessor {
       this.logger.log(`clip files purged: ${result.purged}`);
     }
     return result;
+  }
+
+  /** TikTok-Entwürfe werden erst durch das Posten in der App zum Post */
+  private async linkTikTokPosts(): Promise<ClipLinkResult> {
+    const { targets } = await firstValueFrom(
+      this.publishing.service.listUnlinkedClipTargets(
+        { platform: SocialPlatforms.TIKTOK, limit: PUBLISHING_LIMITS.LINK },
+        this.metadataFor([PublisherPermission.PUBLISH]),
+      ),
+    );
+    if (targets.length === 0) {
+      return { open: 0, linked: 0 };
+    }
+
+    const { drafts } = await firstValueFrom(
+      this.tiktok.service.resolveTikTokDrafts(
+        { publish_ids: targets.map((target) => target.remote_id) },
+        this.metadataFor([TikTokPermission.PUBLISH]),
+      ),
+    );
+
+    let linked = 0;
+    for (const target of targets) {
+      const draft = drafts.find(
+        (entry) => entry.publish_id === target.remote_id,
+      );
+      if (!draft?.post_id) {
+        continue;
+      }
+      await firstValueFrom(
+        this.publishing.service.linkClipTarget(
+          {
+            id: target.clip_id,
+            platform: target.platform,
+            post_remote_id: draft.post_id,
+          },
+          this.metadataFor([PublisherPermission.PUBLISH]),
+        ),
+      );
+      this.logger.log(
+        `${target.platform} ${target.clip_id}: linked to post ${draft.post_id}`,
+      );
+      linked += 1;
+    }
+    return { open: targets.length, linked };
   }
 
   /** ist die Integration selbst nicht erreichbar, lohnt ein späterer Versuch */

@@ -137,6 +137,29 @@ export interface PurgeClipFilesResponse {
   purged: number;
 }
 
+export interface ListUnlinkedClipTargetsRequest {
+  platform: string;
+  /** 0: Standard */
+  limit: number;
+}
+
+export interface UnlinkedClipTarget {
+  clip_id: string;
+  platform: string;
+  /** was die Integration gemeldet hat; bei TikTok die publish_id */
+  remote_id: string;
+}
+
+export interface ListUnlinkedClipTargetsResponse {
+  targets: UnlinkedClipTarget[];
+}
+
+export interface LinkClipTargetRequest {
+  id: string;
+  platform: string;
+  post_remote_id: string;
+}
+
 /** Clips einplanen und veröffentlichen */
 
 export interface PublishingServiceClient {
@@ -174,6 +197,17 @@ export interface PublishingServiceClient {
   /** für den Cronjob: Dateien abgeschlossener, abgebrochener und verwaister Clips aus S3 löschen */
 
   purgeClipFiles(request: PurgeClipFilesRequest, metadata?: Metadata): Observable<PurgeClipFilesResponse>;
+
+  /** für den Cronjob: veröffentlichte Ziele, deren Post-ID noch fehlt (TikTok-Entwürfe) */
+
+  listUnlinkedClipTargets(
+    request: ListUnlinkedClipTargetsRequest,
+    metadata?: Metadata,
+  ): Observable<ListUnlinkedClipTargetsResponse>;
+
+  /** für den Cronjob: Post-ID nachtragen */
+
+  linkClipTarget(request: LinkClipTargetRequest, metadata?: Metadata): Observable<ScheduledClipResponse>;
 }
 
 /** Clips einplanen und veröffentlichen */
@@ -249,6 +283,23 @@ export interface PublishingServiceController {
     request: PurgeClipFilesRequest,
     metadata?: Metadata,
   ): Promise<PurgeClipFilesResponse> | Observable<PurgeClipFilesResponse> | PurgeClipFilesResponse;
+
+  /** für den Cronjob: veröffentlichte Ziele, deren Post-ID noch fehlt (TikTok-Entwürfe) */
+
+  listUnlinkedClipTargets(
+    request: ListUnlinkedClipTargetsRequest,
+    metadata?: Metadata,
+  ):
+    | Promise<ListUnlinkedClipTargetsResponse>
+    | Observable<ListUnlinkedClipTargetsResponse>
+    | ListUnlinkedClipTargetsResponse;
+
+  /** für den Cronjob: Post-ID nachtragen */
+
+  linkClipTarget(
+    request: LinkClipTargetRequest,
+    metadata?: Metadata,
+  ): Promise<ScheduledClipResponse> | Observable<ScheduledClipResponse> | ScheduledClipResponse;
 }
 
 export function PublishingServiceControllerMethods() {
@@ -267,6 +318,8 @@ export function PublishingServiceControllerMethods() {
       "completeClipTarget",
       "failClipTarget",
       "purgeClipFiles",
+      "listUnlinkedClipTargets",
+      "linkClipTarget",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

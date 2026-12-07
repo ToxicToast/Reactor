@@ -73,3 +73,20 @@ export interface PurgeClipFilesInput {
 export interface PurgeClipFilesOutput {
   readonly purged: number;
 }
+
+export interface ListUnlinkedTargetsInput {
+  readonly platform: Platform;
+  /** höchstens so viele Clips je Lauf */
+  readonly limit: number;
+}
+
+export interface UnlinkedTarget {
+  readonly clip_id: ClipId;
+  readonly platform: Platform;
+  /** bei TikTok die publish_id */
+  readonly remote_id: string;
+}
+
+export interface LinkClipTargetInput extends ClipTargetInput {
+  readonly post_remote_id: string;
+}

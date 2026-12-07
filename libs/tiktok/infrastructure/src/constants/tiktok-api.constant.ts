@@ -15,4 +15,10 @@ export const TIKTOK_API = {
   FORM_CONTENT_TYPE: 'application/x-www-form-urlencoded',
   /** so lange vor Ablauf wird der Access-Token (2 Stunden) erneuert */
   REFRESH_MARGIN_SECONDS: 5 * TIME_S.MINUTE,
+  /**
+   * Ganzzahlen ab 16 Stellen, als Wert oder in einer Liste; JSON.parse rundet
+   * sie (Video-IDs als int64 in publicaly_available_post_id), deshalb als Text lesen
+   */
+  BIG_INTEGER_PATTERN: /([:[,]\s*)(-?\d{16,})(?=\s*[,\]}])/g,
+  BIG_INTEGER_AS_TEXT: '$1"$2"',
 } as const;

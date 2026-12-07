@@ -20,6 +20,10 @@ service PublishingService {
   rpc FailClipTarget(FailClipTargetRequest) returns (ScheduledClipResponse);
   /** für den Cronjob: Dateien abgeschlossener, abgebrochener und verwaister Clips aus S3 löschen */
   rpc PurgeClipFiles(PurgeClipFilesRequest) returns (PurgeClipFilesResponse);
+  /** für den Cronjob: veröffentlichte Ziele, deren Post-ID noch fehlt (TikTok-Entwürfe) */
+  rpc ListUnlinkedClipTargets(ListUnlinkedClipTargetsRequest) returns (ListUnlinkedClipTargetsResponse);
+  /** für den Cronjob: Post-ID nachtragen */
+  rpc LinkClipTarget(LinkClipTargetRequest) returns (ScheduledClipResponse);
 }
 
 message ScheduledClipTarget {
@@ -146,4 +150,27 @@ message PurgeClipFilesRequest {
 
 message PurgeClipFilesResponse {
   int32 purged = 1;
+}
+
+message ListUnlinkedClipTargetsRequest {
+  string platform = 1;
+  /** 0: Standard */
+  int32 limit = 2;
+}
+
+message UnlinkedClipTarget {
+  string clip_id = 1;
+  string platform = 2;
+  /** was die Integration gemeldet hat; bei TikTok die publish_id */
+  string remote_id = 3;
+}
+
+message ListUnlinkedClipTargetsResponse {
+  repeated UnlinkedClipTarget targets = 1;
+}
+
+message LinkClipTargetRequest {
+  string id = 1;
+  string platform = 2;
+  string post_remote_id = 3;
 }

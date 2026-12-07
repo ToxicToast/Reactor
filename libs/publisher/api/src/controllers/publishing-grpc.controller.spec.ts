@@ -13,6 +13,8 @@ import {
   RescheduleClipUseCase,
   RetryClipTargetUseCase,
   UpdateClipTargetsUseCase,
+  LinkClipTargetUseCase,
+  ListUnlinkedTargetsUseCase,
 } from '@toxictoast/publisher-application';
 import {
   InMemoryClipRepository,
@@ -76,6 +78,8 @@ describe('PublishingGrpcController', () => {
       new CompleteClipTargetUseCase(factory, clips, persistence, posts, ctx),
       new FailClipTargetUseCase(factory, clips, persistence, ctx),
       new PurgeClipFilesUseCase(factory, clips, storage, persistence, ctx),
+      new ListUnlinkedTargetsUseCase(clips, ctx),
+      new LinkClipTargetUseCase(factory, clips, persistence, posts),
       actors,
     );
   });

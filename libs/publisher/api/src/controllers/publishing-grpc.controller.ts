@@ -18,6 +18,9 @@ import {
   type ScheduledClipIdRequest,
   type ScheduledClipResponse,
   type UpdateClipTargetsRequest,
+  type LinkClipTargetRequest,
+  type ListUnlinkedClipTargetsRequest,
+  type ListUnlinkedClipTargetsResponse,
 } from '@toxictoast/contracts-grpc';
 import {
   CancelClipUseCase,
@@ -33,6 +36,8 @@ import {
   RescheduleClipUseCase,
   RetryClipTargetUseCase,
   UpdateClipTargetsUseCase,
+  LinkClipTargetUseCase,
+  ListUnlinkedTargetsUseCase,
 } from '@toxictoast/publisher-application';
 import type { ClipAnemic } from '@toxictoast/publisher-domain';
 import {
@@ -68,6 +73,8 @@ export class PublishingGrpcController implements PublishingServiceController {
     private readonly completeUseCase: CompleteClipTargetUseCase,
     private readonly failUseCase: FailClipTargetUseCase,
     private readonly purgeUseCase: PurgeClipFilesUseCase,
+    private readonly listUnlinkedUseCase: ListUnlinkedTargetsUseCase,
+    private readonly linkUseCase: LinkClipTargetUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -217,6 +224,33 @@ export class PublishingGrpcController implements PublishingServiceController {
     requirePermission(this.actors.current(), PublisherPermission.CLIP_PURGE);
     const { limit } = reportPageOf(request.limit, 0);
     return unwrap(await this.purgeUseCase.execute({ limit }));
+  }
+
+  async listUnlinkedClipTargets(
+    request: ListUnlinkedClipTargetsRequest,
+  ): Promise<ListUnlinkedClipTargetsResponse> {
+    requirePermission(this.actors.current(), PublisherPermission.PUBLISH);
+    const { limit } = reportPageOf(request.limit, 0);
+    const targets = unwrap(
+      await this.listUnlinkedUseCase.execute({
+        platform: reportPlatformOf(request.platform, 'platform'),
+        limit,
+      }),
+    );
+    return { targets };
+  }
+
+  async linkClipTarget(
+    request: LinkClipTargetRequest,
+  ): Promise<ScheduledClipResponse> {
+    requirePermission(this.actors.current(), PublisherPermission.PUBLISH);
+    return this.respond(
+      await this.linkUseCase.execute({
+        id: this.idOf(request.id),
+        platform: reportPlatformOf(request.platform, 'platform'),
+        post_remote_id: request.post_remote_id,
+      }),
+    );
   }
 
   private requireManage(): void {

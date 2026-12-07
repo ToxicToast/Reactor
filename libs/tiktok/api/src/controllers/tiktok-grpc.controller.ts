@@ -16,6 +16,8 @@ import {
   type SyncTikTokPostMetricsResponse,
   type SyncTikTokPostsResponse,
   type TikTokServiceController,
+  type ResolveTikTokDraftsRequest,
+  type ResolveTikTokDraftsResponse,
 } from '@toxictoast/contracts-grpc';
 import { StartOAuthUseCase } from '@toxictoast/shared-application';
 import { parseId, requirePermission, unwrap } from '@toxictoast/shared-grpc';
@@ -25,6 +27,7 @@ import {
   DisconnectTikTokAccountUseCase,
   ListTikTokAccountsUseCase,
   PublishTikTokDraftUseCase,
+  ResolveTikTokDraftsUseCase,
   SyncTikTokAccountUseCase,
   SyncTikTokPostMetricsUseCase,
   SyncTikTokPostsUseCase,
@@ -45,6 +48,7 @@ export class TikTokGrpcController implements TikTokServiceController {
     private readonly syncPostsUseCase: SyncTikTokPostsUseCase,
     private readonly syncPostMetricsUseCase: SyncTikTokPostMetricsUseCase,
     private readonly publishDraftUseCase: PublishTikTokDraftUseCase,
+    private readonly resolveDraftsUseCase: ResolveTikTokDraftsUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -130,6 +134,25 @@ export class TikTokGrpcController implements TikTokServiceController {
       remote_id: output.remote_id ?? undefined,
       error: output.error ?? undefined,
       retryable: output.retryable,
+    };
+  }
+
+  async resolveTikTokDrafts(
+    request: ResolveTikTokDraftsRequest,
+  ): Promise<ResolveTikTokDraftsResponse> {
+    requirePermission(this.actors.current(), TikTokPermission.PUBLISH);
+    const output = unwrap(
+      await this.resolveDraftsUseCase.execute({
+        publish_ids: request.publish_ids,
+      }),
+    );
+    return {
+      drafts: output.drafts.map((draft) => {
+        return {
+          publish_id: draft.publish_id,
+          post_id: draft.post_id ?? undefined,
+        };
+      }),
     };
   }
 }

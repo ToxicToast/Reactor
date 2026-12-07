@@ -22,6 +22,7 @@ import {
   DisconnectTikTokAccountUseCase,
   ListTikTokAccountsUseCase,
   PublishTikTokDraftUseCase,
+  ResolveTikTokDraftsUseCase,
   SyncTikTokAccountUseCase,
   SyncTikTokPostMetricsUseCase,
   SyncTikTokPostsUseCase,
@@ -203,6 +204,10 @@ const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
       TIKTOK_ACCOUNT_REPOSITORY,
       TIKTOK_DRAFT_UPLOADER,
       TIKTOK_PUBLICATION_STORE,
+    ]),
+    provideClass(ResolveTikTokDraftsUseCase, [
+      TIKTOK_ACCOUNT_REPOSITORY,
+      TIKTOK_DRAFT_UPLOADER,
     ]),
   ],
 })

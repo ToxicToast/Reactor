@@ -159,4 +159,22 @@ describe('TypeOrmClipRepository', () => {
       await clips.hasPost({ platform: 'instagram', remote_id: 'video-1' }),
     ).toBe(false);
   });
+
+  it('finds published targets that still wait for their post', async () => {
+    const domain = clip(NOW);
+    domain.claim('youtube', NOW);
+    domain.markPublished('youtube', 'video-1', NOW);
+    domain.claim('instagram', NOW);
+    domain.markPublished('instagram', 'media-1', NOW);
+    await clips.save(domain.toAnemic());
+
+    expect(await clips.findUnlinked('youtube', NOW, 10)).toEqual([]);
+
+    const unlinked = clip(NOW);
+    unlinked.claim('youtube', NOW);
+    unlinked.markPublished('youtube', 'video-2', NOW);
+    await clips.save(unlinked.toAnemic());
+
+    expect(await clips.findUnlinked('instagram', NOW, 10)).toEqual([]);
+  });
 });

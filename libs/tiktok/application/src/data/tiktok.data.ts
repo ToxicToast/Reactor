@@ -23,3 +23,17 @@ export interface PublishTikTokDraftInput {
   /** vorsigniert, gültig so lange wie die Lease */
   readonly media_url: string;
 }
+
+export interface ResolveTikTokDraftsInput {
+  readonly publish_ids: ReadonlyArray<string>;
+}
+
+export interface ResolvedTikTokDraft {
+  readonly publish_id: string;
+  /** null: noch nicht öffentlich gepostet */
+  readonly post_id: string | null;
+}
+
+export interface ResolveTikTokDraftsOutput {
+  readonly drafts: Array<ResolvedTikTokDraft>;
+}

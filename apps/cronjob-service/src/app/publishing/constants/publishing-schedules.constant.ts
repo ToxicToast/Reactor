@@ -9,4 +9,9 @@ export const PUBLISHING_SCHEDULES = {
     PATTERN_ENV: 'PUBLISHING_CLIPS_PURGE_CRON',
     DEFAULT_PATTERN: '45 3 * * *',
   },
+  /** stündlich; ein TikTok-Entwurf wird erst nach dem Posten in der App zum Post */
+  CLIPS_LINK: {
+    PATTERN_ENV: 'PUBLISHING_CLIPS_LINK_CRON',
+    DEFAULT_PATTERN: '20 * * * *',
+  },
 } as const;

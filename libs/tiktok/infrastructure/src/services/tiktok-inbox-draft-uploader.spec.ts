@@ -153,6 +153,18 @@ describe('TikTokInboxDraftUploader', () => {
     });
   });
 
+  it('returns the public video id once the draft was posted', async () => {
+    answers = [
+      new Response(
+        '{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[7512345678901234567]},"error":{"code":"ok"}}',
+      ),
+    ];
+    expect(await uploader.postIdOf(account, 'p')).toBe('7512345678901234567');
+
+    answers = [ok({ status: 'SEND_TO_USER_INBOX' })];
+    expect(await uploader.postIdOf(account, 'p')).toBeNull();
+  });
+
   it('gives up waiting after the poll limit and names the last status', async () => {
     answers = Array.from({ length: 30 }, () => {
       return ok({ status: 'PROCESSING_UPLOAD', uploaded_bytes: 0 });

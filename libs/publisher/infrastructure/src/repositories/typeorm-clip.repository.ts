@@ -5,6 +5,7 @@ import {
   ClipUploadStatuses,
   type ClipAnemic,
   type ClipRepository,
+  type Platform,
   type PostRef,
 } from '@toxictoast/publisher-domain';
 import {
@@ -126,6 +127,30 @@ export class TypeOrmClipRepository
       where: { platform: ref.platform, post_remote_id: ref.remote_id },
     });
     return linked > 0;
+  }
+
+  async findUnlinked(
+    platform: Platform,
+    since: Date,
+    limit: number,
+  ): Promise<Array<ClipAnemic>> {
+    const targets = ClipTargetSchema.options.tableName;
+    return this.withTargets(
+      await this.query(false)
+        .andWhere(
+          `EXISTS (SELECT 1 FROM ${targets} t WHERE t.clip_id = c.id
+            AND t.platform = :platform AND t.status = :published
+            AND t.post_remote_id IS NULL AND t.published_at >= :since)`,
+          {
+            platform,
+            published: ClipTargetStatuses.PUBLISHED,
+            since,
+          },
+        )
+        .orderBy('c.publish_at', 'ASC')
+        .take(limit)
+        .getMany(),
+    );
   }
 
   private query(withDeleted: boolean): SelectQueryBuilder<ClipRow> {

@@ -12,6 +12,8 @@ export class FakeTikTokDraftUploader implements TikTokDraftUploader {
     size: number;
   }> = [];
   readonly waited: Array<string> = [];
+  /** publish_id → Video-ID, sobald gepostet */
+  readonly posted = new Map<string, string>();
   status: TikTokDraftStatus = {
     state: TikTokDraftStates.DELIVERED,
     detail: null,
@@ -38,5 +40,12 @@ export class FakeTikTokDraftUploader implements TikTokDraftUploader {
   ): Promise<TikTokDraftStatus> {
     this.waited.push(publishId);
     return this.status;
+  }
+
+  async postIdOf(
+    _account: unknown,
+    publishId: string,
+  ): Promise<Nullable<string>> {
+    return this.posted.get(publishId) ?? null;
   }
 }

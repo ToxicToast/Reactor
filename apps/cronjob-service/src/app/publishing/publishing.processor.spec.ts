@@ -46,6 +46,9 @@ describe('PublishingProcessor', () => {
   let publishInstagramReel: jest.Mock;
   let publishTikTokDraft: jest.Mock;
   let purgeClipFiles: jest.Mock;
+  let listUnlinkedClipTargets: jest.Mock;
+  let linkClipTarget: jest.Mock;
+  let resolveTikTokDrafts: jest.Mock;
   let processor: PublishingProcessor;
 
   beforeEach(() => {
@@ -66,12 +69,39 @@ describe('PublishingProcessor', () => {
         of({ remote_id: 'v_inbox_file~v2.1', retryable: false }),
       );
     purgeClipFiles = jest.fn().mockReturnValue(of({ purged: 2 }));
+    listUnlinkedClipTargets = jest.fn().mockReturnValue(
+      of({
+        targets: [
+          {
+            clip_id: CLIP_ID,
+            platform: 'tiktok',
+            remote_id: 'v_inbox_file~v2.1',
+          },
+          {
+            clip_id: CLIP_ID,
+            platform: 'tiktok',
+            remote_id: 'v_inbox_file~v2.2',
+          },
+        ],
+      }),
+    );
+    linkClipTarget = jest.fn().mockReturnValue(of({}));
+    resolveTikTokDrafts = jest.fn().mockReturnValue(
+      of({
+        drafts: [
+          { publish_id: 'v_inbox_file~v2.1', post_id: '7512345678901234567' },
+          { publish_id: 'v_inbox_file~v2.2' },
+        ],
+      }),
+    );
     const publisher = {
       getService: () => ({
         claimDueClipTargets,
         completeClipTarget,
         failClipTarget,
         purgeClipFiles,
+        listUnlinkedClipTargets,
+        linkClipTarget,
       }),
     } as unknown as ClientGrpc;
     const youtube = {
@@ -81,7 +111,7 @@ describe('PublishingProcessor', () => {
       getService: () => ({ publishInstagramReel }),
     } as unknown as ClientGrpc;
     const tiktok = {
-      getService: () => ({ publishTikTokDraft }),
+      getService: () => ({ publishTikTokDraft, resolveTikTokDrafts }),
     } as unknown as ClientGrpc;
     const ctx = { id: { generate: () => CID } } as unknown as DomainContext;
     processor = new PublishingProcessor(
@@ -234,6 +264,34 @@ describe('PublishingProcessor', () => {
       'publisher.clip.purge',
     ]);
     expect(claimDueClipTargets).not.toHaveBeenCalled();
+  });
+
+  it('links tiktok drafts that were posted in the app', async () => {
+    const result = await processor.process({ name: 'clips.link' } as Job);
+
+    expect(result).toEqual({ open: 2, linked: 1 });
+    expect(listUnlinkedClipTargets.mock.calls[0][0]).toEqual({
+      platform: 'tiktok',
+      limit: 20,
+    });
+    expect(resolveTikTokDrafts.mock.calls[0][0]).toEqual({
+      publish_ids: ['v_inbox_file~v2.1', 'v_inbox_file~v2.2'],
+    });
+    expect(linkClipTarget.mock.calls).toHaveLength(1);
+    expect(linkClipTarget.mock.calls[0][0]).toEqual({
+      id: CLIP_ID,
+      platform: 'tiktok',
+      post_remote_id: '7512345678901234567',
+    });
+  });
+
+  it('does not ask tiktok when nothing is open', async () => {
+    listUnlinkedClipTargets.mockReturnValue(of({ targets: [] }));
+
+    const result = await processor.process({ name: 'clips.link' } as Job);
+
+    expect(result).toEqual({ open: 0, linked: 0 });
+    expect(resolveTikTokDrafts).not.toHaveBeenCalled();
   });
 
   it('does not retry unknown jobs', async () => {

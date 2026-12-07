@@ -95,4 +95,6 @@ export interface TikTokPublishStatus {
   readonly status?: string;
   readonly fail_reason?: string;
   readonly uploaded_bytes?: number;
+  /** erst nach dem Posten und der Moderation; als Text, siehe tiktokBodyOf */
+  readonly publicaly_available_post_id?: ReadonlyArray<string>;
 }
