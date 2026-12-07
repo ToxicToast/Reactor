@@ -237,4 +237,45 @@ describe('ClipDomain', () => {
       expect(clip.purge(after(365 * TIME_MS.DAY)).isFailure).toBe(true);
     });
   });
+
+  describe('post links', () => {
+    it('takes the remote id as post on youtube and instagram, not on tiktok', () => {
+      const clip = released();
+      for (const platform of ['youtube', 'instagram', 'tiktok'] as const) {
+        clip.claim(platform, after(0));
+        clip.markPublished(platform, `${platform}-1`, after(0));
+      }
+
+      const posts = clip.toAnemic().targets.map((target) => {
+        return [target.platform, target.post_remote_id];
+      });
+      expect(posts).toEqual([
+        ['youtube', 'youtube-1'],
+        ['instagram', 'instagram-1'],
+        ['tiktok', null],
+      ]);
+    });
+
+    it('links the tiktok post once and only after publishing', () => {
+      const clip = released();
+
+      expect(clip.linkPost('tiktok', '7512345678901234567').isFailure).toBe(
+        true,
+      );
+
+      clip.claim('tiktok', after(0));
+      clip.markPublished('tiktok', 'v_inbox_file~v2.1', after(0));
+
+      expect(clip.linkPost('tiktok', '7512345678901234567').isSuccess).toBe(
+        true,
+      );
+      expect(clip.linkPost('tiktok', '7512345678901234568').isFailure).toBe(
+        true,
+      );
+      expect(
+        clip.toAnemic().targets.find((target) => target.platform === 'tiktok')
+          ?.post_remote_id,
+      ).toBe('7512345678901234567');
+    });
+  });
 });

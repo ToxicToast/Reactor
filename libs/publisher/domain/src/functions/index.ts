@@ -24,3 +24,4 @@ export * from './is-target-due.function.js';
 export * from './new-clip-target.function.js';
 export * from './is-youtube-privacy.function.js';
 export * from './is-purge-due.function.js';
+export * from './post-remote-id-of.function.js';

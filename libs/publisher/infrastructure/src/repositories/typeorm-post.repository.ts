@@ -1,8 +1,9 @@
-import type {
-  Post,
-  PostFilter,
-  PostRef,
-  PostRepository,
+import {
+  PostOrigins,
+  type Post,
+  type PostFilter,
+  type PostRef,
+  type PostRepository,
 } from '@toxictoast/publisher-domain';
 import {
   TypeOrmTableRepository,
@@ -48,6 +49,13 @@ export class TypeOrmPostRepository
 
   matching(filter: PostFilter): Promise<Array<Post>> {
     return this.filtered(filter).getMany();
+  }
+
+  async markPublished(ref: PostRef): Promise<void> {
+    await this.repository().update(
+      { platform: ref.platform, remote_id: ref.remote_id },
+      { origin: PostOrigins.PUBLISHED },
+    );
   }
 
   private filtered(filter: PostFilter): SelectQueryBuilder<Post> {

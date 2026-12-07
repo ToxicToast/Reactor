@@ -14,6 +14,8 @@ import {
   clipData,
   createTestContext,
   InMemoryClipRepository,
+  InMemoryPostRepository,
+  post,
   TEST_NOW,
 } from '../testing/index.js';
 import { ClaimDueTargetsUseCase } from './claim-due-targets.usecase.js';
@@ -26,6 +28,7 @@ describe('Clip publishing', () => {
   let complete: CompleteClipTargetUseCase;
   let fail: FailClipTargetUseCase;
   let factory: ClipFactory;
+  let posts: InMemoryPostRepository;
 
   const releasedClip = async (data: ClipData): Promise<ClipAnemic> => {
     const clip = factory.createDomain(data).value;
@@ -50,7 +53,14 @@ describe('Clip publishing', () => {
       persistence,
       ctx,
     );
-    complete = new CompleteClipTargetUseCase(factory, clips, persistence, ctx);
+    posts = new InMemoryPostRepository();
+    complete = new CompleteClipTargetUseCase(
+      factory,
+      clips,
+      persistence,
+      posts,
+      ctx,
+    );
     fail = new FailClipTargetUseCase(factory, clips, persistence, ctx);
   });
 
@@ -112,5 +122,21 @@ describe('Clip publishing', () => {
     });
 
     expect(result.error.code).toBe('CONFLICT');
+  });
+
+  it('marks an already synced post as published by the publisher', async () => {
+    const clip = await releasedClip(clipData());
+    await posts.save(post('video-1'));
+    await claim.execute({ limit: 10 });
+
+    await complete.execute({
+      id: clip.id,
+      platform: 'youtube',
+      remote_id: 'video-1',
+    });
+
+    expect(
+      (await posts.find({ platform: 'youtube', remote_id: 'video-1' }))?.origin,
+    ).toBe('published');
   });
 });

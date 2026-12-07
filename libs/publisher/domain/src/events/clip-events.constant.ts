@@ -11,5 +11,6 @@ export const ClipEvents = defineDomainEvents('publisher.clip', 1, {
   TARGET_PUBLISHED: 'target_published',
   TARGET_FAILED: 'target_failed',
   TARGET_RETRIED: 'target_retried',
+  TARGET_LINKED: 'target_linked',
   FILE_PURGED: 'file_purged',
 });

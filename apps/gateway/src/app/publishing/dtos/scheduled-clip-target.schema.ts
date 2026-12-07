@@ -12,4 +12,5 @@ export const ScheduledClipTargetSchema = z.object({
   lease_expires_at: z.string().optional(),
   last_error: z.string().optional(),
   published_at: z.string().optional(),
+  post_remote_id: z.string().optional(),
 });

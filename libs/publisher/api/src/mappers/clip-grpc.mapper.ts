@@ -55,6 +55,7 @@ export class ClipGrpcMapper {
       lease_expires_at: toIso(target.lease_expires_at),
       last_error: target.last_error ?? undefined,
       published_at: toIso(target.published_at),
+      post_remote_id: target.post_remote_id ?? undefined,
     };
   }
 }

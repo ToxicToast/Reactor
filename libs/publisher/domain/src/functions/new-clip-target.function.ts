@@ -11,6 +11,7 @@ export const newClipTarget = (data: ClipTargetData): ClipTargetAnemic => {
     caption: data.caption?.trim() || null,
     privacy: data.privacy,
     remote_id: null,
+    post_remote_id: null,
     attempts: 0,
     next_attempt_at: null,
     lease_expires_at: null,

@@ -91,6 +91,7 @@ const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
       POST_REPOSITORY,
       POST_SNAPSHOT_REPOSITORY,
       POST_CHECK_REPOSITORY,
+      CLIP_REPOSITORY,
       UNIT_OF_WORK,
     ]),
     provideClass(RecordPostFailureUseCase, [POST_CHECK_REPOSITORY]),
@@ -169,6 +170,7 @@ const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
       ClipFactory,
       CLIP_REPOSITORY,
       DomainPersistence,
+      POST_REPOSITORY,
       DOMAIN_CONTEXT,
     ]),
     provideClass(FailClipTargetUseCase, [

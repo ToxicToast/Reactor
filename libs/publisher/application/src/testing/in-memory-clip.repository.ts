@@ -5,6 +5,7 @@ import {
   type ClipAnemic,
   type ClipId,
   type ClipRepository,
+  type PostRef,
 } from '@toxictoast/publisher-domain';
 import type { Nullable, Optional } from '@toxictoast/shared-types';
 
@@ -54,5 +55,16 @@ export class InMemoryClipRepository implements ClipRepository {
       })
       .sort((a, b) => a.created_at.getTime() - b.created_at.getTime())
       .slice(0, limit);
+  }
+
+  async hasPost(ref: PostRef): Promise<boolean> {
+    return [...this.items.values()].some((clip) => {
+      return clip.targets.some((target) => {
+        return (
+          target.platform === ref.platform &&
+          target.post_remote_id === ref.remote_id
+        );
+      });
+    });
   }
 }

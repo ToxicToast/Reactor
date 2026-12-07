@@ -23,6 +23,7 @@ export const ClipTargetSchema = new EntitySchema<ClipTargetRow>({
       nullable: true,
     },
     remote_id: { ...remoteIdColumn, nullable: true },
+    post_remote_id: { ...remoteIdColumn, nullable: true },
     attempts: { type: 'int' },
     next_attempt_at: { type: 'timestamptz', nullable: true },
     lease_expires_at: { type: 'timestamptz', nullable: true },
@@ -33,5 +34,9 @@ export const ClipTargetSchema = new EntitySchema<ClipTargetRow>({
     },
     published_at: { type: 'timestamptz', nullable: true },
   },
-  indices: [{ name: 'idx_clip_targets_status', columns: ['status'] }],
+  indices: [
+    { name: 'idx_clip_targets_status', columns: ['status'] },
+    /** der Sync fragt je Post nach, ob ein Ziel darauf zeigt */
+    { name: 'idx_clip_targets_post', columns: ['platform', 'post_remote_id'] },
+  ],
 });

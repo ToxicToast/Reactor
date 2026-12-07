@@ -16,6 +16,7 @@ import {
 } from '@toxictoast/publisher-application';
 import {
   InMemoryClipRepository,
+  InMemoryPostRepository,
   TEST_NOW,
 } from '@toxictoast/publisher-application/testing';
 import { createFixedTestContext } from '@toxictoast/shared-kernel/testing';
@@ -60,6 +61,7 @@ describe('PublishingGrpcController', () => {
     );
     storage = new InMemoryFileStorage();
     actors = new TestActorProvider(testActor(['publisher.clip.manage']));
+    const posts = new InMemoryPostRepository();
     controller = new PublishingGrpcController(
       new RequestClipUploadUseCase(factory, clips, storage, persistence),
       new ConfirmClipUploadUseCase(factory, clips, storage, persistence),
@@ -71,7 +73,7 @@ describe('PublishingGrpcController', () => {
       new ListClipsUseCase(clips),
       new GetClipUseCase(clips),
       new ClaimDueTargetsUseCase(factory, clips, storage, persistence, ctx),
-      new CompleteClipTargetUseCase(factory, clips, persistence, ctx),
+      new CompleteClipTargetUseCase(factory, clips, persistence, posts, ctx),
       new FailClipTargetUseCase(factory, clips, persistence, ctx),
       new PurgeClipFilesUseCase(factory, clips, storage, persistence, ctx),
       actors,

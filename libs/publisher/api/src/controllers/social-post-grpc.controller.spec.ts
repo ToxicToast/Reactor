@@ -11,6 +11,7 @@ import {
 } from '@toxictoast/publisher-application';
 import {
   createTestContext,
+  InMemoryClipRepository,
   InMemoryPostCheckRepository,
   InMemoryPostRepository,
   InMemoryPostSnapshotRepository,
@@ -33,6 +34,7 @@ describe('SocialPostGrpcController', () => {
       posts,
       new InMemoryPostSnapshotRepository(),
       checks,
+      new InMemoryClipRepository(),
       new ImmediateUnitOfWork(),
     );
     actors = new TestActorProvider(testActor(['publisher.sync']));

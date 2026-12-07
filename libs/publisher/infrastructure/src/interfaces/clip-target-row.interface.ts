@@ -13,6 +13,7 @@ export interface ClipTargetRow {
   caption: Nullable<string>;
   privacy: Nullable<YouTubePrivacy>;
   remote_id: Nullable<string>;
+  post_remote_id: Nullable<string>;
   attempts: number;
   next_attempt_at: Nullable<Date>;
   lease_expires_at: Nullable<Date>;

@@ -3,13 +3,18 @@ import { metricsChanged, Result } from '@toxictoast/shared-kernel';
 import {
   POST_METRIC_KEYS,
   postRefOf,
+  type ClipRepository,
   type PostCheckRepository,
   type PostRepository,
   type PostSnapshotRepository,
 } from '@toxictoast/publisher-domain';
 import type { RecordOutput, RecordPostInput } from '../data/index.js';
 
-/** eine erfolgreiche Abfrage: Post aktualisieren, bei Änderung einen Stand anhängen, Fehlversuche zurücksetzen */
+/**
+ * Eine erfolgreiche Abfrage: Post aktualisieren, bei Änderung einen Stand
+ * anhängen, Fehlversuche zurücksetzen. Zeigt ein Clip-Ziel auf den Post,
+ * wird er als vom Publisher veröffentlicht markiert.
+ */
 export class RecordPostUseCase implements UseCase<
   RecordPostInput,
   RecordOutput
@@ -18,6 +23,7 @@ export class RecordPostUseCase implements UseCase<
     private readonly posts: PostRepository,
     private readonly snapshots: PostSnapshotRepository,
     private readonly checks: PostCheckRepository,
+    private readonly clips: ClipRepository,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -25,6 +31,9 @@ export class RecordPostUseCase implements UseCase<
     return this.uow.run(async () => {
       const ref = postRefOf(input.post);
       await this.posts.save(input.post);
+      if (await this.clips.hasPost(ref)) {
+        await this.posts.markPublished(ref);
+      }
 
       const latest = await this.snapshots.latest(ref);
       const changed = metricsChanged(

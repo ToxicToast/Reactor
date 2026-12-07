@@ -145,4 +145,18 @@ describe('TypeOrmClipRepository', () => {
 
     expect(await clips.findPurgeable(NOW, 10)).toEqual([]);
   });
+
+  it('knows which posts a target points to', async () => {
+    const domain = clip(NOW);
+    domain.claim('youtube', NOW);
+    domain.markPublished('youtube', 'video-1', NOW);
+    await clips.save(domain.toAnemic());
+
+    expect(
+      await clips.hasPost({ platform: 'youtube', remote_id: 'video-1' }),
+    ).toBe(true);
+    expect(
+      await clips.hasPost({ platform: 'instagram', remote_id: 'video-1' }),
+    ).toBe(false);
+  });
 });

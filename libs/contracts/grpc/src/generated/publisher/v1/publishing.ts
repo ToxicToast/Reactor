@@ -20,7 +20,11 @@ export interface ScheduledClipTarget {
   next_attempt_at?: string | undefined;
   lease_expires_at?: string | undefined;
   last_error?: string | undefined;
-  published_at?: string | undefined;
+  published_at?:
+    | string
+    | undefined;
+  /** ID des Posts aus dem Sync; bei TikTok erst, wenn der Entwurf gepostet ist */
+  post_remote_id?: string | undefined;
 }
 
 export interface ScheduledClip {

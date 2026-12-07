@@ -21,6 +21,7 @@ import {
   isPurgeDue,
   isTargetDue,
   newClipTarget,
+  postRemoteIdOf,
 } from '../functions/index.js';
 import type { Platform } from '../types/index.js';
 import { ValidateClipFile, ValidateClipTargets } from '../validations/index.js';
@@ -138,6 +139,7 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
     return Result.ok(claimed);
   }
 
+  /** bei YouTube und Instagram ist die gemeldete ID schon der Post; TikTok kommt über linkPost */
   markPublished(platform: Platform, remoteId: string, now: Date): Result<void> {
     const publishing = this.requirePublishing(platform);
     if (publishing.isFailure) {
@@ -146,6 +148,7 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
     this.replaceTarget(platform, {
       status: ClipTargetStatuses.PUBLISHED,
       remote_id: remoteId,
+      post_remote_id: postRemoteIdOf(platform, remoteId),
       published_at: now,
       lease_expires_at: null,
       last_error: null,
@@ -200,6 +203,25 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
     return Result.ok();
   }
 
+  /** die Post-ID nachtragen, wenn sie erst nach dem Veröffentlichen bekannt wird */
+  linkPost(platform: Platform, postRemoteId: string): Result<void> {
+    const target = this.targetOf(platform);
+    if (target === null) {
+      return Result.fail(
+        new NotFoundError(CLIP_MESSAGES.TARGET_UNKNOWN, platform),
+      );
+    }
+    if (
+      target.status !== ClipTargetStatuses.PUBLISHED ||
+      target.post_remote_id !== null
+    ) {
+      return Result.fail(new ConflictError(CLIP_MESSAGES.TARGET_NOT_LINKABLE));
+    }
+    this.replaceTarget(platform, { post_remote_id: postRemoteId });
+    this.raise(ClipEvents.TARGET_LINKED);
+    return Result.ok();
+  }
+
   /** die Datei ist weg; der Clip bleibt als Verlauf stehen */
   purge(now: Date): Result<void> {
     if (!isPurgeDue(this.state, now)) {
@@ -226,6 +248,7 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
           platform: target.platform,
           status: target.status,
           remote_id: target.remote_id,
+          post_remote_id: target.post_remote_id,
           attempts: target.attempts,
           last_error: target.last_error,
           published_at: target.published_at,

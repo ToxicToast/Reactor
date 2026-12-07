@@ -4,6 +4,8 @@ export interface PublisherClipTargetPayloadV1 {
   readonly platform: string;
   readonly status: string;
   readonly remote_id: Nullable<string>;
+  /** ID des Posts aus dem Sync; bei TikTok erst nach dem Posten in der App */
+  readonly post_remote_id: Nullable<string>;
   readonly attempts: number;
   readonly last_error: Nullable<string>;
   readonly published_at: Nullable<string>;

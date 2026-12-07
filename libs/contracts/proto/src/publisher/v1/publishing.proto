@@ -34,6 +34,8 @@ message ScheduledClipTarget {
   optional string lease_expires_at = 9;
   optional string last_error = 10;
   optional string published_at = 11;
+  /** ID des Posts aus dem Sync; bei TikTok erst, wenn der Entwurf gepostet ist */
+  optional string post_remote_id = 12;
 }
 
 message ScheduledClip {

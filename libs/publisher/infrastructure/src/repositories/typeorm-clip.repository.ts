@@ -5,6 +5,7 @@ import {
   ClipUploadStatuses,
   type ClipAnemic,
   type ClipRepository,
+  type PostRef,
 } from '@toxictoast/publisher-domain';
 import {
   TypeOrmTableRepository,
@@ -118,6 +119,13 @@ export class TypeOrmClipRepository
         .take(limit)
         .getMany(),
     );
+  }
+
+  async hasPost(ref: PostRef): Promise<boolean> {
+    const linked = await this.repositoryOf(ClipTargetSchema).count({
+      where: { platform: ref.platform, post_remote_id: ref.remote_id },
+    });
+    return linked > 0;
   }
 
   private query(withDeleted: boolean): SelectQueryBuilder<ClipRow> {

@@ -18,6 +18,7 @@ export interface ClipEventPayload {
       | 'platform'
       | 'status'
       | 'remote_id'
+      | 'post_remote_id'
       | 'attempts'
       | 'last_error'
       | 'published_at'
