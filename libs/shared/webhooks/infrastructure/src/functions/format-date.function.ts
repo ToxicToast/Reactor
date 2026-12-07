@@ -1,4 +1,4 @@
-import { DISCORD_DATE } from '../constants/discord-date.constant.js';
+import { DISCORD_DATE } from '../constants/index.js';
 
 export const formatDate = (date: Date): string => {
   return date.toLocaleDateString(DISCORD_DATE.LOCALE, {

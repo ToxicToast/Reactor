@@ -27,15 +27,12 @@
       },
       "migration-revert": {
         "command": "tsx --env-file=libs/webhook/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/webhook/infrastructure/typeorm.data-source.ts"
-      },
-      "test": {
-        "options": {
-          "passWithNoTests": true
-        }
       }
     }
   },
   "dependencies": {
+    "@toxictoast/contracts-events": "*",
+    "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-persistence": "*",
     "@toxictoast/shared-webhooks-infrastructure": "*",
     "typeorm": "^1.1.2"

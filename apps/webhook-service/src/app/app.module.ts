@@ -15,6 +15,7 @@ import {
 import { DiscordWebhookFormatter } from '@toxictoast/shared-webhooks-infrastructure';
 import { WebhookEventHandler } from '@toxictoast/webhook-api';
 import {
+  WEBHOOK_DISCORD_EMBEDS,
   webhookMigrations,
   webhookServiceSchemas,
 } from '@toxictoast/webhook-infrastructure';
@@ -30,7 +31,7 @@ import { WebhookModule } from './webhook.module.js';
     }),
     WebhooksModule.forRoot({
       secretKeyEnvPrefix: WEBHOOK_SERVICE_ENV.WEBHOOK_SECRET_KEYRING_PREFIX,
-      formatters: [new DiscordWebhookFormatter()],
+      formatters: [new DiscordWebhookFormatter(WEBHOOK_DISCORD_EMBEDS)],
     }),
     MessagingModule.forRoot({
       groupId: 'webhook-service',

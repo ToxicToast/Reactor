@@ -1,5 +1,5 @@
 import type { PayloadReader } from '@toxictoast/shared-kernel';
-import { TWITCH_DISCORD } from '../constants/index.js';
+import { TWITCH_DISCORD } from '../constants/twitch-discord.constant.js';
 
 /** Anonyme Cheers und Gifts haben keinen Namen. */
 export const viewerName = (payload: PayloadReader): string => {

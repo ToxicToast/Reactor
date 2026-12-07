@@ -11,14 +11,14 @@ import {
 } from '@toxictoast/contracts-events';
 import { eventKey } from '@toxictoast/shared-kernel';
 import {
+  countField,
   DISCORD,
+  formatDate,
+  formatDuration,
+  optionalText,
   type DiscordEmbedRenderers,
 } from '@toxictoast/shared-webhooks-infrastructure';
 import {
-  countField,
-  formatDuration,
-  formatDate,
-  optionalText,
   subTierName,
   twitchChannelUrl,
   twitchEmbed,

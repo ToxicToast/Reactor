@@ -18,7 +18,6 @@ import {
 } from '@toxictoast/shared-nest';
 import { TwitchEventHandler } from '@toxictoast/twitch-api';
 import {
-  TWITCH_DISCORD_EMBEDS,
   twitchMigrations,
   twitchSchemas,
 } from '@toxictoast/twitch-infrastructure';
@@ -36,7 +35,7 @@ import { TWITCH_SERVICE_ENV } from './constants/index.js';
     RedisModule.forRoot({ subscriber: true }),
     WebhooksModule.forRoot({
       secretKeyEnvPrefix: TWITCH_SERVICE_ENV.WEBHOOK_SECRET_KEYRING_PREFIX,
-      formatters: [new DiscordWebhookFormatter(TWITCH_DISCORD_EMBEDS)],
+      formatters: [new DiscordWebhookFormatter()],
     }),
     MessagingModule.forRoot({
       groupId: 'twitch-service',
