@@ -278,4 +278,33 @@ describe('ClipDomain', () => {
       ).toBe('7512345678901234567');
     });
   });
+
+  describe('twitch stream', () => {
+    it('takes the stream at creation and refuses anything but digits', () => {
+      expect(
+        factory
+          .createDomain({ ...VALID, twitch_stream_id: '318322333543' })
+          .value.toAnemic().twitch_stream_id,
+      ).toBe('318322333543');
+      expect(
+        factory.createDomain(VALID).value.toAnemic().twitch_stream_id,
+      ).toBeNull();
+      expect(
+        factory.createDomain({ ...VALID, twitch_stream_id: 'stream-1' })
+          .isFailure,
+      ).toBe(true);
+    });
+
+    it('assigns and removes the stream even after publishing', () => {
+      const clip = released();
+      clip.claim('youtube', after(0));
+      clip.markPublished('youtube', 'video-1', after(0));
+
+      expect(clip.assignStream('318322333543').isSuccess).toBe(true);
+      expect(clip.toAnemic().twitch_stream_id).toBe('318322333543');
+      expect(clip.assignStream(null).isSuccess).toBe(true);
+      expect(clip.toAnemic().twitch_stream_id).toBeNull();
+      expect(clip.assignStream('').isFailure).toBe(true);
+    });
+  });
 });

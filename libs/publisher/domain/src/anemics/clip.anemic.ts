@@ -1,4 +1,5 @@
 import type { Anemic } from '@toxictoast/shared-kernel';
+import type { Nullable } from '@toxictoast/shared-types';
 import type { ClipId, ClipStatus, ClipUploadStatus } from '../types/index.js';
 import type { ClipTargetAnemic } from './clip-target.anemic.js';
 
@@ -13,5 +14,7 @@ export interface ClipAnemic extends Anemic<ClipId> {
   readonly publish_at: Date;
   /** draft und cancelled gesetzt, alles danach aus den Zielen abgeleitet */
   readonly status: ClipStatus;
+  /** Twitch-eigene ID des Streams, aus dem der Clip stammt; der Twitch-Service findet darüber die Session */
+  readonly twitch_stream_id: Nullable<string>;
   readonly targets: ReadonlyArray<ClipTargetAnemic>;
 }

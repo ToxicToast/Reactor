@@ -7,6 +7,7 @@ import {
   SocialPostHandler,
 } from '@toxictoast/publisher-api';
 import {
+  AssignClipStreamUseCase,
   CancelClipUseCase,
   ClaimDueTargetsUseCase,
   CompleteClipTargetUseCase,
@@ -197,6 +198,11 @@ const { DOMAIN_CONTEXT, FILE_STORAGE, UNIT_OF_WORK } = TOKENS;
       POST_REPOSITORY,
     ]),
     provideClass(GetClipReportUseCase, [CLIP_REPOSITORY, GetPostReportUseCase]),
+    provideClass(AssignClipStreamUseCase, [
+      ClipFactory,
+      CLIP_REPOSITORY,
+      DomainPersistence,
+    ]),
 
     // ── Consumers ───────────────────────────────
     SocialAccountHandler,

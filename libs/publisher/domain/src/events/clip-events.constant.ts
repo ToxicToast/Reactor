@@ -7,6 +7,7 @@ export const ClipEvents = defineDomainEvents('publisher.clip', 1, {
   RESCHEDULED: 'rescheduled',
   UPDATED: 'updated',
   CANCELLED: 'cancelled',
+  STREAM_ASSIGNED: 'stream_assigned',
   TARGET_CLAIMED: 'target_claimed',
   TARGET_PUBLISHED: 'target_published',
   TARGET_FAILED: 'target_failed',

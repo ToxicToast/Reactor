@@ -21,6 +21,7 @@ import {
   type LinkClipTargetRequest,
   type ListUnlinkedClipTargetsRequest,
   type ListUnlinkedClipTargetsResponse,
+  AssignClipStreamRequest,
 } from '@toxictoast/contracts-grpc';
 import {
   CancelClipUseCase,
@@ -38,6 +39,7 @@ import {
   UpdateClipTargetsUseCase,
   LinkClipTargetUseCase,
   ListUnlinkedTargetsUseCase,
+  AssignClipStreamUseCase,
 } from '@toxictoast/publisher-application';
 import type { ClipAnemic } from '@toxictoast/publisher-domain';
 import {
@@ -67,6 +69,7 @@ export class PublishingGrpcController implements PublishingServiceController {
     private readonly updateTargetsUseCase: UpdateClipTargetsUseCase,
     private readonly cancelUseCase: CancelClipUseCase,
     private readonly retryTargetUseCase: RetryClipTargetUseCase,
+    private readonly assignStreamUseCase: AssignClipStreamUseCase,
     private readonly listUseCase: ListClipsUseCase,
     private readonly getUseCase: GetClipUseCase,
     private readonly claimUseCase: ClaimDueTargetsUseCase,
@@ -89,6 +92,7 @@ export class PublishingGrpcController implements PublishingServiceController {
         size: request.size,
         publish_at: requireDate(request.publish_at, 'publish_at'),
         targets: request.targets.map(clipTargetDataOf),
+        twitch_stream_id: request.twitch_stream_id ?? null,
       }),
     );
     return {
@@ -157,6 +161,18 @@ export class PublishingGrpcController implements PublishingServiceController {
       await this.retryTargetUseCase.execute({
         id: this.idOf(request.id),
         platform: reportPlatformOf(request.platform, 'platform'),
+      }),
+    );
+  }
+
+  async assignClipStream(
+    request: AssignClipStreamRequest,
+  ): Promise<ScheduledClipResponse> {
+    this.requireManage();
+    return this.respond(
+      await this.assignStreamUseCase.execute({
+        id: this.idOf(request.id),
+        twitch_stream_id: request.twitch_stream_id ?? null,
       }),
     );
   }

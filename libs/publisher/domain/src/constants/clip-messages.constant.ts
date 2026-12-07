@@ -12,6 +12,7 @@ export const CLIP_MESSAGES = {
   TARGET_NOT_FAILED: 'Only a failed target can be retried',
   TARGET_NOT_LINKABLE:
     'Only a published target without a post can be linked to one',
+  TWITCH_STREAM_ID: 'Twitch stream id must consist of 1 to 64 digits',
   FILENAME: 'Filename must not be empty and at most 255 characters',
   MIME_TYPE: 'File type is not a supported video',
   SIZE: 'File size must be a positive number of bytes within the limit',
