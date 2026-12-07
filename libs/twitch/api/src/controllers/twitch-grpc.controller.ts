@@ -2,10 +2,6 @@ import { Controller, Inject } from '@nestjs/common';
 import {
   TwitchPermission,
   TwitchServiceControllerMethods,
-  type CreateTwitchWebhookRequest,
-  type CreateTwitchWebhookResponse,
-  type DeleteTwitchWebhookRequest,
-  type DeleteTwitchWebhookResponse,
   type GetLeaderboardRequest,
   type GetLeaderboardResponse,
   type GetSessionRequest,
@@ -19,14 +15,7 @@ import {
   type ListSessionsRequest,
   type ListSessionsResponse,
   type ListStatsChannelsResponse,
-  type ListTwitchWebhookDeliveriesRequest,
-  type ListTwitchWebhookDeliveriesResponse,
-  type ListTwitchWebhooksResponse,
-  type RotateTwitchWebhookSecretRequest,
-  type RotateTwitchWebhookSecretResponse,
   type TwitchServiceController,
-  type UpdateTwitchWebhookRequest,
-  type UpdateTwitchWebhookResponse,
   type WatchEventsRequest,
   type WatchEventsResponse,
   type WatchLiveResponse,
@@ -51,14 +40,6 @@ import {
 } from '@toxictoast/shared-grpc';
 import { ActorProvider } from '@toxictoast/shared-kernel';
 import {
-  CreateWebhookUseCase,
-  DeleteWebhookUseCase,
-  ListWebhookDeliveriesUseCase,
-  ListWebhooksUseCase,
-  RotateWebhookSecretUseCase,
-  UpdateWebhookUseCase,
-} from '@toxictoast/shared-webhooks-application';
-import {
   GetLeaderboardUseCase,
   GetLiveStatusUseCase,
   GetSessionUseCase,
@@ -81,7 +62,6 @@ import {
   TIMELINE_INTERVAL_MAP,
   TIMELINE_METRIC_MAP,
   TWITCH_API_TOKENS,
-  WEBHOOK_DELIVERY_STATUS_FROM_PROTO,
   FOLLOW_STATE_MAP,
   VIDEO_TYPE_FROM_PROTO,
 } from '../constants/index.js';
@@ -92,7 +72,6 @@ import {
 } from '../functions/index.js';
 import {
   TwitchStatsGrpcMapper,
-  TwitchWebhookGrpcMapper,
   TwitchMediaGrpcMapper,
 } from '../mappers/index.js';
 
@@ -100,7 +79,6 @@ import {
 @TwitchServiceControllerMethods()
 export class TwitchGrpcController implements TwitchServiceController {
   private readonly stats = new TwitchStatsGrpcMapper();
-  private readonly webhooks = new TwitchWebhookGrpcMapper();
   private readonly media = new TwitchMediaGrpcMapper();
 
   constructor(
@@ -117,12 +95,6 @@ export class TwitchGrpcController implements TwitchServiceController {
     private readonly listClipsUseCase: ListClipsUseCase,
     private readonly listVideosUseCase: ListVideosUseCase,
     private readonly purgeExpiredChatMessagesUseCase: PurgeExpiredChatMessagesUseCase,
-    private readonly createWebhookUseCase: CreateWebhookUseCase,
-    private readonly listWebhooksUseCase: ListWebhooksUseCase,
-    private readonly updateWebhookUseCase: UpdateWebhookUseCase,
-    private readonly deleteWebhookUseCase: DeleteWebhookUseCase,
-    private readonly rotateWebhookSecretUseCase: RotateWebhookSecretUseCase,
-    private readonly listWebhookDeliveriesUseCase: ListWebhookDeliveriesUseCase,
     @Inject(TWITCH_API_TOKENS.FEED_SOURCE)
     private readonly feed: TwitchFeedSource,
     private readonly actors: ActorProvider,
@@ -318,104 +290,11 @@ export class TwitchGrpcController implements TwitchServiceController {
     });
   }
 
-  // ── Webhooks (twitch.webhook.manage) ──────────
-
-  async createTwitchWebhook(
-    request: CreateTwitchWebhookRequest,
-  ): Promise<CreateTwitchWebhookResponse> {
-    this.requireWebhookManage();
-    const { webhook, secret } = unwrap(
-      await this.createWebhookUseCase.execute({
-        url: request.url,
-        events: request.events,
-        description: request.description,
-        format: request.format,
-      }),
-    );
-    return { webhook: this.webhooks.toWebhook(webhook), secret };
-  }
-
-  async listTwitchWebhooks(): Promise<ListTwitchWebhooksResponse> {
-    this.requireWebhookManage();
-    const webhooks = unwrap(await this.listWebhooksUseCase.execute());
-    return {
-      webhooks: webhooks.map((webhook) => this.webhooks.toWebhook(webhook)),
-    };
-  }
-
-  async updateTwitchWebhook(
-    request: UpdateTwitchWebhookRequest,
-  ): Promise<UpdateTwitchWebhookResponse> {
-    this.requireWebhookManage();
-    const webhook = unwrap(
-      await this.updateWebhookUseCase.execute({
-        id: parseId<'Webhook'>(request.id),
-        url: request.url,
-        events: request.events,
-        description: request.description,
-        format: request.format,
-        active: request.active,
-      }),
-    );
-    return { webhook: this.webhooks.toWebhook(webhook) };
-  }
-
-  async deleteTwitchWebhook(
-    request: DeleteTwitchWebhookRequest,
-  ): Promise<DeleteTwitchWebhookResponse> {
-    this.requireWebhookManage();
-    const webhook = unwrap(
-      await this.deleteWebhookUseCase.execute({
-        id: parseId<'Webhook'>(request.id),
-      }),
-    );
-    return { webhook: this.webhooks.toWebhook(webhook) };
-  }
-
-  async rotateTwitchWebhookSecret(
-    request: RotateTwitchWebhookSecretRequest,
-  ): Promise<RotateTwitchWebhookSecretResponse> {
-    this.requireWebhookManage();
-    const { webhook, secret } = unwrap(
-      await this.rotateWebhookSecretUseCase.execute({
-        id: parseId<'Webhook'>(request.id),
-      }),
-    );
-    return { webhook: this.webhooks.toWebhook(webhook), secret };
-  }
-
-  async listTwitchWebhookDeliveries(
-    request: ListTwitchWebhookDeliveriesRequest,
-  ): Promise<ListTwitchWebhookDeliveriesResponse> {
-    this.requireWebhookManage();
-    const deliveries = unwrap(
-      await this.listWebhookDeliveriesUseCase.execute({
-        webhook_id: parseId<'Webhook'>(request.webhook_id, 'webhook_id'),
-        status: mapOptionalEnum(
-          WEBHOOK_DELIVERY_STATUS_FROM_PROTO,
-          request.status,
-          'status',
-        ),
-        limit: request.limit,
-        offset: request.offset,
-      }),
-    );
-    return {
-      deliveries: deliveries.map((delivery) => {
-        return this.webhooks.toDelivery(delivery);
-      }),
-    };
-  }
-
   private liveResponse(
     channels: ReadonlyArray<LiveChannel>,
   ): WatchLiveResponse {
     return {
       channels: channels.map((channel) => this.stats.toLiveChannel(channel)),
     };
-  }
-
-  private requireWebhookManage(): void {
-    requirePermission(this.actors.current(), TwitchPermission.WEBHOOK_MANAGE);
   }
 }

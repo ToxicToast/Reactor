@@ -29,7 +29,6 @@
     "@toxictoast/shared-application": "*",
     "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-types": "*",
-    "@toxictoast/shared-webhooks-application": "*",
     "@toxictoast/twitch-domain": "*"
   },
   "devDependencies": {

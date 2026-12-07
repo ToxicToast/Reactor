@@ -3,11 +3,7 @@ import type {
   UnitOfWork,
   UseCase,
 } from '@toxictoast/shared-application';
-import { DomainError, eventKey, Result } from '@toxictoast/shared-kernel';
-import type {
-  DispatchWebhookEventUseCase,
-  WebhookEvent,
-} from '@toxictoast/shared-webhooks-application';
+import { DomainError, Result } from '@toxictoast/shared-kernel';
 import {
   ObservationKinds,
   type ChannelDirectoryRepository,
@@ -22,12 +18,7 @@ import type {
   RecordTwitchEventInput,
   RecordTwitchEventOutput,
 } from '../data/index.js';
-import { expectSuccess } from '../functions/index.js';
-import type {
-  RecordedTwitchEvent,
-  TwitchEventLog,
-  TwitchFeed,
-} from '../interfaces/index.js';
+import type { TwitchEventLog, TwitchFeed } from '../interfaces/index.js';
 import type {
   ChatLogRecorder,
   CounterRecorder,
@@ -58,7 +49,6 @@ export class RecordTwitchEventUseCase implements UseCase<
     private readonly media: MediaRecorder,
     private readonly streamStatus: StreamStatusRecorder,
     private readonly followerTotals: FollowerTotalRecorder,
-    private readonly webhooks: DispatchWebhookEventUseCase,
     private readonly liveStatus: LiveStatusReader,
     private readonly feed: TwitchFeed,
     private readonly uow: UnitOfWork,
@@ -102,7 +92,6 @@ export class RecordTwitchEventUseCase implements UseCase<
     if (input.followers) {
       await this.followerTotals.record(input.followers);
     }
-    expectSuccess(await this.webhooks.execute(this.webhookEvent(input.event)));
     return true;
   }
 
@@ -176,15 +165,6 @@ export class RecordTwitchEventUseCase implements UseCase<
     if (session) {
       await this.persistence.save(session, this.sessions);
     }
-  }
-
-  private webhookEvent(event: RecordedTwitchEvent): WebhookEvent {
-    return {
-      event_id: event.event_id,
-      event_key: eventKey(event.topic, event.name),
-      occurred_at: event.occurred_at,
-      payload: event.payload,
-    };
   }
 
   private async notify(input: RecordTwitchEventInput): Promise<void> {

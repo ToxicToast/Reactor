@@ -71,7 +71,6 @@
               "youtube.channel.manage",
               "instagram.account.manage",
               "twitch.stats.read",
-              "twitch.webhook.manage",
               "webhook.manage",
               "shortener.link.write",
               "shortener.link.delete",
@@ -150,10 +149,6 @@
         {
           "name": "twitch.stats.read",
           "description": "Read Twitch statistics and watch live events"
-        },
-        {
-          "name": "twitch.webhook.manage",
-          "description": "Manage Twitch webhooks"
         },
         {
           "name": "webhook.manage",

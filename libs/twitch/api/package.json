@@ -31,8 +31,6 @@
     "@toxictoast/shared-grpc": "*",
     "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-types": "*",
-    "@toxictoast/shared-webhooks-application": "*",
-    "@toxictoast/shared-webhooks-domain": "*",
     "@toxictoast/twitch-application": "*",
     "@toxictoast/twitch-domain": "*",
     "@nestjs/common": "^11.0.0",

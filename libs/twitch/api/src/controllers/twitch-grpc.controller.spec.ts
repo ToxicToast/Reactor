@@ -14,16 +14,6 @@ import {
   testActor,
 } from '@toxictoast/shared-grpc/testing';
 import {
-  CreateWebhookUseCase,
-  DeleteWebhookUseCase,
-  ListWebhookDeliveriesUseCase,
-  ListWebhooksUseCase,
-  RotateWebhookSecretUseCase,
-  UpdateWebhookUseCase,
-} from '@toxictoast/shared-webhooks-application';
-import { FixedWebhookSecretGenerator } from '@toxictoast/shared-webhooks-application/testing';
-import { WebhookFactory } from '@toxictoast/shared-webhooks-domain';
-import {
   ChatChangeKinds,
   GetLeaderboardUseCase,
   GetLiveStatusUseCase,
@@ -48,8 +38,6 @@ import {
 } from '@toxictoast/twitch-application/testing';
 import { ObservationKinds } from '@toxictoast/twitch-domain';
 import { TwitchGrpcController } from './twitch-grpc.controller.js';
-import { createUuidTestContext } from '@toxictoast/shared-kernel/testing';
-import { DomainPersistence } from '@toxictoast/shared-application';
 
 const CHANNEL_ID = TWITCH_TEST_CHANNEL.channel_id;
 const UNKNOWN_ID = '0192f3a0-0000-7000-8000-0000000000ff';
@@ -79,15 +67,6 @@ describe('TwitchGrpcController', () => {
   beforeEach(() => {
     harness = new TwitchTestHarness();
     actors = new TestActorProvider(anonymousTestActor());
-    const webhookFactory = new WebhookFactory(
-      createUuidTestContext(new Date('2026-10-28T20:00:00Z')),
-    );
-    const webhookPersistence = new DomainPersistence(
-      harness.outbox,
-      harness.uow,
-    );
-    const secrets = new FixedWebhookSecretGenerator();
-
     controller = new TwitchGrpcController(
       new ListStatsChannelsUseCase(
         harness.directory,
@@ -110,30 +89,6 @@ describe('TwitchGrpcController', () => {
         RETENTION_DAYS,
         CLOCK,
       ),
-      new CreateWebhookUseCase(
-        webhookFactory,
-        harness.webhooks,
-        webhookPersistence,
-        secrets,
-      ),
-      new ListWebhooksUseCase(harness.webhooks),
-      new UpdateWebhookUseCase(
-        webhookFactory,
-        harness.webhooks,
-        webhookPersistence,
-      ),
-      new DeleteWebhookUseCase(
-        webhookFactory,
-        harness.webhooks,
-        webhookPersistence,
-      ),
-      new RotateWebhookSecretUseCase(
-        webhookFactory,
-        harness.webhooks,
-        webhookPersistence,
-        secrets,
-      ),
-      new ListWebhookDeliveriesUseCase(harness.webhooks, harness.deliveries),
       harness.feed,
       actors,
     );
@@ -287,55 +242,6 @@ describe('TwitchGrpcController', () => {
       expect(JSON.parse(received[0].event?.payload_json ?? '{}')).toEqual({
         channel_login: 'toxictoast',
       });
-    });
-  });
-
-  describe('webhooks', () => {
-    it('requires the webhook permission', async () => {
-      actors.actor = testActor([TwitchPermission.STATS_READ]);
-
-      expect(await grpcCode(controller.listTwitchWebhooks())).toBe(
-        status.PERMISSION_DENIED,
-      );
-    });
-
-    it('returns the secret only on create and rotate', async () => {
-      actors.actor = testActor([TwitchPermission.WEBHOOK_MANAGE]);
-
-      const created = await controller.createTwitchWebhook({
-        url: 'https://hooks.example.com/twitch',
-        events: ['twitch.stream.*'],
-      });
-      const rotated = await controller.rotateTwitchWebhookSecret({
-        id: created.webhook?.id ?? '',
-      });
-      const listed = await controller.listTwitchWebhooks();
-
-      expect(created.secret).toBe('whsec_1');
-      expect(rotated.secret).toBe('whsec_2');
-      expect(listed.webhooks).toHaveLength(1);
-      expect(listed.webhooks[0]).not.toHaveProperty('secret');
-    });
-
-    it('creates discord webhooks and rejects unknown formats', async () => {
-      actors.actor = testActor([TwitchPermission.WEBHOOK_MANAGE]);
-
-      const created = await controller.createTwitchWebhook({
-        url: 'https://discord.com/api/webhooks/1/abc',
-        events: ['twitch.stream.online'],
-        format: 'discord',
-      });
-
-      expect(created.webhook?.format).toBe('discord');
-      expect(
-        await grpcCode(
-          controller.createTwitchWebhook({
-            url: 'https://hooks.example.com',
-            events: ['*'],
-            format: 'xml',
-          }),
-        ),
-      ).toBe(status.INVALID_ARGUMENT);
     });
   });
 });

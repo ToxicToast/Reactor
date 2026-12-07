@@ -41,13 +41,6 @@ export enum TimelineInterval {
   TIMELINE_INTERVAL_MONTH = "TIMELINE_INTERVAL_MONTH",
 }
 
-export enum TwitchWebhookDeliveryStatus {
-  TWITCH_WEBHOOK_DELIVERY_STATUS_UNSPECIFIED = "TWITCH_WEBHOOK_DELIVERY_STATUS_UNSPECIFIED",
-  TWITCH_WEBHOOK_DELIVERY_STATUS_PENDING = "TWITCH_WEBHOOK_DELIVERY_STATUS_PENDING",
-  TWITCH_WEBHOOK_DELIVERY_STATUS_DELIVERED = "TWITCH_WEBHOOK_DELIVERY_STATUS_DELIVERED",
-  TWITCH_WEBHOOK_DELIVERY_STATUS_FAILED = "TWITCH_WEBHOOK_DELIVERY_STATUS_FAILED",
-}
-
 export enum TwitchChatDeletionReason {
   TWITCH_CHAT_DELETION_REASON_UNSPECIFIED = "TWITCH_CHAT_DELETION_REASON_UNSPECIFIED",
   TWITCH_CHAT_DELETION_REASON_DELETED = "TWITCH_CHAT_DELETION_REASON_DELETED",
@@ -166,31 +159,6 @@ export interface TwitchEvent {
   payload_json: string;
 }
 
-export interface TwitchWebhook {
-  id: string;
-  url: string;
-  events: string[];
-  description?: string | undefined;
-  active: boolean;
-  created_at: string;
-  updated_at?: string | undefined;
-  format: string;
-}
-
-export interface TwitchWebhookDelivery {
-  id: string;
-  webhook_id: string;
-  event_key: string;
-  event_id: string;
-  status: TwitchWebhookDeliveryStatus;
-  attempts: number;
-  last_status_code?: number | undefined;
-  last_error?: string | undefined;
-  next_attempt_at?: string | undefined;
-  delivered_at?: string | undefined;
-  created_at: string;
-}
-
 export interface ListStatsChannelsRequest {
 }
 
@@ -278,66 +246,6 @@ export interface WatchEventsRequest {
 
 export interface WatchEventsResponse {
   event: TwitchEvent | undefined;
-}
-
-export interface CreateTwitchWebhookRequest {
-  url: string;
-  events: string[];
-  description?: string | undefined;
-  format?: string | undefined;
-}
-
-export interface CreateTwitchWebhookResponse {
-  webhook: TwitchWebhook | undefined;
-  secret: string;
-}
-
-export interface ListTwitchWebhooksRequest {
-}
-
-export interface ListTwitchWebhooksResponse {
-  webhooks: TwitchWebhook[];
-}
-
-export interface UpdateTwitchWebhookRequest {
-  id: string;
-  url: string;
-  events: string[];
-  description?: string | undefined;
-  active: boolean;
-  format?: string | undefined;
-}
-
-export interface UpdateTwitchWebhookResponse {
-  webhook: TwitchWebhook | undefined;
-}
-
-export interface DeleteTwitchWebhookRequest {
-  id: string;
-}
-
-export interface DeleteTwitchWebhookResponse {
-  webhook: TwitchWebhook | undefined;
-}
-
-export interface RotateTwitchWebhookSecretRequest {
-  id: string;
-}
-
-export interface RotateTwitchWebhookSecretResponse {
-  webhook: TwitchWebhook | undefined;
-  secret: string;
-}
-
-export interface ListTwitchWebhookDeliveriesRequest {
-  webhook_id: string;
-  status?: TwitchWebhookDeliveryStatus | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-}
-
-export interface ListTwitchWebhookDeliveriesResponse {
-  deliveries: TwitchWebhookDelivery[];
 }
 
 export interface ChatMessage {
@@ -480,33 +388,6 @@ export interface TwitchServiceClient {
 
   watchEvents(request: WatchEventsRequest, metadata?: Metadata): Observable<WatchEventsResponse>;
 
-  createTwitchWebhook(
-    request: CreateTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Observable<CreateTwitchWebhookResponse>;
-
-  listTwitchWebhooks(request: ListTwitchWebhooksRequest, metadata?: Metadata): Observable<ListTwitchWebhooksResponse>;
-
-  updateTwitchWebhook(
-    request: UpdateTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Observable<UpdateTwitchWebhookResponse>;
-
-  deleteTwitchWebhook(
-    request: DeleteTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Observable<DeleteTwitchWebhookResponse>;
-
-  rotateTwitchWebhookSecret(
-    request: RotateTwitchWebhookSecretRequest,
-    metadata?: Metadata,
-  ): Observable<RotateTwitchWebhookSecretResponse>;
-
-  listTwitchWebhookDeliveries(
-    request: ListTwitchWebhookDeliveriesRequest,
-    metadata?: Metadata,
-  ): Observable<ListTwitchWebhookDeliveriesResponse>;
-
   purgeExpiredChatMessages(
     request: PurgeExpiredChatMessagesRequest,
     metadata?: Metadata,
@@ -573,42 +454,6 @@ export interface TwitchServiceController {
 
   watchEvents(request: WatchEventsRequest, metadata?: Metadata): Observable<WatchEventsResponse>;
 
-  createTwitchWebhook(
-    request: CreateTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Promise<CreateTwitchWebhookResponse> | Observable<CreateTwitchWebhookResponse> | CreateTwitchWebhookResponse;
-
-  listTwitchWebhooks(
-    request: ListTwitchWebhooksRequest,
-    metadata?: Metadata,
-  ): Promise<ListTwitchWebhooksResponse> | Observable<ListTwitchWebhooksResponse> | ListTwitchWebhooksResponse;
-
-  updateTwitchWebhook(
-    request: UpdateTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Promise<UpdateTwitchWebhookResponse> | Observable<UpdateTwitchWebhookResponse> | UpdateTwitchWebhookResponse;
-
-  deleteTwitchWebhook(
-    request: DeleteTwitchWebhookRequest,
-    metadata?: Metadata,
-  ): Promise<DeleteTwitchWebhookResponse> | Observable<DeleteTwitchWebhookResponse> | DeleteTwitchWebhookResponse;
-
-  rotateTwitchWebhookSecret(
-    request: RotateTwitchWebhookSecretRequest,
-    metadata?: Metadata,
-  ):
-    | Promise<RotateTwitchWebhookSecretResponse>
-    | Observable<RotateTwitchWebhookSecretResponse>
-    | RotateTwitchWebhookSecretResponse;
-
-  listTwitchWebhookDeliveries(
-    request: ListTwitchWebhookDeliveriesRequest,
-    metadata?: Metadata,
-  ):
-    | Promise<ListTwitchWebhookDeliveriesResponse>
-    | Observable<ListTwitchWebhookDeliveriesResponse>
-    | ListTwitchWebhookDeliveriesResponse;
-
   purgeExpiredChatMessages(
     request: PurgeExpiredChatMessagesRequest,
     metadata?: Metadata,
@@ -634,12 +479,6 @@ export function TwitchServiceControllerMethods() {
       "listVideos",
       "watchLive",
       "watchEvents",
-      "createTwitchWebhook",
-      "listTwitchWebhooks",
-      "updateTwitchWebhook",
-      "deleteTwitchWebhook",
-      "rotateTwitchWebhookSecret",
-      "listTwitchWebhookDeliveries",
       "purgeExpiredChatMessages",
     ];
     for (const method of grpcMethods) {

@@ -1,9 +1,6 @@
 import type { ClientGrpc } from '@nestjs/microservices';
 import {
   TWITCH_SERVICE_NAME,
-  type CreateTwitchWebhookRequest,
-  type CreateTwitchWebhookResponse,
-  type DeleteTwitchWebhookResponse,
   type GetLeaderboardRequest,
   type GetLeaderboardResponse,
   type GetSessionResponse,
@@ -18,13 +15,7 @@ import {
   type ListSessionsRequest,
   type ListSessionsResponse,
   type ListStatsChannelsResponse,
-  type ListTwitchWebhookDeliveriesRequest,
-  type ListTwitchWebhookDeliveriesResponse,
-  type ListTwitchWebhooksResponse,
-  type RotateTwitchWebhookSecretResponse,
   type TwitchServiceClient,
-  type UpdateTwitchWebhookRequest,
-  type UpdateTwitchWebhookResponse,
   type WatchEventsRequest,
   type WatchEventsResponse,
   type WatchLiveResponse,
@@ -102,39 +93,5 @@ export class TwitchServiceGateway extends GrpcGateway<TwitchServiceClient> {
 
   watchEvents(request: WatchEventsRequest): Observable<WatchEventsResponse> {
     return this.service.watchEvents(request, this.metadata());
-  }
-
-  // ── Webhooks ──────────────────────────────────
-
-  createWebhook(
-    request: CreateTwitchWebhookRequest,
-  ): Observable<CreateTwitchWebhookResponse> {
-    return this.service.createTwitchWebhook(request, this.metadata());
-  }
-
-  listWebhooks(): Observable<ListTwitchWebhooksResponse> {
-    return this.service.listTwitchWebhooks({}, this.metadata());
-  }
-
-  updateWebhook(
-    request: UpdateTwitchWebhookRequest,
-  ): Observable<UpdateTwitchWebhookResponse> {
-    return this.service.updateTwitchWebhook(request, this.metadata());
-  }
-
-  deleteWebhook(id: string): Observable<DeleteTwitchWebhookResponse> {
-    return this.service.deleteTwitchWebhook({ id }, this.metadata());
-  }
-
-  rotateWebhookSecret(
-    id: string,
-  ): Observable<RotateTwitchWebhookSecretResponse> {
-    return this.service.rotateTwitchWebhookSecret({ id }, this.metadata());
-  }
-
-  listWebhookDeliveries(
-    request: ListTwitchWebhookDeliveriesRequest,
-  ): Observable<ListTwitchWebhookDeliveriesResponse> {
-    return this.service.listTwitchWebhookDeliveries(request, this.metadata());
   }
 }
