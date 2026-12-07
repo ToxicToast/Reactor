@@ -20,4 +20,6 @@ export const CLIP_LIMITS = {
   PURGE_PUBLISHED_AFTER_MS: 7 * TIME_MS.DAY,
   /** ein nie bestätigter Upload; die Upload-URL gilt nur eine Stunde */
   PURGE_PENDING_AFTER_MS: TIME_MS.DAY,
+  /** Twitch-Stream-IDs sind Ziffernfolgen; 64 wie remote_id in der Datenbank */
+  TWITCH_STREAM_ID_PATTERN: /^\d{1,64}$/,
 } as const;

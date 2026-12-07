@@ -9,7 +9,11 @@ import type { ClipData } from '../data/index.js';
 import { ClipDomain } from '../domains/index.js';
 import { newClipTarget } from '../functions/index.js';
 import type { ClipId } from '../types/index.js';
-import { ValidateClipFile, ValidateClipTargets } from '../validations/index.js';
+import {
+  ValidateClipFile,
+  ValidateClipTargets,
+  ValidateTwitchStreamId,
+} from '../validations/index.js';
 
 /** neue Clips sind Entwürfe mit ausstehendem Upload */
 export class ClipFactory implements Factory<ClipAnemic, ClipDomain, ClipData> {
@@ -29,9 +33,11 @@ export class ClipFactory implements Factory<ClipAnemic, ClipDomain, ClipData> {
   createDomain(data: ClipData): Result<ClipDomain> {
     const filename = data.filename.trim();
     const targets = data.targets.map(newClipTarget);
+    const twitchStreamId = data.twitch_stream_id ?? null;
     const validations = [
       new ValidateClipFile(filename, data.mime_type, data.size),
       new ValidateClipTargets(targets),
+      new ValidateTwitchStreamId(twitchStreamId),
     ];
     for (const validation of validations) {
       const result = validation.validate();
@@ -51,6 +57,7 @@ export class ClipFactory implements Factory<ClipAnemic, ClipDomain, ClipData> {
         upload_status: ClipUploadStatuses.PENDING,
         publish_at: data.publish_at,
         status: ClipStatuses.DRAFT,
+        twitch_stream_id: twitchStreamId,
         targets,
         created_at: this.ctx.date.now(),
         updated_at: null,

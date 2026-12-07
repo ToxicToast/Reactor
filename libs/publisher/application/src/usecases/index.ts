@@ -14,6 +14,7 @@ export * from './reschedule-clip.usecase.js';
 export * from './update-clip-targets.usecase.js';
 export * from './cancel-clip.usecase.js';
 export * from './retry-clip-target.usecase.js';
+export * from './assign-clip-stream.usecase.js';
 export * from './list-clips.usecase.js';
 export * from './get-clip.usecase.js';
 export * from './claim-due-targets.usecase.js';

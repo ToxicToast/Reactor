@@ -37,7 +37,11 @@ export interface ScheduledClip {
   status: string;
   targets: ScheduledClipTarget[];
   created_at: string;
-  updated_at?: string | undefined;
+  updated_at?:
+    | string
+    | undefined;
+  /** Twitch-eigene ID des Streams, aus dem der Clip stammt */
+  twitch_stream_id?: string | undefined;
 }
 
 export interface ScheduledClipTargetInput {
@@ -53,6 +57,7 @@ export interface RequestClipUploadRequest {
   size: number;
   publish_at: string;
   targets: ScheduledClipTargetInput[];
+  twitch_stream_id?: string | undefined;
 }
 
 export interface RequestClipUploadResponse {
@@ -160,6 +165,12 @@ export interface LinkClipTargetRequest {
   post_remote_id: string;
 }
 
+export interface AssignClipStreamRequest {
+  id: string;
+  /** nicht gesetzt: Zuordnung entfernen */
+  twitch_stream_id?: string | undefined;
+}
+
 /** Clips einplanen und veröffentlichen */
 
 export interface PublishingServiceClient {
@@ -208,6 +219,10 @@ export interface PublishingServiceClient {
   /** für den Cronjob: Post-ID nachtragen */
 
   linkClipTarget(request: LinkClipTargetRequest, metadata?: Metadata): Observable<ScheduledClipResponse>;
+
+  /** für dich: Clip einem Twitch-Stream zuordnen oder die Zuordnung entfernen */
+
+  assignClipStream(request: AssignClipStreamRequest, metadata?: Metadata): Observable<ScheduledClipResponse>;
 }
 
 /** Clips einplanen und veröffentlichen */
@@ -300,6 +315,13 @@ export interface PublishingServiceController {
     request: LinkClipTargetRequest,
     metadata?: Metadata,
   ): Promise<ScheduledClipResponse> | Observable<ScheduledClipResponse> | ScheduledClipResponse;
+
+  /** für dich: Clip einem Twitch-Stream zuordnen oder die Zuordnung entfernen */
+
+  assignClipStream(
+    request: AssignClipStreamRequest,
+    metadata?: Metadata,
+  ): Promise<ScheduledClipResponse> | Observable<ScheduledClipResponse> | ScheduledClipResponse;
 }
 
 export function PublishingServiceControllerMethods() {
@@ -320,6 +342,7 @@ export function PublishingServiceControllerMethods() {
       "purgeClipFiles",
       "listUnlinkedClipTargets",
       "linkClipTarget",
+      "assignClipStream",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

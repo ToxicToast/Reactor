@@ -24,6 +24,7 @@ export class ClipGrpcMapper {
       targets: clip.targets.map((target) => this.target(target)),
       created_at: clip.created_at.toISOString(),
       updated_at: toIso(clip.updated_at),
+      twitch_stream_id: clip.twitch_stream_id ?? undefined,
     };
   }
 

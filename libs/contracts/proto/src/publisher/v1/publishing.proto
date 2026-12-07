@@ -24,6 +24,8 @@ service PublishingService {
   rpc ListUnlinkedClipTargets(ListUnlinkedClipTargetsRequest) returns (ListUnlinkedClipTargetsResponse);
   /** für den Cronjob: Post-ID nachtragen */
   rpc LinkClipTarget(LinkClipTargetRequest) returns (ScheduledClipResponse);
+  /** für dich: Clip einem Twitch-Stream zuordnen oder die Zuordnung entfernen */
+  rpc AssignClipStream(AssignClipStreamRequest) returns (ScheduledClipResponse);
 }
 
 message ScheduledClipTarget {
@@ -53,6 +55,8 @@ message ScheduledClip {
   repeated ScheduledClipTarget targets = 8;
   string created_at = 9;
   optional string updated_at = 10;
+  /** Twitch-eigene ID des Streams, aus dem der Clip stammt */
+  optional string twitch_stream_id = 11;
 }
 
 message ScheduledClipTargetInput {
@@ -68,6 +72,7 @@ message RequestClipUploadRequest {
   int32 size = 3;
   string publish_at = 4;
   repeated ScheduledClipTargetInput targets = 5;
+  optional string twitch_stream_id = 6;
 }
 
 message RequestClipUploadResponse {
@@ -173,4 +178,10 @@ message LinkClipTargetRequest {
   string id = 1;
   string platform = 2;
   string post_remote_id = 3;
+}
+
+message AssignClipStreamRequest {
+  string id = 1;
+  /** nicht gesetzt: Zuordnung entfernen */
+  optional string twitch_stream_id = 2;
 }

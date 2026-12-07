@@ -20,6 +20,8 @@ export interface PublisherClipPayloadV1 {
   readonly upload_status: string;
   readonly publish_at: string;
   readonly status: string;
+  /** Twitch-eigene ID des Streams, aus dem der Clip stammt */
+  readonly twitch_stream_id: Nullable<string>;
   readonly targets: ReadonlyArray<PublisherClipTargetPayloadV1>;
   readonly created_at: string;
   readonly updated_at: Nullable<string>;

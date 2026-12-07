@@ -24,7 +24,11 @@ import {
   postRemoteIdOf,
 } from '../functions/index.js';
 import type { Platform } from '../types/index.js';
-import { ValidateClipFile, ValidateClipTargets } from '../validations/index.js';
+import {
+  ValidateClipFile,
+  ValidateClipTargets,
+  ValidateTwitchStreamId,
+} from '../validations/index.js';
 
 export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
   /** solange noch nichts angefangen hat */
@@ -115,6 +119,21 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
     this.state.status = ClipStatuses.CANCELLED;
     this.touch();
     this.raise(ClipEvents.CANCELLED);
+    return Result.ok();
+  }
+
+  /** in jedem Zustand erlaubt, auch nach dem Veröffentlichen; null entfernt die Zuordnung */
+  assignStream(streamId: Nullable<string>): Result<void> {
+    if (this.isDeleted) {
+      return Result.fail(new ConflictError(CLIP_MESSAGES.DELETED));
+    }
+    const valid = new ValidateTwitchStreamId(streamId).validate();
+    if (valid.isFailure) {
+      return valid;
+    }
+    this.state.twitch_stream_id = streamId;
+    this.touch();
+    this.raise(ClipEvents.STREAM_ASSIGNED);
     return Result.ok();
   }
 
@@ -243,6 +262,7 @@ export class ClipDomain extends BaseDomain<ClipAnemic, ClipEventPayload> {
       upload_status: this.state.upload_status,
       publish_at: this.state.publish_at,
       status: this.state.status,
+      twitch_stream_id: this.state.twitch_stream_id,
       targets: this.state.targets.map((target) => {
         return {
           platform: target.platform,

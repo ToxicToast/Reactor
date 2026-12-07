@@ -1,5 +1,6 @@
 import type { ClientGrpc } from '@nestjs/microservices';
 import {
+  AssignClipStreamRequest,
   PUBLISHING_SERVICE_NAME,
   type ClipTargetRequest,
   type ListScheduledClipsRequest,
@@ -63,5 +64,11 @@ export class PublishingGateway extends GrpcGateway<PublishingServiceClient> {
 
   retryTarget(request: ClipTargetRequest): Observable<ScheduledClipResponse> {
     return this.service.retryClipTarget(request, this.metadata());
+  }
+
+  assignStream(
+    request: AssignClipStreamRequest,
+  ): Observable<ScheduledClipResponse> {
+    return this.service.assignClipStream(request, this.metadata());
   }
 }

@@ -11,6 +11,7 @@ export interface ClipEventPayload {
   readonly upload_status: ClipUploadStatus;
   readonly publish_at: Date;
   readonly status: ClipStatus;
+  readonly twitch_stream_id: Nullable<string>;
   /** ohne Lease und Wiederholungszeitpunkt; die sind Betriebsdetail */
   readonly targets: ReadonlyArray<
     Pick<

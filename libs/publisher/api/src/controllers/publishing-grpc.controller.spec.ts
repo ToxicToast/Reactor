@@ -15,6 +15,7 @@ import {
   UpdateClipTargetsUseCase,
   LinkClipTargetUseCase,
   ListUnlinkedTargetsUseCase,
+  AssignClipStreamUseCase,
 } from '@toxictoast/publisher-application';
 import {
   InMemoryClipRepository,
@@ -72,6 +73,7 @@ describe('PublishingGrpcController', () => {
       new UpdateClipTargetsUseCase(factory, clips, persistence),
       new CancelClipUseCase(factory, clips, persistence),
       new RetryClipTargetUseCase(factory, clips, persistence),
+      new AssignClipStreamUseCase(factory, clips, persistence),
       new ListClipsUseCase(clips),
       new GetClipUseCase(clips),
       new ClaimDueTargetsUseCase(factory, clips, storage, persistence, ctx),
@@ -164,5 +166,21 @@ describe('PublishingGrpcController', () => {
       purged: 1,
     });
     expect(storage.deleted).toHaveLength(1);
+  });
+
+  it('assigns a clip to a twitch stream and refuses ids that are no stream id', async () => {
+    const created = await controller.requestClipUpload({
+      ...UPLOAD,
+      twitch_stream_id: '318322333543',
+    });
+    const id = created.clip?.id ?? '';
+    expect(created.clip?.twitch_stream_id).toBe('318322333543');
+
+    const removed = await controller.assignClipStream({ id });
+    expect(removed.clip?.twitch_stream_id).toBeUndefined();
+
+    await expect(
+      grpcCode(controller.assignClipStream({ id, twitch_stream_id: 'abc' })),
+    ).resolves.toBe(status.INVALID_ARGUMENT);
   });
 });

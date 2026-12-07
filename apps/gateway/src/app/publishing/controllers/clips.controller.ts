@@ -24,6 +24,7 @@ import type {
 import type { Observable } from 'rxjs';
 import { IdParamDto } from '../../common/dtos/index.js';
 import {
+  AssignClipStreamDto,
   ClipListResponseDto,
   ClipResponseDto,
   ClipTargetParamDto,
@@ -114,5 +115,17 @@ export class ClipsController {
     @Param() { id, platform }: ClipTargetParamDto,
   ): Observable<ScheduledClipResponse> {
     return this.publishing.retryTarget({ id, platform });
+  }
+
+  @Put(':id/stream')
+  @ApiOkResponse({ type: ClipResponseDto })
+  assignStream(
+    @Param() { id }: IdParamDto,
+    @Body() { twitch_stream_id }: AssignClipStreamDto,
+  ): Observable<ScheduledClipResponse> {
+    return this.publishing.assignStream({
+      id,
+      twitch_stream_id: twitch_stream_id ?? undefined,
+    });
   }
 }

@@ -90,3 +90,8 @@ export interface UnlinkedTarget {
 export interface LinkClipTargetInput extends ClipTargetInput {
   readonly post_remote_id: string;
 }
+
+export interface AssignClipStreamInput extends ClipIdInput {
+  /** null entfernt die Zuordnung */
+  readonly twitch_stream_id: Nullable<string>;
+}

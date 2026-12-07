@@ -12,4 +12,5 @@ export const ScheduledClipSchema = z.object({
   targets: z.array(ScheduledClipTargetSchema),
   created_at: z.string(),
   updated_at: z.string().optional(),
+  twitch_stream_id: z.string().optional(),
 });
