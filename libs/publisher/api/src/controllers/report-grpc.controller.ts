@@ -4,6 +4,8 @@ import {
   ReportServiceControllerMethods,
   type GetAccountTimelineRequest,
   type GetAccountTimelineResponse,
+  type GetClipReportRequest,
+  type GetClipReportResponse,
   type GetPostPatternsRequest,
   type GetPostPatternsResponse,
   type GetPostReportRequest,
@@ -15,6 +17,7 @@ import {
 } from '@toxictoast/contracts-grpc';
 import {
   GetAccountTimelineUseCase,
+  GetClipReportUseCase,
   GetPostPatternsUseCase,
   GetPostReportUseCase,
   ListPostReportsUseCase,
@@ -22,6 +25,7 @@ import {
 } from '@toxictoast/publisher-application';
 import {
   invalidArgument,
+  parseId,
   requirePermission,
   unwrap,
 } from '@toxictoast/shared-grpc';
@@ -45,6 +49,7 @@ export class ReportGrpcController implements ReportServiceController {
     private readonly listPostsUseCase: ListPostReportsUseCase,
     private readonly postReportUseCase: GetPostReportUseCase,
     private readonly patternsUseCase: GetPostPatternsUseCase,
+    private readonly clipReportUseCase: GetClipReportUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -130,6 +135,24 @@ export class ReportGrpcController implements ReportServiceController {
         return this.mapper.bucket(bucket);
       }),
       hashtag: patterns.hashtag.map((bucket) => this.mapper.bucket(bucket)),
+    };
+  }
+
+  async getClipReport(
+    request: GetClipReportRequest,
+  ): Promise<GetClipReportResponse> {
+    requirePermission(this.actors.current(), PublisherPermission.REPORT_READ);
+    const report = unwrap(
+      await this.clipReportUseCase.execute({
+        id: parseId<'Clip'>(request.id),
+      }),
+    );
+    return {
+      id: report.clip.id,
+      filename: report.clip.filename,
+      publish_at: report.clip.publish_at.toISOString(),
+      status: report.clip.status,
+      targets: report.targets.map((target) => this.mapper.clipTarget(target)),
     };
   }
 }

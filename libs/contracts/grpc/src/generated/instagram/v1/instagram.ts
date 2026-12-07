@@ -76,6 +76,22 @@ export interface SyncInstagramPostMetricsResponse {
   failed: number;
 }
 
+export interface PublishInstagramReelRequest {
+  clip_id: string;
+  caption?:
+    | string
+    | undefined;
+  /** vorsigniert, gültig so lange wie die Lease; Meta lädt das Video selbst */
+  media_url: string;
+}
+
+/** entweder remote_id oder error */
+export interface PublishInstagramReelResponse {
+  remote_id?: string | undefined;
+  error?: string | undefined;
+  retryable: boolean;
+}
+
 export interface InstagramServiceClient {
   startInstagramAuthorization(
     request: StartInstagramAuthorizationRequest,
@@ -114,6 +130,13 @@ export interface InstagramServiceClient {
     request: SyncInstagramPostMetricsRequest,
     metadata?: Metadata,
   ): Observable<SyncInstagramPostMetricsResponse>;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Reel veröffentlichen; wiederaufnehmbar pro clip_id */
+
+  publishInstagramReel(
+    request: PublishInstagramReelRequest,
+    metadata?: Metadata,
+  ): Observable<PublishInstagramReelResponse>;
 }
 
 export interface InstagramServiceController {
@@ -169,6 +192,13 @@ export interface InstagramServiceController {
     | Promise<SyncInstagramPostMetricsResponse>
     | Observable<SyncInstagramPostMetricsResponse>
     | SyncInstagramPostMetricsResponse;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Reel veröffentlichen; wiederaufnehmbar pro clip_id */
+
+  publishInstagramReel(
+    request: PublishInstagramReelRequest,
+    metadata?: Metadata,
+  ): Promise<PublishInstagramReelResponse> | Observable<PublishInstagramReelResponse> | PublishInstagramReelResponse;
 }
 
 export function InstagramServiceControllerMethods() {
@@ -181,6 +211,7 @@ export function InstagramServiceControllerMethods() {
       "syncInstagramAccount",
       "syncInstagramPosts",
       "syncInstagramPostMetrics",
+      "publishInstagramReel",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

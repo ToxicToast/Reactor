@@ -61,6 +61,7 @@ export const PUBLISHER_PACKAGE = 'publisher.v1';
 export const PUBLISHER_PROTO_FILES = [
   'publisher/v1/social_post.proto',
   'publisher/v1/report.proto',
+  'publisher/v1/publishing.proto',
 ].map((file) => join(PROTO_ROOT, file));
 
 /* --------------------- */

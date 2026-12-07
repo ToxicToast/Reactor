@@ -40,6 +40,7 @@
     "@toxictoast/shared-application": "*",
     "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-storage": "*",
     "@toxictoast/shared-system": "*",
     "@toxictoast/shared-types": "*",
     "@toxictoast/tiktok-application": "*",

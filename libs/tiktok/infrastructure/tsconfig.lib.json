@@ -22,6 +22,9 @@
       "path": "../../shared/system/tsconfig.lib.json"
     },
     {
+      "path": "../../shared/storage/tsconfig.lib.json"
+    },
+    {
       "path": "../../shared/persistence/tsconfig.lib.json"
     },
     {

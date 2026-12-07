@@ -7,3 +7,6 @@ export * from './uploads-playlist-of.function.js';
 export * from './own-channel.function.js';
 export * from './api-date-of.function.js';
 export * from './analytics-from-report.function.js';
+export * from './confirmed-offset-of.function.js';
+export * from './youtube-publish-error-of.function.js';
+export * from './is-token-rejected.function.js';

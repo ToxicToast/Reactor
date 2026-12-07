@@ -7,3 +7,8 @@ export * from './account-metrics.type.js';
 export * from './report-window-key.type.js';
 export * from './post-window-key.type.js';
 export * from './report-sort-metric.type.js';
+export * from './clip-id.type.js';
+export * from './clip-status.type.js';
+export * from './clip-target-status.type.js';
+export * from './clip-upload-status.type.js';
+export * from './youtube-privacy.type.js';

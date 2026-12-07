@@ -1,9 +1,10 @@
 import type { Nullable } from '@toxictoast/shared-types';
-import type {
-  Post,
-  PostFilter,
-  PostRef,
-  PostRepository,
+import {
+  PostOrigins,
+  type Post,
+  type PostFilter,
+  type PostRef,
+  type PostRepository,
 } from '@toxictoast/publisher-domain';
 import { refKey } from './ref-key.function.js';
 
@@ -36,6 +37,16 @@ export class InMemoryPostRepository implements PostRepository {
         return this.matches(post, filter);
       })
       .sort((a, b) => b.published_at.getTime() - a.published_at.getTime());
+  }
+
+  async markPublished(ref: PostRef): Promise<void> {
+    const existing = this.items.get(refKey(ref));
+    if (existing) {
+      this.items.set(refKey(ref), {
+        ...existing,
+        origin: PostOrigins.PUBLISHED,
+      });
+    }
   }
 
   /** nur für Tests; das echte Repository kennt keinen Rückgabewert dafür */

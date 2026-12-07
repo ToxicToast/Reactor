@@ -5,6 +5,7 @@ import {
   DisconnectInstagramAccountUseCase,
   INSTAGRAM_SCOPES,
   ListInstagramAccountsUseCase,
+  PublishInstagramReelUseCase,
   SyncInstagramAccountUseCase,
   SyncInstagramPostMetricsUseCase,
   SyncInstagramPostsUseCase,
@@ -17,12 +18,14 @@ import {
 import {
   InstagramConnection,
   instagramConfigFromEnv,
+  InstagramPublicationSchema,
   InstagramTokenSchema,
   MetaGraphClient,
   MetaInstagramAccountSource,
   MetaInstagramAuthClient,
   MetaInstagramInsightsSource,
   MetaInstagramMediaSource,
+  MetaInstagramReelPublisher,
   TypeOrmInstagramAccountRepository,
 } from '@toxictoast/instagram-infrastructure';
 import {
@@ -39,6 +42,7 @@ import {
 import {
   TransactionContext,
   TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
 } from '@toxictoast/shared-persistence';
 import {
   describeError,
@@ -60,6 +64,8 @@ const {
   INSTAGRAM_ACCOUNT_SOURCE,
   INSTAGRAM_MEDIA_SOURCE,
   INSTAGRAM_INSIGHTS_SOURCE,
+  INSTAGRAM_REEL_PUBLISHER,
+  INSTAGRAM_PUBLICATION_STORE,
 } = INSTAGRAM_INTEGRATION_TOKENS;
 const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
 const logger = new Logger('Instagram');
@@ -114,6 +120,22 @@ const logError = (error: unknown, context: string): void => {
         );
       },
     },
+    {
+      provide: INSTAGRAM_PUBLICATION_STORE,
+      inject: [...DATABASE_INJECT, CLOCK],
+      useFactory: (
+        dataSource: DataSource,
+        context: TransactionContext,
+        clock: Clock,
+      ) => {
+        return new TypeOrmPublicationCheckpointStore(
+          dataSource,
+          context,
+          clock,
+          InstagramPublicationSchema,
+        );
+      },
+    },
     provideClass(MetaGraphClient),
     provideClass(InstagramConnection, [INSTAGRAM_TOKEN_STORE]),
     provideClass(
@@ -136,6 +158,13 @@ const logError = (error: unknown, context: string): void => {
       inject: [InstagramConnection, MetaGraphClient],
       useFactory: (connection: InstagramConnection, graph: MetaGraphClient) => {
         return new MetaInstagramInsightsSource(connection, graph, logError);
+      },
+    },
+    {
+      provide: INSTAGRAM_REEL_PUBLISHER,
+      inject: [InstagramConnection, MetaGraphClient],
+      useFactory: (connection: InstagramConnection, graph: MetaGraphClient) => {
+        return new MetaInstagramReelPublisher(connection, graph);
       },
     },
 
@@ -183,6 +212,11 @@ const logError = (error: unknown, context: string): void => {
       OUTBOX,
       UNIT_OF_WORK,
       DOMAIN_CONTEXT,
+    ]),
+    provideClass(PublishInstagramReelUseCase, [
+      INSTAGRAM_ACCOUNT_REPOSITORY,
+      INSTAGRAM_REEL_PUBLISHER,
+      INSTAGRAM_PUBLICATION_STORE,
     ]),
   ],
 })

@@ -3,6 +3,7 @@ import {
   REPORT_SERVICE_NAME,
   type GetAccountTimelineRequest,
   type GetAccountTimelineResponse,
+  type GetClipReportResponse,
   type GetPostPatternsRequest,
   type GetPostPatternsResponse,
   type GetPostReportRequest,
@@ -45,5 +46,9 @@ export class ReportsGateway extends GrpcGateway<ReportServiceClient> {
     request: GetPostPatternsRequest,
   ): Observable<GetPostPatternsResponse> {
     return this.service.getPostPatterns(request, this.metadata());
+  }
+
+  clip(id: string): Observable<GetClipReportResponse> {
+    return this.service.getClipReport({ id }, this.metadata());
   }
 }

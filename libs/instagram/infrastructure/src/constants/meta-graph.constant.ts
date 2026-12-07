@@ -6,4 +6,6 @@ export const META_GRAPH = {
   /** der Login-Dialog nimmt Berechtigungen kommagetrennt */
   SCOPE_SEPARATOR: ',',
   FIELD_SEPARATOR: ',',
+  /** POST-Parameter gehen als Formular, nicht als JSON */
+  FORM_CONTENT_TYPE: 'application/x-www-form-urlencoded',
 } as const;

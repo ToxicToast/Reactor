@@ -6,3 +6,6 @@ export * from './youtube-video.interface.js';
 export * from './youtube-video-analytics.interface.js';
 export * from './youtube-video-source.interface.js';
 export * from './youtube-analytics-source.interface.js';
+export * from './youtube-upload-metadata.interface.js';
+export * from './youtube-upload-session.interface.js';
+export * from './youtube-uploader.interface.js';

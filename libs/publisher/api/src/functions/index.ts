@@ -7,3 +7,4 @@ export * from './report-platform-of.function.js';
 export * from './report-sort-of.function.js';
 export * from './post-filter-of.function.js';
 export * from './report-page-of.function.js';
+export * from './clip-target-data-of.function.js';

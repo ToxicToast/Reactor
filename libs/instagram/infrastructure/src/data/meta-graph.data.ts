@@ -60,3 +60,13 @@ export interface MetaErrorBody {
     readonly error_subcode?: number;
   };
 }
+
+/** Antwort auf POST /media und /media_publish */
+export interface MetaCreated {
+  readonly id?: string;
+}
+
+export interface MetaContainer {
+  readonly status_code?: string;
+  readonly status?: string;
+}

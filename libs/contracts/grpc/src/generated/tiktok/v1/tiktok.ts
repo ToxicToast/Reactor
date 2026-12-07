@@ -75,6 +75,35 @@ export interface SyncTikTokPostMetricsResponse {
   failed: number;
 }
 
+export interface PublishTikTokDraftRequest {
+  clip_id: string;
+  mime_type: string;
+  size: number;
+  /** vorsigniert, gültig so lange wie die Lease */
+  media_url: string;
+}
+
+/** entweder remote_id (publish_id) oder error */
+export interface PublishTikTokDraftResponse {
+  remote_id?: string | undefined;
+  error?: string | undefined;
+  retryable: boolean;
+}
+
+export interface ResolveTikTokDraftsRequest {
+  publish_ids: string[];
+}
+
+export interface ResolvedTikTokDraft {
+  publish_id: string;
+  /** nicht gesetzt: noch nicht öffentlich gepostet */
+  post_id?: string | undefined;
+}
+
+export interface ResolveTikTokDraftsResponse {
+  drafts: ResolvedTikTokDraft[];
+}
+
 export interface TikTokServiceClient {
   startTikTokAuthorization(
     request: StartTikTokAuthorizationRequest,
@@ -107,6 +136,17 @@ export interface TikTokServiceClient {
     request: SyncTikTokPostMetricsRequest,
     metadata?: Metadata,
   ): Observable<SyncTikTokPostMetricsResponse>;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Entwurf in die TikTok-Inbox laden */
+
+  publishTikTokDraft(request: PublishTikTokDraftRequest, metadata?: Metadata): Observable<PublishTikTokDraftResponse>;
+
+  /** für den Cronjob: welche Entwürfe sind inzwischen öffentlich gepostet? */
+
+  resolveTikTokDrafts(
+    request: ResolveTikTokDraftsRequest,
+    metadata?: Metadata,
+  ): Observable<ResolveTikTokDraftsResponse>;
 }
 
 export interface TikTokServiceController {
@@ -159,6 +199,20 @@ export interface TikTokServiceController {
     request: SyncTikTokPostMetricsRequest,
     metadata?: Metadata,
   ): Promise<SyncTikTokPostMetricsResponse> | Observable<SyncTikTokPostMetricsResponse> | SyncTikTokPostMetricsResponse;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Entwurf in die TikTok-Inbox laden */
+
+  publishTikTokDraft(
+    request: PublishTikTokDraftRequest,
+    metadata?: Metadata,
+  ): Promise<PublishTikTokDraftResponse> | Observable<PublishTikTokDraftResponse> | PublishTikTokDraftResponse;
+
+  /** für den Cronjob: welche Entwürfe sind inzwischen öffentlich gepostet? */
+
+  resolveTikTokDrafts(
+    request: ResolveTikTokDraftsRequest,
+    metadata?: Metadata,
+  ): Promise<ResolveTikTokDraftsResponse> | Observable<ResolveTikTokDraftsResponse> | ResolveTikTokDraftsResponse;
 }
 
 export function TikTokServiceControllerMethods() {
@@ -171,6 +225,8 @@ export function TikTokServiceControllerMethods() {
       "syncTikTokAccount",
       "syncTikTokPosts",
       "syncTikTokPostMetrics",
+      "publishTikTokDraft",
+      "resolveTikTokDrafts",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

@@ -6,3 +6,4 @@ export * from './fake-youtube-auth-client.js';
 export * from './fake-youtube-channel-source.js';
 export * from './fake-youtube-video-source.js';
 export * from './fake-youtube-analytics-source.js';
+export * from './fake-youtube-uploader.js';

@@ -9,3 +9,6 @@ export * from './is-token-due.function.js';
 export * from './profile-from-api.function.js';
 export * from './video-from-api.function.js';
 export * from './videos-from-api.function.js';
+export * from './upload-chunks-of.function.js';
+export * from './draft-status-of.function.js';
+export * from './tiktok-publish-error-of.function.js';

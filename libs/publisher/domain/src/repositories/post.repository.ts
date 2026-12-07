@@ -12,4 +12,6 @@ export interface PostRepository {
   ): Promise<Array<Post>>;
   /** alle Treffer, neueste zuerst; für Auswertungen, die erst nach dem Rechnen sortieren */
   matching(filter: PostFilter): Promise<Array<Post>>;
+  /** die einzige Änderung der Herkunft: ein Clip-Ziel zeigt auf den Post; fehlt er, passiert nichts */
+  markPublished(ref: PostRef): Promise<void>;
 }

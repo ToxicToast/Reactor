@@ -13,6 +13,8 @@ service YouTubeService {
   rpc SyncYouTubePosts(SyncYouTubePostsRequest) returns (SyncYouTubePostsResponse);
   /** für den Cronjob: die fälligen Videos aus publisher.v1.ListDuePosts */
   rpc SyncYouTubePostMetrics(SyncYouTubePostMetricsRequest) returns (SyncYouTubePostMetricsResponse);
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets hochladen; wiederaufnehmbar pro clip_id */
+  rpc PublishYouTubeVideo(PublishYouTubeVideoRequest) returns (PublishYouTubeVideoResponse);
 }
 
 message YouTubeChannel {
@@ -77,4 +79,21 @@ message SyncYouTubePostMetricsRequest {
 message SyncYouTubePostMetricsResponse {
   int32 observed = 1;
   int32 failed = 2;
+}
+
+message PublishYouTubeVideoRequest {
+  string clip_id = 1;
+  string title = 2;
+  optional string description = 3;
+  string privacy = 4;
+  int32 size = 5;
+  /** vorsigniert, gültig so lange wie die Lease */
+  string media_url = 6;
+}
+
+/** entweder remote_id oder error */
+message PublishYouTubeVideoResponse {
+  optional string remote_id = 1;
+  optional string error = 2;
+  bool retryable = 3;
 }

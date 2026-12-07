@@ -6,3 +6,6 @@ export * from './tiktok-api-fields.constant.js';
 export * from './tiktok-oauth-errors.constant.js';
 export * from './tiktok-infrastructure-messages.constant.js';
 export * from './tiktok-infrastructure-names.constant.js';
+export * from './tiktok-upload.constant.js';
+export * from './tiktok-publish-statuses.constant.js';
+export * from './tiktok-publish-errors.constant.js';

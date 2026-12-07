@@ -6,3 +6,5 @@ export * from './instagram-media.interface.js';
 export * from './instagram-media-source.interface.js';
 export * from './instagram-media-insights.interface.js';
 export * from './instagram-insights-source.interface.js';
+export * from './instagram-container-status.interface.js';
+export * from './instagram-reel-publisher.interface.js';

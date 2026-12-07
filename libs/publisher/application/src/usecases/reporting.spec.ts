@@ -12,6 +12,7 @@ import {
   post,
   postMetrics,
   TEST_NOW,
+  InMemoryClipRepository,
 } from '../testing/index.js';
 import { ListDuePostsUseCase } from './list-due-posts.usecase.js';
 import { RecordAccountUseCase } from './record-account.usecase.js';
@@ -29,6 +30,7 @@ describe('Reporting', () => {
   let recordFailure: RecordPostFailureUseCase;
   let recordAccount: RecordAccountUseCase;
   let listDue: ListDuePostsUseCase;
+  let clips: InMemoryClipRepository;
 
   beforeEach(() => {
     const uow = new ImmediateUnitOfWork();
@@ -36,7 +38,14 @@ describe('Reporting', () => {
     postSnapshots = new InMemoryPostSnapshotRepository();
     checks = new InMemoryPostCheckRepository(posts);
     accountSnapshots = new InMemoryAccountSnapshotRepository();
-    recordPost = new RecordPostUseCase(posts, postSnapshots, checks, uow);
+    clips = new InMemoryClipRepository();
+    recordPost = new RecordPostUseCase(
+      posts,
+      postSnapshots,
+      checks,
+      clips,
+      uow,
+    );
     recordFailure = new RecordPostFailureUseCase(checks);
     recordAccount = new RecordAccountUseCase(
       new InMemoryAccountRepository(),

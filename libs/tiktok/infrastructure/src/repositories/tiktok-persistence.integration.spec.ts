@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { TypeOrmOAuthTokenStore } from '@toxictoast/shared-persistence';
 import { SecretCipher } from '@toxictoast/shared-system';
 import {
   FakeTikTokAuthClient,
@@ -7,9 +6,16 @@ import {
   tiktokAccountAnemic,
 } from '@toxictoast/tiktok-application/testing';
 import type { TikTokAccountId } from '@toxictoast/tiktok-domain';
-import { TikTokTokenSchema } from '../schemas/index.js';
 import { TikTokTestDatabase } from '../testing/index.js';
 import { TypeOrmTikTokAccountRepository } from './typeorm-tiktok-account.repository.js';
+import {
+  TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
+} from '@toxictoast/shared-persistence';
+import {
+  TikTokPublicationSchema,
+  TikTokTokenSchema,
+} from '../schemas/index.js';
 
 const ACCOUNT_ID = '0192f3a0-0000-7000-8000-000000000c01' as TikTokAccountId;
 const OTHER_ID = '0192f3a0-0000-7000-8000-000000000c02' as TikTokAccountId;
@@ -89,6 +95,28 @@ describe('tiktok persistence', () => {
       expect(row.access_token).not.toBe(token.access_token);
       expect(row.refresh_token).not.toBe(token.refresh_token);
       expect(await tokens.find(ACCOUNT_ID)).toEqual(token);
+    });
+  });
+
+  describe('publications', () => {
+    const CLIP = '0192f3a0-0000-7000-8000-000000000d01';
+
+    it('keeps the publish id once the draft reached the inbox', async () => {
+      const checkpoints = new TypeOrmPublicationCheckpointStore(
+        database.dataSource,
+        database.context,
+        clock,
+        TikTokPublicationSchema,
+      );
+
+      await checkpoints.saveResumeToken(CLIP, 'v_inbox_file~v2.1');
+      await checkpoints.saveRemoteId(CLIP, 'v_inbox_file~v2.1');
+
+      expect(await checkpoints.find(CLIP)).toEqual({
+        clip_id: CLIP,
+        resume_token: 'v_inbox_file~v2.1',
+        remote_id: 'v_inbox_file~v2.1',
+      });
     });
   });
 });

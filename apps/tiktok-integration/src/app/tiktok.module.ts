@@ -13,6 +13,7 @@ import {
 import {
   TransactionContext,
   TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
 } from '@toxictoast/shared-persistence';
 import { SecretCipher, secretKeyringEnv } from '@toxictoast/shared-system';
 import { TikTokGrpcController } from '@toxictoast/tiktok-api';
@@ -20,6 +21,8 @@ import {
   CompleteTikTokAuthorizationUseCase,
   DisconnectTikTokAccountUseCase,
   ListTikTokAccountsUseCase,
+  PublishTikTokDraftUseCase,
+  ResolveTikTokDraftsUseCase,
   SyncTikTokAccountUseCase,
   SyncTikTokPostMetricsUseCase,
   SyncTikTokPostsUseCase,
@@ -36,7 +39,9 @@ import {
   TikTokApiVideoSource,
   tiktokConfigFromEnv,
   TikTokConnection,
+  TikTokInboxDraftUploader,
   TikTokLoginKitAuthClient,
+  TikTokPublicationSchema,
   TikTokTokenSchema,
   TypeOrmTikTokAccountRepository,
 } from '@toxictoast/tiktok-infrastructure';
@@ -54,6 +59,8 @@ const {
   TIKTOK_AUTH_CLIENT,
   TIKTOK_ACCOUNT_SOURCE,
   TIKTOK_VIDEO_SOURCE,
+  TIKTOK_DRAFT_UPLOADER,
+  TIKTOK_PUBLICATION_STORE,
 } = TIKTOK_INTEGRATION_TOKENS;
 const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
 
@@ -104,6 +111,22 @@ const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
         );
       },
     },
+    {
+      provide: TIKTOK_PUBLICATION_STORE,
+      inject: [...DATABASE_INJECT, CLOCK],
+      useFactory: (
+        dataSource: DataSource,
+        context: TransactionContext,
+        clock: Clock,
+      ) => {
+        return new TypeOrmPublicationCheckpointStore(
+          dataSource,
+          context,
+          clock,
+          TikTokPublicationSchema,
+        );
+      },
+    },
     provideClass(TikTokApiClient),
     provideClass(
       TikTokLoginKitAuthClient,
@@ -126,6 +149,13 @@ const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
       [TikTokConnection, TikTokApiClient],
       TIKTOK_VIDEO_SOURCE,
     ),
+    {
+      provide: TIKTOK_DRAFT_UPLOADER,
+      inject: [TikTokConnection, TikTokApiClient],
+      useFactory: (connection: TikTokConnection, api: TikTokApiClient) => {
+        return new TikTokInboxDraftUploader(connection, api);
+      },
+    },
 
     // ── Use Cases ───────────────────────────────
     {
@@ -169,6 +199,15 @@ const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
       OUTBOX,
       UNIT_OF_WORK,
       DOMAIN_CONTEXT,
+    ]),
+    provideClass(PublishTikTokDraftUseCase, [
+      TIKTOK_ACCOUNT_REPOSITORY,
+      TIKTOK_DRAFT_UPLOADER,
+      TIKTOK_PUBLICATION_STORE,
+    ]),
+    provideClass(ResolveTikTokDraftsUseCase, [
+      TIKTOK_ACCOUNT_REPOSITORY,
+      TIKTOK_DRAFT_UPLOADER,
     ]),
   ],
 })

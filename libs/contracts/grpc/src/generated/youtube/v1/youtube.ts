@@ -76,6 +76,23 @@ export interface SyncYouTubePostMetricsResponse {
   failed: number;
 }
 
+export interface PublishYouTubeVideoRequest {
+  clip_id: string;
+  title: string;
+  description?: string | undefined;
+  privacy: string;
+  size: number;
+  /** vorsigniert, gültig so lange wie die Lease */
+  media_url: string;
+}
+
+/** entweder remote_id oder error */
+export interface PublishYouTubeVideoResponse {
+  remote_id?: string | undefined;
+  error?: string | undefined;
+  retryable: boolean;
+}
+
 export interface YouTubeServiceClient {
   startYouTubeAuthorization(
     request: StartYouTubeAuthorizationRequest,
@@ -111,6 +128,13 @@ export interface YouTubeServiceClient {
     request: SyncYouTubePostMetricsRequest,
     metadata?: Metadata,
   ): Observable<SyncYouTubePostMetricsResponse>;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets hochladen; wiederaufnehmbar pro clip_id */
+
+  publishYouTubeVideo(
+    request: PublishYouTubeVideoRequest,
+    metadata?: Metadata,
+  ): Observable<PublishYouTubeVideoResponse>;
 }
 
 export interface YouTubeServiceController {
@@ -166,6 +190,13 @@ export interface YouTubeServiceController {
     | Promise<SyncYouTubePostMetricsResponse>
     | Observable<SyncYouTubePostMetricsResponse>
     | SyncYouTubePostMetricsResponse;
+
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets hochladen; wiederaufnehmbar pro clip_id */
+
+  publishYouTubeVideo(
+    request: PublishYouTubeVideoRequest,
+    metadata?: Metadata,
+  ): Promise<PublishYouTubeVideoResponse> | Observable<PublishYouTubeVideoResponse> | PublishYouTubeVideoResponse;
 }
 
 export function YouTubeServiceControllerMethods() {
@@ -178,6 +209,7 @@ export function YouTubeServiceControllerMethods() {
       "syncYouTubeAccount",
       "syncYouTubePosts",
       "syncYouTubePostMetrics",
+      "publishYouTubeVideo",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

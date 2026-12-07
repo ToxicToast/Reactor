@@ -1,5 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { TypeOrmOAuthTokenStore } from '@toxictoast/shared-persistence';
+import {
+  TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
+} from '@toxictoast/shared-persistence';
 import { SecretCipher } from '@toxictoast/shared-system';
 import {
   FakeYouTubeAuthClient,
@@ -7,7 +10,10 @@ import {
   youtubeChannelAnemic,
 } from '@toxictoast/youtube-application/testing';
 import type { YouTubeChannelId } from '@toxictoast/youtube-domain';
-import { YouTubeTokenSchema } from '../schemas/index.js';
+import {
+  YouTubePublicationSchema,
+  YouTubeTokenSchema,
+} from '../schemas/index.js';
 import { YouTubeTestDatabase } from '../testing/index.js';
 import { TypeOrmYouTubeChannelRepository } from './typeorm-youtube-channel.repository.js';
 
@@ -105,6 +111,30 @@ describe('youtube persistence', () => {
       await tokens.remove(CHANNEL_ID);
 
       expect(await tokens.find(CHANNEL_ID)).toBeNull();
+    });
+  });
+
+  describe('publications', () => {
+    const CLIP = '0192f3a0-0000-7000-8000-000000000d01';
+
+    it('keeps a known video id when the session changes', async () => {
+      const checkpoints = new TypeOrmPublicationCheckpointStore(
+        database.dataSource,
+        database.context,
+        clock,
+        YouTubePublicationSchema,
+      );
+
+      expect(await checkpoints.find(CLIP)).toBeNull();
+      await checkpoints.saveResumeToken(CLIP, 'https://upload.test/session-1');
+      await checkpoints.saveRemoteId(CLIP, 'video-1');
+      await checkpoints.saveResumeToken(CLIP, null);
+
+      expect(await checkpoints.find(CLIP)).toEqual({
+        clip_id: CLIP,
+        resume_token: null,
+        remote_id: 'video-1',
+      });
     });
   });
 });

@@ -1,3 +1,4 @@
+import { HTTP_TIMEOUTS } from '@toxictoast/shared-types';
 import {
   TIKTOK_API,
   TIKTOK_API_PARAMS,
@@ -54,6 +55,7 @@ export class TikTokApiClient {
         method: 'POST',
         headers: { 'Content-Type': TIKTOK_API.FORM_CONTENT_TYPE },
         body: new URLSearchParams(params).toString(),
+        signal: AbortSignal.timeout(HTTP_TIMEOUTS.API_MS),
       },
     );
     const body = tiktokBodyOf<TikTokTokenResponse>(await response.text());
@@ -65,7 +67,10 @@ export class TikTokApiClient {
 
   /** Erfolg heißt: HTTP ok und error.code ist "ok" (oder fehlt) */
   private async call<T>(url: URL, init: RequestInit): Promise<T> {
-    const response = await this.fetcher(url, init);
+    const response = await this.fetcher(url, {
+      ...init,
+      signal: AbortSignal.timeout(HTTP_TIMEOUTS.API_MS),
+    });
     const body = tiktokBodyOf<TikTokApiResponse<T>>(await response.text());
     const code = body.error?.code;
     if (!response.ok || (code !== undefined && code !== TIKTOK_API.OK_CODE)) {
@@ -74,12 +79,15 @@ export class TikTokApiClient {
     return body.data ?? ({} as T);
   }
 
+  /** ohne Felder kein fields-Parameter; die Publish-Endpunkte kennen keinen */
   private urlOf(path: string, fields: ReadonlyArray<string>): URL {
     const url = new URL(`${TIKTOK_API.BASE_URL}/${path}`);
-    url.searchParams.set(
-      TIKTOK_API_PARAMS.FIELDS,
-      fields.join(TIKTOK_API.FIELD_SEPARATOR),
-    );
+    if (fields.length > 0) {
+      url.searchParams.set(
+        TIKTOK_API_PARAMS.FIELDS,
+        fields.join(TIKTOK_API.FIELD_SEPARATOR),
+      );
+    }
     return url;
   }
 }

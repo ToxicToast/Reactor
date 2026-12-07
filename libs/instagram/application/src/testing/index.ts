@@ -6,3 +6,4 @@ export * from './fake-instagram-auth-client.js';
 export * from './fake-instagram-account-source.js';
 export * from './fake-instagram-media-source.js';
 export * from './fake-instagram-insights-source.js';
+export * from './fake-instagram-reel-publisher.js';

@@ -5,3 +5,5 @@ export * from './data-source-config.interface.js';
 export * from './secret-rotation.interface.js';
 export * from './oauth-token-row.interface.js';
 export * from './oauth-token-schema-options.interface.js';
+export * from './publication-checkpoint-row.interface.js';
+export * from './publication-checkpoint-schema-options.interface.js';

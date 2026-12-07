@@ -13,6 +13,10 @@ service TikTokService {
   rpc SyncTikTokPosts(SyncTikTokPostsRequest) returns (SyncTikTokPostsResponse);
   /** für den Cronjob: die fälligen Videos aus publisher.v1.ListDuePosts */
   rpc SyncTikTokPostMetrics(SyncTikTokPostMetricsRequest) returns (SyncTikTokPostMetricsResponse);
+  /** für den Cronjob: ein Ziel aus publisher.v1.ClaimDueClipTargets als Entwurf in die TikTok-Inbox laden */
+  rpc PublishTikTokDraft(PublishTikTokDraftRequest) returns (PublishTikTokDraftResponse);
+  /** für den Cronjob: welche Entwürfe sind inzwischen öffentlich gepostet? */
+  rpc ResolveTikTokDrafts(ResolveTikTokDraftsRequest) returns (ResolveTikTokDraftsResponse);
 }
 
 message TikTokAccount {
@@ -76,4 +80,32 @@ message SyncTikTokPostMetricsRequest {
 message SyncTikTokPostMetricsResponse {
   int32 observed = 1;
   int32 failed = 2;
+}
+
+message PublishTikTokDraftRequest {
+  string clip_id = 1;
+  string mime_type = 2;
+  int32 size = 3;
+  /** vorsigniert, gültig so lange wie die Lease */
+  string media_url = 4;
+}
+
+/** entweder remote_id (publish_id) oder error */
+message PublishTikTokDraftResponse {
+  optional string remote_id = 1;
+  optional string error = 2;
+  bool retryable = 3;
+}
+message ResolveTikTokDraftsRequest {
+  repeated string publish_ids = 1;
+}
+
+message ResolvedTikTokDraft {
+  string publish_id = 1;
+  /** nicht gesetzt: noch nicht öffentlich gepostet */
+  optional string post_id = 2;
+}
+
+message ResolveTikTokDraftsResponse {
+  repeated ResolvedTikTokDraft drafts = 1;
 }

@@ -3,6 +3,7 @@ import type {
   ReportAccountProfile,
   ReportAccountSnapshot,
   ReportCheckInfo,
+  ReportClipTarget,
   ReportMetrics,
   ReportPatternBucket,
   ReportPostEntry,
@@ -12,6 +13,7 @@ import type {
   ReportWindows,
 } from '@toxictoast/contracts-grpc';
 import type {
+  ClipTargetReport,
   PostReport,
   ReportAccount,
 } from '@toxictoast/publisher-application';
@@ -84,6 +86,16 @@ export class ReportGrpcMapper {
       measured: bucket.measured,
       average: bucket.average ?? undefined,
       median: bucket.median ?? undefined,
+    };
+  }
+
+  clipTarget(target: ClipTargetReport): ReportClipTarget {
+    return {
+      platform: target.platform,
+      status: target.status,
+      post_remote_id: target.post_remote_id ?? undefined,
+      report:
+        target.report === null ? undefined : this.postEntry(target.report),
     };
   }
 

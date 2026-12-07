@@ -14,6 +14,7 @@ import {
 import {
   TransactionContext,
   TypeOrmOAuthTokenStore,
+  TypeOrmPublicationCheckpointStore,
 } from '@toxictoast/shared-persistence';
 import {
   describeError,
@@ -25,6 +26,7 @@ import {
   CompleteYouTubeAuthorizationUseCase,
   DisconnectYouTubeChannelUseCase,
   ListYouTubeChannelsUseCase,
+  PublishYouTubeVideoUseCase,
   SyncYouTubeAccountUseCase,
   SyncYouTubePostMetricsUseCase,
   SyncYouTubePostsUseCase,
@@ -39,10 +41,12 @@ import {
   GoogleYouTubeAnalyticsSource,
   GoogleYouTubeAuthClient,
   GoogleYouTubeChannelSource,
+  GoogleYouTubeUploader,
   GoogleYouTubeVideoSource,
   TypeOrmYouTubeChannelRepository,
   YouTubeConnection,
   youtubeConfigFromEnv,
+  YouTubePublicationSchema,
   YouTubeTokenSchema,
   type YouTubeConfig,
 } from '@toxictoast/youtube-infrastructure';
@@ -61,6 +65,8 @@ const {
   YOUTUBE_CHANNEL_SOURCE,
   YOUTUBE_VIDEO_SOURCE,
   YOUTUBE_ANALYTICS_SOURCE,
+  YOUTUBE_UPLOADER,
+  YOUTUBE_PUBLICATION_STORE,
 } = YOUTUBE_INTEGRATION_TOKENS;
 const { CLOCK, DOMAIN_CONTEXT, OUTBOX, UNIT_OF_WORK } = TOKENS;
 const logger = new Logger('YouTube');
@@ -116,6 +122,22 @@ const logError = (error: unknown, context: string): void => {
       },
     },
     {
+      provide: YOUTUBE_PUBLICATION_STORE,
+      inject: [...DATABASE_INJECT, CLOCK],
+      useFactory: (
+        dataSource: DataSource,
+        context: TransactionContext,
+        clock: Clock,
+      ) => {
+        return new TypeOrmPublicationCheckpointStore(
+          dataSource,
+          context,
+          clock,
+          YouTubePublicationSchema,
+        );
+      },
+    },
+    {
       provide: YouTubeConnection,
       inject: [YOUTUBE_CONFIG, YOUTUBE_TOKEN_STORE, CLOCK],
       useFactory: (
@@ -146,6 +168,13 @@ const logError = (error: unknown, context: string): void => {
       inject: [YouTubeConnection, CLOCK],
       useFactory: (connection: YouTubeConnection, clock: Clock) => {
         return new GoogleYouTubeAnalyticsSource(connection, clock, logError);
+      },
+    },
+    {
+      provide: YOUTUBE_UPLOADER,
+      inject: [YouTubeConnection],
+      useFactory: (connection: YouTubeConnection) => {
+        return new GoogleYouTubeUploader(connection);
       },
     },
 
@@ -193,6 +222,11 @@ const logError = (error: unknown, context: string): void => {
       OUTBOX,
       UNIT_OF_WORK,
       DOMAIN_CONTEXT,
+    ]),
+    provideClass(PublishYouTubeVideoUseCase, [
+      YOUTUBE_CHANNEL_REPOSITORY,
+      YOUTUBE_UPLOADER,
+      YOUTUBE_PUBLICATION_STORE,
     ]),
   ],
 })
