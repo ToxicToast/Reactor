@@ -233,6 +233,21 @@
     },
     {
       "path": "./libs/webhook/infrastructure"
+    },
+    {
+      "path": "./apps/foodfolio-service"
+    },
+    {
+      "path": "./libs/foodfolio/domain"
+    },
+    {
+      "path": "./libs/foodfolio/application"
+    },
+    {
+      "path": "./libs/foodfolio/infrastructure"
+    },
+    {
+      "path": "./libs/foodfolio/api"
     }
   ],
   "compilerOptions": {}

@@ -1,5 +1,7 @@
 export * from './id-generator.interface.js';
 export * from './anemic.interface.js';
+export * from './hierarchical-anemic.interface.js';
+export * from './hierarchy-repository.interface.js';
 export * from './domain.interface.js';
 export * from './factory.interface.js';
 export * from './repository.interface.js';
