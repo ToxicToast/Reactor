@@ -16,12 +16,6 @@ service TwitchService {
   rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
   rpc WatchLive(WatchLiveRequest) returns (stream WatchLiveResponse);
   rpc WatchEvents(WatchEventsRequest) returns (stream WatchEventsResponse);
-  rpc CreateTwitchWebhook(CreateTwitchWebhookRequest) returns (CreateTwitchWebhookResponse);
-  rpc ListTwitchWebhooks(ListTwitchWebhooksRequest) returns (ListTwitchWebhooksResponse);
-  rpc UpdateTwitchWebhook(UpdateTwitchWebhookRequest) returns (UpdateTwitchWebhookResponse);
-  rpc DeleteTwitchWebhook(DeleteTwitchWebhookRequest) returns (DeleteTwitchWebhookResponse);
-  rpc RotateTwitchWebhookSecret(RotateTwitchWebhookSecretRequest) returns (RotateTwitchWebhookSecretResponse);
-  rpc ListTwitchWebhookDeliveries(ListTwitchWebhookDeliveriesRequest) returns (ListTwitchWebhookDeliveriesResponse);
   rpc PurgeExpiredChatMessages(PurgeExpiredChatMessagesRequest) returns (PurgeExpiredChatMessagesResponse);
 }
 
@@ -55,13 +49,6 @@ enum TimelineInterval {
   TIMELINE_INTERVAL_DAY = 1;
   TIMELINE_INTERVAL_WEEK = 2;
   TIMELINE_INTERVAL_MONTH = 3;
-}
-
-enum TwitchWebhookDeliveryStatus {
-  TWITCH_WEBHOOK_DELIVERY_STATUS_UNSPECIFIED = 0;
-  TWITCH_WEBHOOK_DELIVERY_STATUS_PENDING = 1;
-  TWITCH_WEBHOOK_DELIVERY_STATUS_DELIVERED = 2;
-  TWITCH_WEBHOOK_DELIVERY_STATUS_FAILED = 3;
 }
 
 enum TwitchChatDeletionReason {
@@ -169,31 +156,6 @@ message TwitchEvent {
   string payload_json = 6;
 }
 
-message TwitchWebhook {
-  string id = 1;
-  string url = 2;
-  repeated string events = 3;
-  optional string description = 4;
-  bool active = 5;
-  string created_at = 6;
-  optional string updated_at = 7;
-  string format = 8;
-}
-
-message TwitchWebhookDelivery {
-  string id = 1;
-  string webhook_id = 2;
-  string event_key = 3;
-  string event_id = 4;
-  TwitchWebhookDeliveryStatus status = 5;
-  int32 attempts = 6;
-  optional int32 last_status_code = 7;
-  optional string last_error = 8;
-  optional string next_attempt_at = 9;
-  optional string delivered_at = 10;
-  string created_at = 11;
-}
-
 message ListStatsChannelsRequest {}
 
 message ListStatsChannelsResponse {
@@ -279,65 +241,6 @@ message WatchEventsRequest {
 
 message WatchEventsResponse {
   TwitchEvent event = 1;
-}
-
-message CreateTwitchWebhookRequest {
-  string url = 1;
-  repeated string events = 2;
-  optional string description = 3;
-  optional string format = 4;
-}
-
-message CreateTwitchWebhookResponse {
-  TwitchWebhook webhook = 1;
-  string secret = 2;
-}
-
-message ListTwitchWebhooksRequest {}
-
-message ListTwitchWebhooksResponse {
-  repeated TwitchWebhook webhooks = 1;
-}
-
-message UpdateTwitchWebhookRequest {
-  string id = 1;
-  string url = 2;
-  repeated string events = 3;
-  optional string description = 4;
-  bool active = 5;
-  optional string format = 6;
-}
-
-message UpdateTwitchWebhookResponse {
-  TwitchWebhook webhook = 1;
-}
-
-message DeleteTwitchWebhookRequest {
-  string id = 1;
-}
-
-message DeleteTwitchWebhookResponse {
-  TwitchWebhook webhook = 1;
-}
-
-message RotateTwitchWebhookSecretRequest {
-  string id = 1;
-}
-
-message RotateTwitchWebhookSecretResponse {
-  TwitchWebhook webhook = 1;
-  string secret = 2;
-}
-
-message ListTwitchWebhookDeliveriesRequest {
-  string webhook_id = 1;
-  optional TwitchWebhookDeliveryStatus status = 2;
-  optional int32 limit = 3;
-  optional int32 offset = 4;
-}
-
-message ListTwitchWebhookDeliveriesResponse {
-  repeated TwitchWebhookDelivery deliveries = 1;
 }
 
 message ChatMessage {

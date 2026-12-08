@@ -4,12 +4,6 @@ import {
   InMemoryOutbox,
 } from '@toxictoast/shared-application/testing';
 import type { Result } from '@toxictoast/shared-kernel';
-import { DispatchWebhookEventUseCase } from '@toxictoast/shared-webhooks-application';
-import {
-  InMemoryWebhookDeliveryRepository,
-  InMemoryWebhookRepository,
-} from '@toxictoast/shared-webhooks-application/testing';
-import { WebhookDeliveryFactory } from '@toxictoast/shared-webhooks-domain';
 import {
   StreamSessionFactory,
   type TwitchObservation,
@@ -64,8 +58,6 @@ export class TwitchTestHarness {
   readonly follows = new InMemoryFollowRepository();
   readonly clips = new InMemoryClipRepository();
   readonly videos = new InMemoryVideoRepository();
-  readonly webhooks = new InMemoryWebhookRepository();
-  readonly deliveries = new InMemoryWebhookDeliveryRepository();
   readonly outbox = new InMemoryOutbox();
   readonly feed = new RecordingTwitchFeed();
   readonly uow = new ImmediateUnitOfWork();
@@ -116,11 +108,6 @@ export class TwitchTestHarness {
       this.persistence,
     ),
     new FollowerTotalRecorder(this.directory, this.channelStats, this.config),
-    new DispatchWebhookEventUseCase(
-      new WebhookDeliveryFactory(this.ctx),
-      this.webhooks,
-      this.deliveries,
-    ),
     this.liveStatus,
     this.feed,
     this.uow,

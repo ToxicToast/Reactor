@@ -224,6 +224,15 @@
     },
     {
       "path": "./apps/tiktok-integration"
+    },
+    {
+      "path": "./apps/webhook-service"
+    },
+    {
+      "path": "./libs/webhook/api"
+    },
+    {
+      "path": "./libs/webhook/infrastructure"
     }
   ],
   "compilerOptions": {}

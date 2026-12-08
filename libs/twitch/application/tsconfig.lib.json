@@ -12,12 +12,6 @@
       "path": "../domain/tsconfig.lib.json"
     },
     {
-      "path": "../../shared/webhooks/domain/tsconfig.lib.json"
-    },
-    {
-      "path": "../../shared/webhooks/application/tsconfig.lib.json"
-    },
-    {
       "path": "../../shared/types/tsconfig.lib.json"
     },
     {
@@ -25,6 +19,9 @@
     },
     {
       "path": "../../shared/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../shared/webhooks/domain/tsconfig.lib.json"
     }
   ],
   "exclude": [

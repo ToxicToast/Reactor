@@ -112,12 +112,10 @@
     "@toxictoast/shared-application": "*",
     "@toxictoast/shared-messaging": "*",
     "@toxictoast/shared-nest": "*",
-    "@toxictoast/shared-webhooks-application": "*",
     "@toxictoast/twitch-api": "*",
     "@toxictoast/twitch-application": "*",
     "@toxictoast/twitch-domain": "*",
     "@toxictoast/twitch-infrastructure": "*",
-    "@toxictoast/shared-webhooks-infrastructure": "*",
     "pg": "^8.23.1"
   },
   "devDependencies": {

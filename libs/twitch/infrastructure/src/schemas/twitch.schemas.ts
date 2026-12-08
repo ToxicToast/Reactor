@@ -1,5 +1,4 @@
 import { OutboxSchema } from '@toxictoast/shared-persistence';
-import { webhookSchemas } from '@toxictoast/shared-webhooks-infrastructure';
 import { TwitchChannelDaySchema } from './twitch-channel-day.schema.js';
 import { TwitchChatMessageSchema } from './twitch-chat-message.schema.js';
 import { TwitchChatterDaySchema } from './twitch-chatter-day.schema.js';
@@ -35,5 +34,4 @@ export const twitchSchemas = [
   TwitchClipSchema,
   TwitchVideoSchema,
   OutboxSchema,
-  ...webhookSchemas,
 ];

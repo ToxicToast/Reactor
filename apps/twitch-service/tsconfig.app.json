@@ -20,9 +20,6 @@
   ],
   "references": [
     {
-      "path": "../../libs/shared/webhooks/infrastructure/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/twitch/infrastructure/tsconfig.lib.json"
     },
     {
@@ -33,9 +30,6 @@
     },
     {
       "path": "../../libs/twitch/api/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/shared/webhooks/application/tsconfig.lib.json"
     },
     {
       "path": "../../libs/shared/nest/tsconfig.lib.json"

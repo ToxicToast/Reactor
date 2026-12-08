@@ -31,7 +31,7 @@ const poll: ObservationMapper = (payload) => {
   return { kind: ObservationKinds.POLL, poll: pollOf(payload) };
 };
 
-/** Events ohne Eintrag (Moderation, Clips, Bot, Sessions) landen nur im Event-Log, in Webhooks und im Feed. */
+/** Events ohne Eintrag (Moderation, Clips, Bot, Sessions) landen nur im Event-Log und im Feed. */
 export const OBSERVATION_MAPPERS: Readonly<Record<string, ObservationMapper>> =
   {
     [eventKey(TwitchTopics.CHAT, TwitchChatEvents.MESSAGE)]: withViewer(

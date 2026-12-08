@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DomainPersistence } from '@toxictoast/shared-application';
 import { DATABASE_INJECT, provideClass, TOKENS } from '@toxictoast/shared-nest';
-import { DispatchWebhookEventUseCase } from '@toxictoast/shared-webhooks-application';
 import {
   TWITCH_API_TOKENS,
   TwitchEventHandler,
@@ -198,7 +197,6 @@ const { DOMAIN_CONTEXT, UNIT_OF_WORK, REDIS, REDIS_SUBSCRIBER, CLOCK } = TOKENS;
       MediaRecorder,
       StreamStatusRecorder,
       FollowerTotalRecorder,
-      DispatchWebhookEventUseCase,
       LiveStatusReader,
       RedisTwitchFeed,
       UNIT_OF_WORK,

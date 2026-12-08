@@ -259,6 +259,15 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:webhook',
+              onlyDependOnLibsWithTags: [
+                'scope:webhook',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],

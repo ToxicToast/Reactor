@@ -2,7 +2,6 @@ import {
   ObservationKinds,
   type TwitchObservation,
 } from '@toxictoast/twitch-domain';
-import { webhookAnemic } from '@toxictoast/shared-webhooks-application/testing';
 import {
   observation,
   TWITCH_TEST_CHANNEL,
@@ -231,19 +230,6 @@ describe('RecordTwitchEventUseCase', () => {
     expect(
       await harness.rewards.list(CHANNEL_ID, { from: null, to: null }),
     ).toEqual([{ ...reward, redemptions: 2, points_spent: 1000 }]);
-  });
-
-  it('enqueues webhooks for matching events', async () => {
-    await harness.webhooks.save(
-      webhookAnemic('webhook-1', { events: ['twitch.stream.*'] }),
-    );
-
-    await goOnline();
-    await record(observation({ user: viewer('1') }));
-
-    expect(
-      harness.deliveries.items.map((delivery) => delivery.event_key),
-    ).toEqual(['twitch.stream.online']);
   });
 
   it('publishes the live status after live relevant events', async () => {
