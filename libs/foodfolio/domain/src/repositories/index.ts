@@ -1,1 +1,1 @@
-export * from './titled.repository.js';
+export {};

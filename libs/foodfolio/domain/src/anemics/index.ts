@@ -1,1 +1,1 @@
-export * from './titled.anemic.js';
+export {};

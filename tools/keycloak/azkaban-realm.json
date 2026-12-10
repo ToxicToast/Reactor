@@ -197,42 +197,6 @@
         {
           "name": "publisher.publish",
           "description": "Claim due clip targets and report their results"
-        },
-        {
-          "name": "foodfolio.warehouse.read",
-          "description": "Read Shops"
-        },
-        {
-          "name": "foodfolio.warehouse.write",
-          "description": "Manage shops"
-        },
-        {
-          "name": "foodfolio.warehouse.delete",
-          "description": "Delete shops"
-        },
-        {
-          "name": "foodfolio.company.read",
-          "description": "Read Companies"
-        },
-        {
-          "name": "foodfolio.company.write",
-          "description": "Manage Companies"
-        },
-        {
-          "name": "foodfolio.company.delete",
-          "description": "Delete Companies"
-        },
-        {
-          "name": "foodfolio.packaging.read",
-          "description": "Read Packaging"
-        },
-        {
-          "name": "foodfolio.packaging.write",
-          "description": "Manage Packaging"
-        },
-        {
-          "name": "foodfolio.packaging.delete",
-          "description": "Delete Packaging"
         }
       ]
     }

@@ -1,1 +1,1 @@
-export * from './titled.data.js';
+export {};

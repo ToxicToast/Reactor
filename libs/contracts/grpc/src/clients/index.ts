@@ -9,6 +9,5 @@ export * from './youtube-grpc-client.constant.js';
 export * from './instagram-grpc-client.constant.js';
 export * from './tiktok-grpc-client.constant.js';
 export * from './webhook-grpc-client.constant.js';
-export * from './foodfolio-grpc-client.constant.js';
 
 export * from './grpc-client-env.constant.js';

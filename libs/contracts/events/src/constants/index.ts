@@ -54,6 +54,3 @@ export * from './tiktok-topic-retention.constant.js';
 export * from './publisher-topics.constant.js';
 export * from './publisher-clip-events.constant.js';
 export * from './publisher-topic-retention.constant.js';
-export * from './foodfolio-topics.constant.js';
-export * from './foodfolio-titled-events.constant.js';
-export * from './foodfolio-topic-retention.constant.js';
