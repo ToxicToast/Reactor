@@ -25,5 +25,7 @@ export * from './generated/tiktok/v1/tiktok.js';
 
 export * from './generated/webhook/v1/webhook.js';
 
+export * from './generated/foodfolio/v1/master_data.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';

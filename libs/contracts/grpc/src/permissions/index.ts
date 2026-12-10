@@ -10,3 +10,4 @@ export * from './youtube-permission.constant.js';
 export * from './instagram-permission.constant.js';
 export * from './tiktok-permission.constant.js';
 export * from './webhook-permission.constant.js';
+export * from './foodfolio-permission.constant.js';

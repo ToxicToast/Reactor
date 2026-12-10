@@ -95,3 +95,11 @@ export const WEBHOOK_PACKAGE = 'webhook.v1';
 export const WEBHOOK_PROTO_FILES = ['webhook/v1/webhook.proto'].map((file) =>
   join(PROTO_ROOT, file),
 );
+
+/* --------------------- */
+
+export const FOODFOLIO_PACKAGE = 'foodfolio.v1';
+
+export const FOODFOLIO_PROTO_FILES = ['foodfolio/v1/master_data.proto'].map(
+  (file) => join(PROTO_ROOT, file),
+);
