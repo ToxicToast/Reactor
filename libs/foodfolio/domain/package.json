@@ -20,8 +20,5 @@
       "type:domain"
     ]
   },
-  "dependencies": {
-    "@toxictoast/shared-kernel": "*",
-    "@toxictoast/shared-types": "*"
-  }
+  "dependencies": {}
 }

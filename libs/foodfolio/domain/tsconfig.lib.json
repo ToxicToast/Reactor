@@ -7,14 +7,7 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "references": [
-    {
-      "path": "../../shared/types/tsconfig.lib.json"
-    },
-    {
-      "path": "../../shared/kernel/tsconfig.lib.json"
-    }
-  ],
+  "references": [],
   "exclude": [
     "jest.config.ts",
     "jest.config.cts",
