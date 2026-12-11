@@ -15,3 +15,8 @@ export * from './actor-identity.interface.js';
 export * from './connected-account-anemic.interface.js';
 export * from './connected-account-events.interface.js';
 export * from './connected-account-messages.interface.js';
+export * from './titled-anemic.interface.js';
+export * from './titled-data.interface.js';
+export * from './titled-events.interface.js';
+export * from './titled-messages.interface.js';
+export * from './titled-repository.interface.js';
