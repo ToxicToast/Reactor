@@ -1,5 +1,5 @@
 import { defineDomainEvents } from '../functions/index.js';
-import type { TitledAnemic } from '../interfaces/index.js';
+import type { TitledAnemic, TitledEventPayload } from '../interfaces/index.js';
 import { createUuidTestContext } from '../testing/index.js';
 import type { Id } from '../types/index.js';
 import { TitledDomain } from './titled-domain.abstract.js';
@@ -14,12 +14,12 @@ const ShelfEvents = defineDomainEvents('test.shelf', 1, {
   RESTORED: 'restored',
 });
 
-class ShelfDomain extends TitledDomain<ShelfAnemic, ShelfAnemic> {
+class ShelfDomain extends TitledDomain<ShelfAnemic> {
   protected readonly events = ShelfEvents;
   protected readonly messages = { DELETED: 'Shelf is deleted' };
 
-  protected override toEventPayload(): ShelfAnemic {
-    return this.toAnemic();
+  protected override toEventPayload(): TitledEventPayload<ShelfId> {
+    return this.titledPayload();
   }
 }
 

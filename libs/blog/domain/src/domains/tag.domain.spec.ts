@@ -41,11 +41,11 @@ describe('TagDomain', () => {
     });
   });
 
-  describe('updateTitle', () => {
+  describe('rename', () => {
     it('keeps the slug when the title changes', () => {
       const tag = createTag('Warhammer');
       tag.toEvents();
-      const result = tag.updateTitle('Warhammer 40.000');
+      const result = tag.rename('Warhammer 40.000');
       expect(result.isSuccess).toBe(true);
       expect(tag.toAnemic().slug).toBe('warhammer');
       expect(tag.toEvents().map((e) => e.event_name)).toEqual([
@@ -53,17 +53,24 @@ describe('TagDomain', () => {
       ]);
     });
 
+    it('carries the slug in the event payload', () => {
+      const tag = createTag('Warhammer');
+      expect(tag.toEvents()[0].payload).toEqual(
+        expect.objectContaining({ title: 'Warhammer', slug: 'warhammer' }),
+      );
+    });
+
     it('raises no event when the title is unchanged', () => {
       const tag = createTag('Warhammer');
       tag.toEvents();
-      tag.updateTitle('Warhammer');
+      tag.rename('Warhammer');
       expect(tag.toEvents()).toHaveLength(0);
     });
 
-    it('refuses to update a deleted tag', () => {
+    it('refuses to rename a deleted tag', () => {
       const tag = createTag('Warhammer');
       tag.delete();
-      const result = tag.updateTitle('Neu');
+      const result = tag.rename('Neu');
       expect(result.isFailure).toBe(true);
       expect(result.error.code).toBe('CONFLICT');
     });

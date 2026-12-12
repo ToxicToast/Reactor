@@ -3,6 +3,7 @@ import { ConflictError } from '../errors/index.js';
 import { titleOf } from '../functions/index.js';
 import type {
   TitledAnemic,
+  TitledEventPayload,
   TitledEvents,
   TitledMessages,
 } from '../interfaces/index.js';
@@ -11,11 +12,13 @@ import { BaseDomain } from './base-domain.abstract.js';
 
 /**
  * Anlegen, umbenennen, löschen und wiederherstellen von Stammdaten mit Titel.
- * Die Entität liefert nur ihre Events, Meldungen und ihr Event-Payload.
+ * Die Entität liefert ihre Events, Meldungen und ihr Event-Payload.
  */
 export abstract class TitledDomain<
   TAnemic extends TitledAnemic,
-  TPayload extends object,
+  TPayload extends TitledEventPayload<TAnemic['id']> = TitledEventPayload<
+    TAnemic['id']
+  >,
 > extends BaseDomain<TAnemic, TPayload> {
   protected abstract readonly events: TitledEvents;
   protected abstract readonly messages: TitledMessages;
@@ -48,6 +51,17 @@ export abstract class TitledDomain<
 
   restore(): void {
     this.markRestored(this.events.RESTORED);
+  }
+
+  /** die Felder, die jedes Event von Stammdaten mit Titel trägt */
+  protected titledPayload(): TitledEventPayload<TAnemic['id']> {
+    return {
+      id: this.state.id,
+      title: this.state.title,
+      created_at: this.state.created_at,
+      updated_at: this.state.updated_at,
+      deleted_at: this.state.deleted_at,
+    };
   }
 
   /** wie account in ConnectedAccountDomain: ein generischer State lässt sich sonst nicht beschreiben */

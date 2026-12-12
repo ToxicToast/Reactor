@@ -6,6 +6,7 @@ import {
   type Id,
   type TitledAnemic,
   type TitledData,
+  type TitledEventPayload,
   TitledDomain,
 } from '@toxictoast/shared-kernel';
 import { createUuidTestContext } from '@toxictoast/shared-kernel/testing';
@@ -31,12 +32,12 @@ const ShelfEvents = defineDomainEvents('test.shelf', 1, {
   RESTORED: 'restored',
 });
 
-class ShelfDomain extends TitledDomain<ShelfAnemic, ShelfAnemic> {
+class ShelfDomain extends TitledDomain<ShelfAnemic> {
   protected readonly events = ShelfEvents;
   protected readonly messages = { DELETED: 'Shelf is deleted' };
 
-  protected override toEventPayload(): ShelfAnemic {
-    return this.toAnemic();
+  protected override toEventPayload(): TitledEventPayload<Id<'Shelf'>> {
+    return this.titledPayload();
   }
 }
 

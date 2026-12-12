@@ -11,7 +11,7 @@ import { AggregateEditor, type DomainPersistence } from '../services/index.js';
 
 export abstract class DeleteTitledUseCase<
   TAnemic extends TitledAnemic,
-  TDomain extends TitledDomain<TAnemic, object>,
+  TDomain extends TitledDomain<TAnemic>,
 > implements UseCase<TitledIdInput<TAnemic['id']>, TAnemic> {
   private readonly editor: AggregateEditor<TAnemic, TDomain>;
 

@@ -20,3 +20,4 @@ export * from './titled-data.interface.js';
 export * from './titled-events.interface.js';
 export * from './titled-messages.interface.js';
 export * from './titled-repository.interface.js';
+export * from './titled-event-payload.interface.js';

@@ -12,7 +12,7 @@ import { AggregateEditor, type DomainPersistence } from '../services/index.js';
 /** umbenennen, aber nicht auf den Titel eines anderen Eintrags */
 export abstract class UpdateTitledUseCase<
   TAnemic extends TitledAnemic,
-  TDomain extends TitledDomain<TAnemic, object>,
+  TDomain extends TitledDomain<TAnemic>,
 > implements UseCase<UpdateTitledInput<TAnemic['id']>, TAnemic> {
   private readonly editor: AggregateEditor<TAnemic, TDomain>;
 

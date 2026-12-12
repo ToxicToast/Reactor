@@ -13,7 +13,7 @@ import type { DomainPersistence } from '../services/index.js';
 /** anlegen, wenn der Titel unter den nicht gelöschten Einträgen noch frei ist */
 export abstract class CreateTitledUseCase<
   TAnemic extends TitledAnemic,
-  TDomain extends TitledDomain<TAnemic, object>,
+  TDomain extends TitledDomain<TAnemic>,
 > implements UseCase<TitledData, TAnemic> {
   constructor(
     private readonly name: string,
