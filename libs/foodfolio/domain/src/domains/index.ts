@@ -2,3 +2,4 @@ export * from './warehouse.domain.js';
 export * from './company.domain.js';
 export * from './packaging.domain.js';
 export * from './category.domain.js';
+export * from './location.domain.js';

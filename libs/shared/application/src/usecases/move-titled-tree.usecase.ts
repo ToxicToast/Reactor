@@ -45,7 +45,7 @@ export abstract class MoveTitledTreeUseCase<
     }
 
     return this.editor.change(input.id, async (domain) => {
-      const moved = domain.changeParent(input.parent_id);
+      const moved = await this.applyMove(domain, input);
       if (moved.isFailure) {
         return moved;
       }
@@ -58,5 +58,13 @@ export abstract class MoveTitledTreeUseCase<
         input.id,
       );
     });
+  }
+
+  /** Entitäten, die beim Umhängen etwas vom Elternteil übernehmen, überschreiben nur diesen Schritt */
+  protected applyMove(
+    domain: TDomain,
+    input: MoveTitledTreeInput<TAnemic['id']>,
+  ): Result<void> | Promise<Result<void>> {
+    return domain.changeParent(input.parent_id);
   }
 }

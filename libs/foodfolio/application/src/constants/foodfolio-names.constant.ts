@@ -4,4 +4,5 @@ export const FOODFOLIO_NAMES = {
   COMPANY: 'Company',
   PACKAGING: 'Packaging',
   CATEGORY: 'Category',
+  LOCATION: 'Location',
 } as const;

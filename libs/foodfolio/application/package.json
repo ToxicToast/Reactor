@@ -27,6 +27,8 @@
   },
   "dependencies": {
     "@toxictoast/foodfolio-domain": "*",
-    "@toxictoast/shared-application": "*"
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-types": "*"
   }
 }
