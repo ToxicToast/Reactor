@@ -1,3 +1,4 @@
 export * from './in-memory-warehouse.repository.js';
 export * from './in-memory-company.repository.js';
 export * from './in-memory-packaging.repository.js';
+export * from './in-memory-category.repository.js';

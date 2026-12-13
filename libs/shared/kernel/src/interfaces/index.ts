@@ -21,3 +21,8 @@ export * from './titled-events.interface.js';
 export * from './titled-messages.interface.js';
 export * from './titled-repository.interface.js';
 export * from './titled-event-payload.interface.js';
+export * from './titled-tree-anemic.interface.js';
+export * from './titled-tree-data.interface.js';
+export * from './titled-tree-event-payload.interface.js';
+export * from './titled-tree-messages.interface.js';
+export * from './titled-tree-repository.interface.js';

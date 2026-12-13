@@ -7,3 +7,8 @@ export * from './delete-titled.usecase.js';
 export * from './restore-titled.usecase.js';
 export * from './get-titled.usecase.js';
 export * from './list-titled.usecase.js';
+export * from './create-titled-tree.usecase.js';
+export * from './update-titled-tree.usecase.js';
+export * from './move-titled-tree.usecase.js';
+export * from './delete-titled-tree.usecase.js';
+export * from './restore-titled-tree.usecase.js';
