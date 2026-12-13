@@ -1,0 +1,37 @@
+import { Module } from '@nestjs/common';
+import {
+  FOODFOLIO_GRPC_CLIENT,
+  GRPC_CLIENT_ENV,
+} from '@toxictoast/contracts-grpc';
+import {
+  FOODFOLIO_PACKAGE,
+  FOODFOLIO_PROTO_FILES,
+} from '@toxictoast/contracts-proto';
+import { GrpcClientModule, provideClass } from '@toxictoast/shared-nest';
+import { GrpcModule } from '../grpc/grpc.module.js';
+import { RequestMetadata } from '../grpc/services/index.js';
+import { CompanyController } from './companies/controllers/company.controller.js';
+import { CompanyGateway } from './companies/company.gateway.js';
+import { PackagingController } from './packagings/controllers/packaging.controller.js';
+import { PackagingGateway } from './packagings/packaging.gateway.js';
+import { WarehouseController } from './warehouses/controllers/warehouse.controller.js';
+import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
+
+@Module({
+  imports: [
+    GrpcModule,
+    GrpcClientModule.register({
+      name: FOODFOLIO_GRPC_CLIENT,
+      package: FOODFOLIO_PACKAGE,
+      protoPath: FOODFOLIO_PROTO_FILES,
+      urlEnv: GRPC_CLIENT_ENV.FOODFOLIO,
+    }),
+  ],
+  controllers: [WarehouseController, CompanyController, PackagingController],
+  providers: [
+    provideClass(WarehouseGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
+    provideClass(CompanyGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
+    provideClass(PackagingGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
+  ],
+})
+export class FoodfolioModule {}

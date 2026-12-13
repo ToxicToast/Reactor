@@ -1,8 +1,3 @@
-import { createZodDto } from 'nestjs-zod';
-import { z } from 'zod';
+import { TitleBodyDto } from '../../../common/dtos/index.js';
 
-export class CreateTagDto extends createZodDto(
-  z.object({
-    title: z.string().trim().min(1).max(100),
-  }),
-) {}
+export class CreateTagDto extends TitleBodyDto {}
