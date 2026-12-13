@@ -80,6 +80,26 @@
             ]
           }
         }
+      },
+      {
+        "name": "foodfolio-admin",
+        "description": "All foodfolio permissions",
+        "composite": true,
+        "composites": {
+          "client": {
+            "azkaban-api": [
+              "foodfolio.warehouse.read",
+              "foodfolio.warehouse.write",
+              "foodfolio.warehouse.delete",
+              "foodfolio.company.read",
+              "foodfolio.company.write",
+              "foodfolio.company.delete",
+              "foodfolio.packaging.read",
+              "foodfolio.packaging.write",
+              "foodfolio.packaging.delete"
+            ]
+          }
+        }
       }
     ],
     "client": {
@@ -197,6 +217,42 @@
         {
           "name": "publisher.publish",
           "description": "Claim due clip targets and report their results"
+        },
+        {
+          "name": "foodfolio.warehouse.read",
+          "description": "Läden ansehen"
+        },
+        {
+          "name": "foodfolio.warehouse.write",
+          "description": "Läden anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.warehouse.delete",
+          "description": "Läden löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.company.read",
+          "description": "Marken ansehen"
+        },
+        {
+          "name": "foodfolio.company.write",
+          "description": "Marken anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.company.delete",
+          "description": "Marken löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.packaging.read",
+          "description": "Gebinde ansehen"
+        },
+        {
+          "name": "foodfolio.packaging.write",
+          "description": "Gebinde anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.packaging.delete",
+          "description": "Gebinde löschen, wiederherstellen und gelöschte anzeigen"
         }
       ]
     }
