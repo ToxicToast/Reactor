@@ -2,7 +2,6 @@
   "name": "@toxictoast/foodfolio-infrastructure",
   "version": "0.0.1",
   "private": true,
-  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -18,7 +17,26 @@
     "tags": [
       "scope:foodfolio",
       "type:infrastructure"
-    ]
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/foodfolio/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/foodfolio/infrastructure/typeorm.data-source.ts libs/foodfolio/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/foodfolio/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/foodfolio/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/foodfolio/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/foodfolio/infrastructure/typeorm.data-source.ts"
+      }
+    }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/foodfolio-domain": "*",
+    "@toxictoast/shared-persistence": "*",
+    "typeorm": "^1.1.2"
+  },
+  "devDependencies": {
+    "@toxictoast/contracts-events": "*",
+    "@toxictoast/shared-kernel": "*"
+  }
 }

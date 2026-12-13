@@ -18,5 +18,30 @@
     "eslint.config.cjs",
     "eslint.config.mjs"
   ],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/shared/nest/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/events/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/contracts/proto/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/foodfolio/infrastructure/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/foodfolio/domain/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/foodfolio/application/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/foodfolio/api/tsconfig.lib.json"
+    }
+  ]
 }
