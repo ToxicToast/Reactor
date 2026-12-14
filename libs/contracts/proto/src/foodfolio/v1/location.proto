@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package foodfolio.v1;
+
+service LocationService {
+  rpc CreateLocation(CreateLocationRequest) returns (CreateLocationResponse);
+  rpc UpdateLocation(UpdateLocationRequest) returns (UpdateLocationResponse);
+  rpc ChangeLocationParent(ChangeLocationParentRequest) returns (ChangeLocationParentResponse);
+  rpc SetLocationFreezer(SetLocationFreezerRequest) returns (SetLocationFreezerResponse);
+  rpc DeleteLocation(DeleteLocationRequest) returns (DeleteLocationResponse);
+  rpc RestoreLocation(RestoreLocationRequest) returns (RestoreLocationResponse);
+  rpc GetLocation(GetLocationRequest) returns (GetLocationResponse);
+  rpc ListLocations(ListLocationsRequest) returns (ListLocationsResponse);
+}
+
+message Location {
+  string id = 1;
+  string title = 2;
+  optional string parent_id = 3;
+  bool freezer = 4;
+  string created_at = 5;
+  optional string updated_at = 6;
+  optional string deleted_at = 7;
+}
+
+message CreateLocationRequest {
+  string title = 1;
+  optional string parent_id = 2;
+  bool freezer = 3;
+}
+
+message CreateLocationResponse {
+  Location location = 1;
+}
+
+message UpdateLocationRequest {
+  string id = 1;
+  string title = 2;
+}
+
+message UpdateLocationResponse {
+  Location location = 1;
+}
+
+message ChangeLocationParentRequest {
+  string id = 1;
+  optional string parent_id = 2;
+}
+
+message ChangeLocationParentResponse {
+  Location location = 1;
+}
+
+message SetLocationFreezerRequest {
+  string id = 1;
+  bool freezer = 2;
+}
+
+message SetLocationFreezerResponse {
+  Location location = 1;
+}
+
+message DeleteLocationRequest {
+  string id = 1;
+}
+
+message DeleteLocationResponse {
+  Location location = 1;
+}
+
+message RestoreLocationRequest {
+  string id = 1;
+}
+
+message RestoreLocationResponse {
+  Location location = 1;
+}
+
+message GetLocationRequest {
+  string id = 1;
+  bool with_deleted = 2;
+}
+
+message GetLocationResponse {
+  Location location = 1;
+}
+
+message ListLocationsRequest {
+  optional int32 limit = 1;
+  optional int32 offset = 2;
+  bool with_deleted = 3;
+}
+
+message ListLocationsResponse {
+  repeated Location locations = 1;
+}

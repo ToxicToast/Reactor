@@ -1,7 +1,7 @@
 import {
-  MoveTitledTreeUseCase,
+  ChangeTitledTreeParentUseCase,
   type DomainPersistence,
-  type MoveTitledTreeInput,
+  type ChangeTitledTreeParentInput,
 } from '@toxictoast/shared-application';
 import type {
   LocationAnemic,
@@ -14,7 +14,7 @@ import type { Result } from '@toxictoast/shared-kernel';
 import { FOODFOLIO_NAMES } from '../../constants/index.js';
 import { parentFrozen } from '../../functions/index.js';
 
-export class MoveLocationUseCase extends MoveTitledTreeUseCase<
+export class ChangeLocationParentUseCase extends ChangeTitledTreeParentUseCase<
   LocationAnemic,
   LocationDomain
 > {
@@ -29,9 +29,9 @@ export class MoveLocationUseCase extends MoveTitledTreeUseCase<
   /** unter einem gefrorenen Elternteil wird der Ort mit gefroren */
   protected override async applyMove(
     domain: LocationDomain,
-    input: MoveTitledTreeInput<LocationId>,
+    input: ChangeTitledTreeParentInput<LocationId>,
   ): Promise<Result<void>> {
     const frozen = await parentFrozen(this.locations, input.parent_id);
-    return domain.moveBelow(input.parent_id, frozen);
+    return domain.changeParentBelow(input.parent_id, frozen);
   }
 }

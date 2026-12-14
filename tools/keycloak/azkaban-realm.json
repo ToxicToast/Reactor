@@ -96,7 +96,13 @@
               "foodfolio.company.delete",
               "foodfolio.packaging.read",
               "foodfolio.packaging.write",
-              "foodfolio.packaging.delete"
+              "foodfolio.packaging.delete",
+              "foodfolio.category.read",
+              "foodfolio.category.write",
+              "foodfolio.category.delete",
+              "foodfolio.location.read",
+              "foodfolio.location.write",
+              "foodfolio.location.delete"
             ]
           }
         }
@@ -253,6 +259,30 @@
         {
           "name": "foodfolio.packaging.delete",
           "description": "Gebinde löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.category.read",
+          "description": "Kategorien ansehen"
+        },
+        {
+          "name": "foodfolio.category.write",
+          "description": "Kategorien anlegen, umbenennen und umhängen"
+        },
+        {
+          "name": "foodfolio.category.delete",
+          "description": "Kategorien löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.location.read",
+          "description": "Lagerorte ansehen"
+        },
+        {
+          "name": "foodfolio.location.write",
+          "description": "Lagerorte anlegen, umbenennen, umhängen und als Gefrierfach markieren"
+        },
+        {
+          "name": "foodfolio.location.delete",
+          "description": "Lagerorte löschen, wiederherstellen und gelöschte anzeigen"
         }
       ]
     }

@@ -8,4 +8,10 @@ export const FoodfolioPermission = {
   PACKAGING_READ: 'foodfolio.packaging.read',
   PACKAGING_WRITE: 'foodfolio.packaging.write',
   PACKAGING_DELETE: 'foodfolio.packaging.delete',
+  CATEGORY_READ: 'foodfolio.category.read',
+  CATEGORY_WRITE: 'foodfolio.category.write',
+  CATEGORY_DELETE: 'foodfolio.category.delete',
+  LOCATION_READ: 'foodfolio.location.read',
+  LOCATION_WRITE: 'foodfolio.location.write',
+  LOCATION_DELETE: 'foodfolio.location.delete',
 } as const;

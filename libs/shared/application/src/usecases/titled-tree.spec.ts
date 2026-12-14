@@ -19,7 +19,7 @@ import {
 } from '../testing/index.js';
 import { CreateTitledTreeUseCase } from './create-titled-tree.usecase.js';
 import { DeleteTitledTreeUseCase } from './delete-titled-tree.usecase.js';
-import { MoveTitledTreeUseCase } from './move-titled-tree.usecase.js';
+import { ChangeTitledTreeParentUseCase } from './change-titled-tree-parent.usecase.js';
 import { RestoreTitledTreeUseCase } from './restore-titled-tree.usecase.js';
 import { UpdateTitledTreeUseCase } from './update-titled-tree.usecase.js';
 
@@ -76,7 +76,10 @@ class ShelfRepository extends InMemoryTitledTreeRepository<ShelfAnemic> {}
 
 class CreateShelf extends CreateTitledTreeUseCase<ShelfAnemic, ShelfDomain> {}
 class UpdateShelf extends UpdateTitledTreeUseCase<ShelfAnemic, ShelfDomain> {}
-class MoveShelf extends MoveTitledTreeUseCase<ShelfAnemic, ShelfDomain> {}
+class ChangeShelfParent extends ChangeTitledTreeParentUseCase<
+  ShelfAnemic,
+  ShelfDomain
+> {}
 class DeleteShelf extends DeleteTitledTreeUseCase<ShelfAnemic, ShelfDomain> {}
 class RestoreShelf extends RestoreTitledTreeUseCase<ShelfAnemic, ShelfDomain> {}
 
@@ -84,7 +87,7 @@ describe('titled tree use cases', () => {
   let repository: ShelfRepository;
   let create: CreateShelf;
   let update: UpdateShelf;
-  let move: MoveShelf;
+  let move: ChangeShelfParent;
   let remove: DeleteShelf;
   let restore: RestoreShelf;
 
@@ -99,7 +102,7 @@ describe('titled tree use cases', () => {
     );
     create = new CreateShelf('Shelf', factory, repository, persistence);
     update = new UpdateShelf('Shelf', factory, repository, persistence);
-    move = new MoveShelf('Shelf', factory, repository, persistence);
+    move = new ChangeShelfParent('Shelf', factory, repository, persistence);
     remove = new DeleteShelf('Shelf', factory, repository, persistence);
     restore = new RestoreShelf('Shelf', factory, repository, persistence);
   });

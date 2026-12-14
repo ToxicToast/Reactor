@@ -35,7 +35,7 @@ export class LocationDomain extends TitledTreeDomain<
   }
 
   /** umhängen und dabei freezer vom neuen Elternteil übernehmen */
-  moveBelow(
+  changeParentBelow(
     parentId: Nullable<LocationId>,
     parentFrozen: boolean,
   ): Result<void> {

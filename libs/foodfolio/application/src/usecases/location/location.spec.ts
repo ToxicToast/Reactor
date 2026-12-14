@@ -11,12 +11,12 @@ import {
 } from '@toxictoast/foodfolio-domain';
 import { InMemoryLocationRepository } from '../../testing/index.js';
 import { CreateLocationUseCase } from './create-location.usecase.js';
-import { MoveLocationUseCase } from './move-location.usecase.js';
+import { ChangeLocationParentUseCase } from './change-location-parent.usecase.js';
 import { SetLocationFreezerUseCase } from './set-location-freezer.usecase.js';
 
 describe('location use cases', () => {
   let create: CreateLocationUseCase;
-  let move: MoveLocationUseCase;
+  let move: ChangeLocationParentUseCase;
   let setFreezer: SetLocationFreezerUseCase;
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('location use cases', () => {
       new ImmediateUnitOfWork(),
     );
     create = new CreateLocationUseCase(factory, repository, persistence);
-    move = new MoveLocationUseCase(factory, repository, persistence);
+    move = new ChangeLocationParentUseCase(factory, repository, persistence);
     setFreezer = new SetLocationFreezerUseCase(
       factory,
       repository,

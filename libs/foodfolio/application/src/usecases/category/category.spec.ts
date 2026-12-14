@@ -7,7 +7,7 @@ import { createUuidTestContext } from '@toxictoast/shared-kernel/testing';
 import { CategoryFactory, type CategoryId } from '@toxictoast/foodfolio-domain';
 import { InMemoryCategoryRepository } from '../../testing/index.js';
 import { CreateCategoryUseCase } from './create-category.usecase.js';
-import { MoveCategoryUseCase } from './move-category.usecase.js';
+import { ChangeCategoryParentUseCase } from './change-category-parent.usecase.js';
 
 describe('category use cases', () => {
   const repository = new InMemoryCategoryRepository();
@@ -19,7 +19,11 @@ describe('category use cases', () => {
     new ImmediateUnitOfWork(),
   );
   const create = new CreateCategoryUseCase(factory, repository, persistence);
-  const move = new MoveCategoryUseCase(factory, repository, persistence);
+  const move = new ChangeCategoryParentUseCase(
+    factory,
+    repository,
+    persistence,
+  );
 
   it('names the category in conflicts and for a missing parent', async () => {
     const drinks = (

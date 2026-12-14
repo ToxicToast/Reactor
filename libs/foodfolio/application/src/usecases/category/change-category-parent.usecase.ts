@@ -1,5 +1,5 @@
 import {
-  MoveTitledTreeUseCase,
+  ChangeTitledTreeParentUseCase,
   type DomainPersistence,
 } from '@toxictoast/shared-application';
 import type {
@@ -10,7 +10,7 @@ import type {
 } from '@toxictoast/foodfolio-domain';
 import { FOODFOLIO_NAMES } from '../../constants/index.js';
 
-export class MoveCategoryUseCase extends MoveTitledTreeUseCase<
+export class ChangeCategoryParentUseCase extends ChangeTitledTreeParentUseCase<
   CategoryAnemic,
   CategoryDomain
 > {

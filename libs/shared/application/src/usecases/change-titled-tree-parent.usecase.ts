@@ -5,16 +5,16 @@ import {
   type TitledTreeDomain,
   type TitledTreeRepository,
 } from '@toxictoast/shared-kernel';
-import type { MoveTitledTreeInput } from '../data/index.js';
+import type { ChangeTitledTreeParentInput } from '../data/index.js';
 import { ensureTitleFreeUnder } from '../functions/index.js';
 import type { AggregateFactory, UseCase } from '../interfaces/index.js';
 import { AggregateEditor, type DomainPersistence } from '../services/index.js';
 
 /** umhängen: der neue Elternteil muss existieren, darf nicht darunter liegen, und der Titel muss dort frei sein */
-export abstract class MoveTitledTreeUseCase<
+export abstract class ChangeTitledTreeParentUseCase<
   TAnemic extends TitledTreeAnemic,
   TDomain extends TitledTreeDomain<TAnemic>,
-> implements UseCase<MoveTitledTreeInput<TAnemic['id']>, TAnemic> {
+> implements UseCase<ChangeTitledTreeParentInput<TAnemic['id']>, TAnemic> {
   private readonly editor: AggregateEditor<TAnemic, TDomain>;
   private readonly hierarchy: HierarchyService<TAnemic>;
 
@@ -34,7 +34,7 @@ export abstract class MoveTitledTreeUseCase<
   }
 
   async execute(
-    input: MoveTitledTreeInput<TAnemic['id']>,
+    input: ChangeTitledTreeParentInput<TAnemic['id']>,
   ): Promise<Result<TAnemic>> {
     const parent = await this.hierarchy.validateParent(
       input.parent_id,
@@ -63,7 +63,7 @@ export abstract class MoveTitledTreeUseCase<
   /** Entitäten, die beim Umhängen etwas vom Elternteil übernehmen, überschreiben nur diesen Schritt */
   protected applyMove(
     domain: TDomain,
-    input: MoveTitledTreeInput<TAnemic['id']>,
+    input: ChangeTitledTreeParentInput<TAnemic['id']>,
   ): Result<void> | Promise<Result<void>> {
     return domain.changeParent(input.parent_id);
   }

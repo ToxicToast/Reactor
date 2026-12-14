@@ -23,12 +23,12 @@
   "dependencies": {
     "@toxictoast/shared-kernel": "*",
     "@toxictoast/shared-grpc": "*",
+    "@toxictoast/foodfolio-domain": "*",
     "@toxictoast/foodfolio-application": "*",
     "@toxictoast/contracts-grpc": "*",
     "@nestjs/common": "^11.0.0"
   },
   "devDependencies": {
-    "@toxictoast/foodfolio-domain": "*",
     "@toxictoast/shared-application": "*"
   }
 }

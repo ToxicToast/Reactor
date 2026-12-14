@@ -42,7 +42,7 @@ describe('LocationDomain', () => {
   it('takes the freezer over when moved below a frozen parent', () => {
     const domain = location(false);
 
-    domain.moveBelow('truhe' as LocationId, true);
+    domain.changeParentBelow('truhe' as LocationId, true);
 
     expect(domain.toAnemic()).toEqual(
       expect.objectContaining({ parent_id: 'truhe', freezer: true }),
@@ -52,7 +52,7 @@ describe('LocationDomain', () => {
   it('keeps its own freezer when moved below a normal parent', () => {
     const domain = location(true);
 
-    domain.moveBelow('keller' as LocationId, false);
+    domain.changeParentBelow('keller' as LocationId, false);
 
     expect(domain.toAnemic().freezer).toBe(true);
   });

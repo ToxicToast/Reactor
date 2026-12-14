@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package foodfolio.v1;
+
+// Foodfolio-Präfix, weil blog.v1 schon Category exportiert
+service FoodfolioCategoryService {
+  rpc CreateFoodfolioCategory(CreateFoodfolioCategoryRequest) returns (CreateFoodfolioCategoryResponse);
+  rpc UpdateFoodfolioCategory(UpdateFoodfolioCategoryRequest) returns (UpdateFoodfolioCategoryResponse);
+  rpc ChangeFoodfolioCategoryParent(ChangeFoodfolioCategoryParentRequest) returns (ChangeFoodfolioCategoryParentResponse);
+  rpc DeleteFoodfolioCategory(DeleteFoodfolioCategoryRequest) returns (DeleteFoodfolioCategoryResponse);
+  rpc RestoreFoodfolioCategory(RestoreFoodfolioCategoryRequest) returns (RestoreFoodfolioCategoryResponse);
+  rpc GetFoodfolioCategory(GetFoodfolioCategoryRequest) returns (GetFoodfolioCategoryResponse);
+  rpc ListFoodfolioCategories(ListFoodfolioCategoriesRequest) returns (ListFoodfolioCategoriesResponse);
+}
+
+message FoodfolioCategory {
+  string id = 1;
+  string title = 2;
+  optional string parent_id = 3;
+  string created_at = 4;
+  optional string updated_at = 5;
+  optional string deleted_at = 6;
+}
+
+message CreateFoodfolioCategoryRequest {
+  string title = 1;
+  optional string parent_id = 2;
+}
+
+message CreateFoodfolioCategoryResponse {
+  FoodfolioCategory category = 1;
+}
+
+message UpdateFoodfolioCategoryRequest {
+  string id = 1;
+  string title = 2;
+}
+
+message UpdateFoodfolioCategoryResponse {
+  FoodfolioCategory category = 1;
+}
+
+message ChangeFoodfolioCategoryParentRequest {
+  string id = 1;
+  optional string parent_id = 2;
+}
+
+message ChangeFoodfolioCategoryParentResponse {
+  FoodfolioCategory category = 1;
+}
+
+message DeleteFoodfolioCategoryRequest {
+  string id = 1;
+}
+
+message DeleteFoodfolioCategoryResponse {
+  FoodfolioCategory category = 1;
+}
+
+message RestoreFoodfolioCategoryRequest {
+  string id = 1;
+}
+
+message RestoreFoodfolioCategoryResponse {
+  FoodfolioCategory category = 1;
+}
+
+message GetFoodfolioCategoryRequest {
+  string id = 1;
+  bool with_deleted = 2;
+}
+
+message GetFoodfolioCategoryResponse {
+  FoodfolioCategory category = 1;
+}
+
+message ListFoodfolioCategoriesRequest {
+  optional int32 limit = 1;
+  optional int32 offset = 2;
+  bool with_deleted = 3;
+}
+
+message ListFoodfolioCategoriesResponse {
+  repeated FoodfolioCategory categories = 1;
+}

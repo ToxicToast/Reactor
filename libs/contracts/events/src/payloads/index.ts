@@ -44,3 +44,5 @@ export * from './instagram-account.payload.js';
 export * from './tiktok-account.payload.js';
 export * from './publisher-clip.payload.js';
 export * from './titled.payload.js';
+export * from './titled-tree.payload.js';
+export * from './foodfolio-location.payload.js';
