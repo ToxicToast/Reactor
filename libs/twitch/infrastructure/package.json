@@ -37,7 +37,7 @@
     "@toxictoast/shared-types": "*",
     "@toxictoast/twitch-application": "*",
     "@toxictoast/twitch-domain": "*",
-    "ioredis": "^5.11.1",
+    "ioredis": "^6.0.0",
     "typeorm": "^1.1.2"
   }
 }
