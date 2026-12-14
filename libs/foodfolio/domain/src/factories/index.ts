@@ -3,3 +3,4 @@ export * from './company.factory.js';
 export * from './packaging.factory.js';
 export * from './category.factory.js';
 export * from './location.factory.js';
+export * from './item.factory.js';
