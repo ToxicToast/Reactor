@@ -14,15 +14,16 @@ import type { DomainPersistence } from '../services/index.js';
 export abstract class CreateTitledUseCase<
   TAnemic extends TitledAnemic,
   TDomain extends TitledDomain<TAnemic>,
-> implements UseCase<TitledData, TAnemic> {
+  TData extends TitledData = TitledData,
+> implements UseCase<TData, TAnemic> {
   constructor(
     private readonly name: string,
-    private readonly factory: Factory<TAnemic, TDomain, TitledData>,
+    private readonly factory: Factory<TAnemic, TDomain, TData>,
     private readonly repository: TitledRepository<TAnemic>,
     private readonly persistence: DomainPersistence,
   ) {}
 
-  async execute(data: TitledData): Promise<Result<TAnemic>> {
+  async execute(data: TData): Promise<Result<TAnemic>> {
     const created = this.factory.createDomain(data);
     if (created.isFailure) {
       return Result.fail(created.error);
