@@ -14,3 +14,4 @@ export * from './publication-checkpoint-schema.function.js';
 export * from './titled-schema.function.js';
 export * from './titled-tree-indices.function.js';
 export * from './titled-tree-schema.function.js';
+export * from './titled-indices.function.js';

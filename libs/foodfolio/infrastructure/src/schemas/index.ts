@@ -3,4 +3,7 @@ export * from './company.schema.js';
 export * from './packaging.schema.js';
 export * from './category.schema.js';
 export * from './location.schema.js';
+export * from './item.schema.js';
+export * from './item-variant.schema.js';
+export * from './item-variant-ean.schema.js';
 export * from './foodfolio.schemas.js';

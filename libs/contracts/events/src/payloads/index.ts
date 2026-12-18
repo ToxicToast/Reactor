@@ -46,3 +46,5 @@ export * from './publisher-clip.payload.js';
 export * from './titled.payload.js';
 export * from './titled-tree.payload.js';
 export * from './foodfolio-location.payload.js';
+export * from './foodfolio-item-variant.payload.js';
+export * from './foodfolio-item.payload.js';

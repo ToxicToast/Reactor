@@ -3,3 +3,4 @@ export * from './typeorm-company.repository.js';
 export * from './typeorm-packaging.repository.js';
 export * from './typeorm-category.repository.js';
 export * from './typeorm-location.repository.js';
+export * from './typeorm-item.repository.js';

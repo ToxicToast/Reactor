@@ -4,4 +4,5 @@ export const FoodfolioTopics = {
   PACKAGING: 'foodfolio.packaging',
   CATEGORY: 'foodfolio.category',
   LOCATION: 'foodfolio.location',
+  ITEM: 'foodfolio.item',
 } as const;

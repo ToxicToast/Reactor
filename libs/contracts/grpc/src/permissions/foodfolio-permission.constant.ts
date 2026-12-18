@@ -14,4 +14,7 @@ export const FoodfolioPermission = {
   LOCATION_READ: 'foodfolio.location.read',
   LOCATION_WRITE: 'foodfolio.location.write',
   LOCATION_DELETE: 'foodfolio.location.delete',
+  ITEM_READ: 'foodfolio.item.read',
+  ITEM_WRITE: 'foodfolio.item.write',
+  ITEM_DELETE: 'foodfolio.item.delete',
 } as const;

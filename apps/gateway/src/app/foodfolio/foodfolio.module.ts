@@ -10,15 +10,17 @@ import {
 import { GrpcClientModule, provideClass } from '@toxictoast/shared-nest';
 import { GrpcModule } from '../grpc/grpc.module.js';
 import { RequestMetadata } from '../grpc/services/index.js';
-import { FoodfolioCategoryController } from './categories/controllers/foodfolio-category.controller.js';
+import { FoodfolioCategoryController } from './categories/controllers/index.js';
 import { FoodfolioCategoryGateway } from './categories/foodfolio-category.gateway.js';
-import { CompanyController } from './companies/controllers/company.controller.js';
+import { CompanyController } from './companies/controllers/index.js';
 import { CompanyGateway } from './companies/company.gateway.js';
-import { LocationController } from './locations/controllers/location.controller.js';
+import { ItemController } from './items/controllers/index.js';
+import { ItemGateway } from './items/item.gateway.js';
+import { LocationController } from './locations/controllers/index.js';
 import { LocationGateway } from './locations/location.gateway.js';
-import { PackagingController } from './packagings/controllers/packaging.controller.js';
+import { PackagingController } from './packagings/controllers/index.js';
 import { PackagingGateway } from './packagings/packaging.gateway.js';
-import { WarehouseController } from './warehouses/controllers/warehouse.controller.js';
+import { WarehouseController } from './warehouses/controllers/index.js';
 import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
 
 @Module({
@@ -37,6 +39,7 @@ import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
     PackagingController,
     FoodfolioCategoryController,
     LocationController,
+    ItemController,
   ],
   providers: [
     provideClass(WarehouseGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
@@ -47,6 +50,7 @@ import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
       RequestMetadata,
     ]),
     provideClass(LocationGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
+    provideClass(ItemGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
   ],
 })
 export class FoodfolioModule {}

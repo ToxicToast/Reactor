@@ -2,41 +2,55 @@ import { Module } from '@nestjs/common';
 import {
   CategoryGrpcController,
   CompanyGrpcController,
+  ItemGrpcController,
   LocationGrpcController,
   PackagingGrpcController,
   WarehouseGrpcController,
 } from '@toxictoast/foodfolio-api';
 import {
+  AddItemVariantUseCase,
+  ChangeCategoryParentUseCase,
+  ChangeItemCategoryUseCase,
+  ChangeLocationParentUseCase,
   CreateCategoryUseCase,
   CreateCompanyUseCase,
+  CreateItemUseCase,
   CreateLocationUseCase,
   CreatePackagingUseCase,
   CreateWarehouseUseCase,
   DeleteCategoryUseCase,
   DeleteCompanyUseCase,
+  DeleteItemUseCase,
   DeleteLocationUseCase,
   DeletePackagingUseCase,
   DeleteWarehouseUseCase,
+  FindItemByEanUseCase,
   GetCategoryUseCase,
   GetCompanyUseCase,
+  GetItemUseCase,
   GetLocationUseCase,
   GetPackagingUseCase,
   GetWarehouseUseCase,
   ListCategoriesUseCase,
   ListCompaniesUseCase,
+  ListItemsUseCase,
   ListLocationsUseCase,
   ListPackagingsUseCase,
   ListWarehousesUseCase,
-  ChangeCategoryParentUseCase,
-  ChangeLocationParentUseCase,
+  RemoveItemVariantUseCase,
   RestoreCategoryUseCase,
   RestoreCompanyUseCase,
+  RestoreItemUseCase,
+  RestoreItemVariantUseCase,
   RestoreLocationUseCase,
   RestorePackagingUseCase,
   RestoreWarehouseUseCase,
+  SetItemStockLimitsUseCase,
   SetLocationFreezerUseCase,
   UpdateCategoryUseCase,
   UpdateCompanyUseCase,
+  UpdateItemUseCase,
+  UpdateItemVariantUseCase,
   UpdateLocationUseCase,
   UpdatePackagingUseCase,
   UpdateWarehouseUseCase,
@@ -44,6 +58,7 @@ import {
 import {
   CategoryFactory,
   CompanyFactory,
+  ItemFactory,
   LocationFactory,
   PackagingFactory,
   WarehouseFactory,
@@ -51,6 +66,7 @@ import {
 import {
   TypeOrmCategoryRepository,
   TypeOrmCompanyRepository,
+  TypeOrmItemRepository,
   TypeOrmLocationRepository,
   TypeOrmPackagingRepository,
   TypeOrmWarehouseRepository,
@@ -65,6 +81,7 @@ const {
   PACKAGING_REPOSITORY,
   CATEGORY_REPOSITORY,
   LOCATION_REPOSITORY,
+  ITEM_REPOSITORY,
 } = FOODFOLIO_TOKENS;
 const { DOMAIN_CONTEXT } = TOKENS;
 
@@ -75,6 +92,7 @@ const { DOMAIN_CONTEXT } = TOKENS;
     PackagingGrpcController,
     CategoryGrpcController,
     LocationGrpcController,
+    ItemGrpcController,
   ],
   providers: [
     // ── Factories ───────────────────────────────
@@ -83,6 +101,7 @@ const { DOMAIN_CONTEXT } = TOKENS;
     provideClass(PackagingFactory, [DOMAIN_CONTEXT]),
     provideClass(CategoryFactory, [DOMAIN_CONTEXT]),
     provideClass(LocationFactory, [DOMAIN_CONTEXT]),
+    provideClass(ItemFactory, [DOMAIN_CONTEXT]),
 
     // ── Repositories ────────────────────────────
     provideClass(
@@ -106,6 +125,7 @@ const { DOMAIN_CONTEXT } = TOKENS;
       DATABASE_INJECT,
       LOCATION_REPOSITORY,
     ),
+    provideClass(TypeOrmItemRepository, DATABASE_INJECT, ITEM_REPOSITORY),
 
     // ── Warehouse ───────────────────────────────
     provideClass(CreateWarehouseUseCase, [
@@ -241,6 +261,67 @@ const { DOMAIN_CONTEXT } = TOKENS;
     ]),
     provideClass(GetLocationUseCase, [LOCATION_REPOSITORY]),
     provideClass(ListLocationsUseCase, [LOCATION_REPOSITORY]),
+
+    // ── Item ────────────────────────────────────
+    provideClass(CreateItemUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      CATEGORY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(UpdateItemUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(ChangeItemCategoryUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      CATEGORY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(SetItemStockLimitsUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(DeleteItemUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RestoreItemUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(GetItemUseCase, [ITEM_REPOSITORY]),
+    provideClass(ListItemsUseCase, [ITEM_REPOSITORY]),
+    provideClass(AddItemVariantUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      COMPANY_REPOSITORY,
+      PACKAGING_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(UpdateItemVariantUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      COMPANY_REPOSITORY,
+      PACKAGING_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RemoveItemVariantUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RestoreItemVariantUseCase, [
+      ItemFactory,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(FindItemByEanUseCase, [ITEM_REPOSITORY]),
   ],
 })
 export class FoodfolioModule {}

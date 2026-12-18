@@ -106,4 +106,5 @@ export const FOODFOLIO_PROTO_FILES = [
   'foodfolio/v1/packaging.proto',
   'foodfolio/v1/category.proto',
   'foodfolio/v1/location.proto',
+  'foodfolio/v1/item.proto',
 ].map((file) => join(PROTO_ROOT, file));

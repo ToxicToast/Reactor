@@ -1,6 +1,8 @@
 import {
+  FoodfolioItemEvents,
   FoodfolioTopics,
   TitledEvents,
+  type FoodfolioItemPayloadV1,
   type FoodfolioLocationPayloadV1,
   type TitledPayloadV1,
   type TitledTreePayloadV1,
@@ -16,11 +18,13 @@ import {
 import {
   CategoryEvents,
   CompanyEvents,
+  ItemEvents,
   LocationEvents,
   PackagingEvents,
   WarehouseEvents,
   type CategoryId,
   type CompanyId,
+  type ItemEventPayload,
   type LocationEventPayload,
   type PackagingId,
   type WarehouseId,
@@ -53,22 +57,31 @@ describe('Event contracts', () => {
         Jsonified<LocationEventPayload>,
         FoodfolioLocationPayloadV1
       >,
+      true as Compatible<Jsonified<ItemEventPayload>, FoodfolioItemPayloadV1>,
     ];
 
-    expect(checks).toHaveLength(5);
+    expect(checks).toHaveLength(6);
   });
 
-  it.each<[string, Readonly<Record<string, EventDefinitionLike>>, string]>([
-    ['warehouse', WarehouseEvents, FoodfolioTopics.WAREHOUSE],
-    ['company', CompanyEvents, FoodfolioTopics.COMPANY],
-    ['packaging', PackagingEvents, FoodfolioTopics.PACKAGING],
-    ['category', CategoryEvents, FoodfolioTopics.CATEGORY],
-    ['location', LocationEvents, FoodfolioTopics.LOCATION],
+  it.each<
+    [
+      string,
+      Readonly<Record<string, EventDefinitionLike>>,
+      string,
+      Readonly<Record<string, string>>,
+    ]
+  >([
+    ['warehouse', WarehouseEvents, FoodfolioTopics.WAREHOUSE, TitledEvents],
+    ['company', CompanyEvents, FoodfolioTopics.COMPANY, TitledEvents],
+    ['packaging', PackagingEvents, FoodfolioTopics.PACKAGING, TitledEvents],
+    ['category', CategoryEvents, FoodfolioTopics.CATEGORY, TitledEvents],
+    ['location', LocationEvents, FoodfolioTopics.LOCATION, TitledEvents],
+    ['item', ItemEvents, FoodfolioTopics.ITEM, FoodfolioItemEvents],
   ])(
     'publish the %s events under the contract topic and names',
-    (_, definitions, topic) => {
+    (_, definitions, topic, contractNames) => {
       expect(eventNamespacesOf(definitions)).toEqual([topic]);
-      expect(eventNamesOf(definitions)).toEqual(contractNamesOf(TitledEvents));
+      expect(eventNamesOf(definitions)).toEqual(contractNamesOf(contractNames));
     },
   );
 });

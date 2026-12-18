@@ -33,6 +33,7 @@
   "dependencies": {
     "@toxictoast/foodfolio-domain": "*",
     "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-types": "*",
     "typeorm": "^1.1.2"
   },
   "devDependencies": {

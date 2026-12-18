@@ -102,7 +102,10 @@
               "foodfolio.category.delete",
               "foodfolio.location.read",
               "foodfolio.location.write",
-              "foodfolio.location.delete"
+              "foodfolio.location.delete",
+              "foodfolio.item.read",
+              "foodfolio.item.write",
+              "foodfolio.item.delete"
             ]
           }
         }
