@@ -5,3 +5,4 @@ export * from './variant-data-of.function.js';
 export * from './price-of.function.js';
 export * from './art-no-of.function.js';
 export * from './item-detail-status-of.function.js';
+export * from './quantity-of.function.js';

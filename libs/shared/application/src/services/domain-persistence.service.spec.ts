@@ -29,7 +29,7 @@ const domainWith = (events: Array<DomainEvent>) => {
   };
 };
 
-describe('DomainPersistence.save', () => {
+describe('DomainPersistence', () => {
   let saved: Array<Anemic>;
   let outbox: InMemoryOutbox;
   let uow: ImmediateUnitOfWork;
@@ -49,20 +49,36 @@ describe('DomainPersistence.save', () => {
     };
   });
 
-  it('saves without events and without a unit of work', async () => {
-    const result = await persistence.save(domainWith([]), repository);
+  describe('save', () => {
+    it('saves without events and without a unit of work', async () => {
+      const result = await persistence.save(domainWith([]), repository);
 
-    expect(result).toBe(anemic);
-    expect(saved).toEqual([anemic]);
-    expect(outbox.events).toHaveLength(0);
-    expect(uow.runs).toBe(0);
+      expect(result).toBe(anemic);
+      expect(saved).toEqual([anemic]);
+      expect(outbox.events).toHaveLength(0);
+      expect(uow.runs).toBe(0);
+    });
+
+    it('saves and writes the events inside a unit of work', async () => {
+      await persistence.save(domainWith([event]), repository);
+
+      expect(saved).toEqual([anemic]);
+      expect(outbox.events).toEqual([event]);
+      expect(uow.runs).toBe(1);
+    });
   });
 
-  it('saves and writes the events inside a unit of work', async () => {
-    await persistence.save(domainWith([event]), repository);
+  describe('persistAll', () => {
+    it('saves every aggregate and its events in one unit of work', async () => {
+      const result = await persistence.persistAll(
+        [domainWith([event]), domainWith([event]), domainWith([event])],
+        repository,
+      );
 
-    expect(saved).toEqual([anemic]);
-    expect(outbox.events).toEqual([event]);
-    expect(uow.runs).toBe(1);
+      expect(result.value).toHaveLength(3);
+      expect(saved).toHaveLength(3);
+      expect(outbox.events).toHaveLength(3);
+      expect(uow.runs).toBe(1);
+    });
   });
 });

@@ -31,6 +31,28 @@ export class DomainPersistence {
     return Result.ok(await this.write(anemic, events, repository));
   }
 
+  /** Mehrere Aggregate in einer Transaktion, z. B. ein Kauf mehrerer Packungen; alle oder keins. */
+  async persistAll<TAnemic extends Anemic>(
+    domains: ReadonlyArray<PersistableDomain<TAnemic>>,
+    repository: SaveRepository<TAnemic>,
+  ): Promise<Result<Array<TAnemic>>> {
+    const pending = domains.map((domain) => {
+      return { events: domain.toEvents(), anemic: domain.toAnemic() };
+    });
+
+    const saved = await this.uow.run(async () => {
+      const written: Array<TAnemic> = [];
+      for (const entry of pending) {
+        written.push(await repository.save(entry.anemic));
+        if (entry.events.length > 0) {
+          await this.outbox.add(entry.events);
+        }
+      }
+      return written;
+    });
+    return Result.ok(saved);
+  }
+
   /** Schreibt immer, z. B. für Zähler ohne Event; vorhandene Events landen trotzdem in der Outbox. */
   async save<TAnemic extends Anemic>(
     domain: PersistableDomain<TAnemic>,
