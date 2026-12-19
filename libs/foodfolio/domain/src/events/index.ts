@@ -6,3 +6,5 @@ export * from './location-events.constant.js';
 export * from './location-event-payload.interface.js';
 export * from './item-events.constant.js';
 export * from './item-event-payload.interface.js';
+export * from './item-detail-events.constant.js';
+export * from './item-detail-event-payload.interface.js';

@@ -6,3 +6,5 @@ export * from './location-id.type.js';
 export * from './item-id.type.js';
 export * from './item-variant-id.type.js';
 export * from './unit.type.js';
+export * from './item-detail-id.type.js';
+export * from './item-detail-status.type.js';
