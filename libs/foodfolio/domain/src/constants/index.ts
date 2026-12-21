@@ -10,3 +10,4 @@ export * from './item-messages.constant.js';
 export * from './item-detail-statuses.constant.js';
 export * from './item-detail-limits.constant.js';
 export * from './item-detail-messages.constant.js';
+export * from './shopping-entry-messages.constant.js';

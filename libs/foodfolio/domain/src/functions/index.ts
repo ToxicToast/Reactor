@@ -6,3 +6,4 @@ export * from './price-of.function.js';
 export * from './art-no-of.function.js';
 export * from './item-detail-status-of.function.js';
 export * from './quantity-of.function.js';
+export * from './shopping-target-of.function.js';

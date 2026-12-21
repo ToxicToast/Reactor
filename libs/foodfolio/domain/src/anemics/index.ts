@@ -6,3 +6,4 @@ export * from './location.anemic.js';
 export * from './item-variant.anemic.js';
 export * from './item.anemic.js';
 export * from './item-detail.anemic.js';
+export * from './shopping-entry.anemic.js';

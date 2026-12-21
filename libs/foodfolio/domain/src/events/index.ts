@@ -8,3 +8,5 @@ export * from './item-events.constant.js';
 export * from './item-event-payload.interface.js';
 export * from './item-detail-events.constant.js';
 export * from './item-detail-event-payload.interface.js';
+export * from './shopping-entry-events.constant.js';
+export * from './shopping-entry-event-payload.interface.js';
