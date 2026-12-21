@@ -20,6 +20,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/shared/system/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/shared/nest/tsconfig.lib.json"
     },
     {

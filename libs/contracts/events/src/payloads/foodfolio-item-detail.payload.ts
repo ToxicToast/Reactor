@@ -5,6 +5,9 @@ export interface FoodfolioItemDetailPayloadV1 {
   readonly item_id: string;
   readonly variant_id: string;
   readonly location_id: string;
+  readonly item_title: string;
+  readonly variant_title: string;
+  readonly location_title: string;
   readonly warehouse_id: Nullable<string>;
   readonly price: Nullable<number>;
   readonly art_no: Nullable<string>;

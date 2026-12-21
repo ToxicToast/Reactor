@@ -74,6 +74,7 @@ import {
   UpdatePackagingUseCase,
   UpdateShoppingEntryUseCase,
   UpdateWarehouseUseCase,
+  WarnExpiringItemDetailsUseCase,
 } from '@toxictoast/foodfolio-application';
 import {
   CategoryFactory,
@@ -97,7 +98,12 @@ import {
 } from '@toxictoast/foodfolio-infrastructure';
 import { DomainPersistence } from '@toxictoast/shared-application';
 import { DATABASE_INJECT, provideClass, TOKENS } from '@toxictoast/shared-nest';
-import { FOODFOLIO_TOKENS } from './constants/index.js';
+import { numberEnv } from '@toxictoast/shared-system';
+import {
+  FOODFOLIO_DEFAULTS,
+  FOODFOLIO_ENV,
+  FOODFOLIO_TOKENS,
+} from './constants/index.js';
 
 const {
   WAREHOUSE_REPOSITORY,
@@ -108,8 +114,9 @@ const {
   ITEM_REPOSITORY,
   ITEM_DETAIL_REPOSITORY,
   SHOPPING_ENTRY_REPOSITORY,
+  EXPIRY_WARNING_DAYS,
 } = FOODFOLIO_TOKENS;
-const { DOMAIN_CONTEXT } = TOKENS;
+const { CLOCK, DOMAIN_CONTEXT } = TOKENS;
 
 @Module({
   controllers: [
@@ -123,6 +130,16 @@ const { DOMAIN_CONTEXT } = TOKENS;
     ShoppingGrpcController,
   ],
   providers: [
+    // ── Configs ─────────────────────────────────
+    {
+      provide: EXPIRY_WARNING_DAYS,
+      useFactory: () =>
+        numberEnv(
+          FOODFOLIO_ENV.EXPIRY_WARNING_DAYS,
+          FOODFOLIO_DEFAULTS.EXPIRY_WARNING_DAYS,
+        ),
+    },
+
     // ── Factories ───────────────────────────────
     provideClass(WarehouseFactory, [DOMAIN_CONTEXT]),
     provideClass(CompanyFactory, [DOMAIN_CONTEXT]),
@@ -405,6 +422,13 @@ const { DOMAIN_CONTEXT } = TOKENS;
     ]),
     provideClass(GetItemDetailUseCase, [ITEM_DETAIL_REPOSITORY]),
     provideClass(ListItemStockUseCase, [ITEM_DETAIL_REPOSITORY]),
+    provideClass(WarnExpiringItemDetailsUseCase, [
+      ItemDetailFactory,
+      ITEM_DETAIL_REPOSITORY,
+      DomainPersistence,
+      CLOCK,
+      EXPIRY_WARNING_DAYS,
+    ]),
 
     // ── Shopping ────────────────────────────────
     provideClass(CreateShoppingEntryUseCase, [

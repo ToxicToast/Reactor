@@ -64,7 +64,7 @@ export class ItemDetailDomain extends BaseDomain<
     return Result.ok();
   }
 
-  transfer(locationId: LocationId): Result<void> {
+  transfer(locationId: LocationId, locationTitle: string): Result<void> {
     const usable = this.ensureUsable();
     if (usable.isFailure) {
       return usable;
@@ -74,6 +74,7 @@ export class ItemDetailDomain extends BaseDomain<
     }
 
     this.state.location_id = locationId;
+    this.state.location_title = locationTitle;
     this.changed(ItemDetailEvents.TRANSFERRED);
     return Result.ok();
   }
@@ -118,6 +119,9 @@ export class ItemDetailDomain extends BaseDomain<
       item_id: this.state.item_id,
       variant_id: this.state.variant_id,
       location_id: this.state.location_id,
+      item_title: this.state.item_title,
+      variant_title: this.state.variant_title,
+      location_title: this.state.location_title,
       warehouse_id: this.state.warehouse_id,
       price: this.state.price,
       art_no: this.state.art_no,

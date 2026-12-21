@@ -1,12 +1,17 @@
 import type {
   ItemDetailData,
   ItemDetailId,
+  ItemDetailTitles,
   ItemId,
   LocationId,
 } from '@toxictoast/foodfolio-domain';
 import type { Optional } from '@toxictoast/shared-types';
 
-export interface PurchaseItemDetailsInput extends ItemDetailData {
+/** die Namen kommen aus Item und Lagerort, nicht vom Aufrufer */
+export interface PurchaseItemDetailsInput extends Omit<
+  ItemDetailData,
+  keyof ItemDetailTitles
+> {
   readonly quantity: number;
 }
 

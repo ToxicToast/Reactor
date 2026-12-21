@@ -5,6 +5,9 @@ export interface ItemDetailRow extends AnemicRow {
   item_id: string;
   variant_id: string;
   location_id: string;
+  item_title: string;
+  variant_title: string;
+  location_title: string;
   warehouse_id: Nullable<string>;
   price: Nullable<number>;
   art_no: Nullable<string>;

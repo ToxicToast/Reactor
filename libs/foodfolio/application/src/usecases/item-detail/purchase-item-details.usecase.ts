@@ -37,19 +37,22 @@ export class PurchaseItemDetailsUseCase implements UseCase<
     if (quantity.isFailure) {
       return Result.fail(quantity.error);
     }
-    const refs = await ensurePurchaseRefs(
+    const titles = await ensurePurchaseRefs(
       input,
       this.items,
       this.locations,
       this.warehouses,
     );
-    if (refs.isFailure) {
-      return Result.fail(refs.error);
+    if (titles.isFailure) {
+      return Result.fail(titles.error);
     }
 
     const domains: Array<ItemDetailDomain> = [];
     for (let index = 0; index < quantity.value; index++) {
-      const created = this.factory.createDomain(input);
+      const created = this.factory.createDomain({
+        ...input,
+        ...titles.value,
+      });
       if (created.isFailure) {
         return Result.fail(created.error);
       }

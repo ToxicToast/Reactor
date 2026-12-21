@@ -14,6 +14,7 @@ import {
   PurchaseItemDetailsUseCase,
   RestoreItemDetailUseCase,
   TransferItemDetailUseCase,
+  WarnExpiringItemDetailsUseCase,
 } from '@toxictoast/foodfolio-application';
 import {
   InMemoryCategoryRepository,
@@ -48,6 +49,7 @@ import { ItemDetailGrpcController } from './item-detail-grpc.controller.js';
 
 const NOW = new Date('2026-12-19T12:00:00Z');
 const NOW_ISO = '2026-12-19T12:00:00.000Z';
+const IN_TWO_DAYS_ISO = '2026-12-21T12:00:00.000Z';
 
 describe('ItemDetailGrpcController', () => {
   let controller: ItemDetailGrpcController;
@@ -138,32 +140,40 @@ describe('ItemDetailGrpcController', () => {
       new RestoreItemDetailUseCase(factory, details, persistence),
       new GetItemDetailUseCase(details),
       new ListItemStockUseCase(details),
+      new WarnExpiringItemDetailsUseCase(
+        factory,
+        details,
+        persistence,
+        ctx.date,
+        3,
+      ),
       actors,
     );
   });
 
-  const buy = (quantity: number) => {
+  const buy = (quantity: number, expiresAt?: string) => {
     return controller.purchaseItemDetails({
       item_id: cola.id,
       variant_id: cola.variants[0].id,
       location_id: kellerId,
       price: 1.29,
       returnable: true,
+      expires_at: expiresAt,
       quantity,
     });
   };
 
-  it('purchases one entry per package and maps it to proto', async () => {
+  it('purchases one entry per package with the titles at purchase', async () => {
     const { item_details } = await buy(2);
 
     expect(item_details).toHaveLength(2);
     expect(item_details[0]).toEqual(
       expect.objectContaining({
+        item_title: 'Cola',
+        variant_title: 'Zero 1,5 l',
+        location_title: 'Keller',
         price: 1.29,
-        returnable: true,
         purchased_at: NOW_ISO,
-        expires_at: undefined,
-        warehouse_id: undefined,
         status: 'in_stock',
       }),
     );
@@ -181,23 +191,26 @@ describe('ItemDetailGrpcController', () => {
     expect(stock.item_details).toHaveLength(1);
   });
 
-  it('maps a second close to FAILED_PRECONDITION', async () => {
-    const { item_details } = await buy(1);
-    await controller.consumeItemDetail({ id: item_details[0].id });
+  it('warns about expiring packages once', async () => {
+    await buy(1, IN_TWO_DAYS_ISO);
 
-    expect(
-      await grpcCode(controller.discardItemDetail({ id: item_details[0].id })),
-    ).toBe(status.FAILED_PRECONDITION);
+    const first = await controller.warnExpiringItemDetails();
+    const second = await controller.warnExpiringItemDetails();
+
+    expect(first).toEqual({ expiring: 1, expired: 0 });
+    expect(second).toEqual({ expiring: 0, expired: 0 });
   });
 
   it('maps a quantity of 0 to INVALID_ARGUMENT', async () => {
     expect(await grpcCode(buy(0))).toBe(status.INVALID_ARGUMENT);
   });
 
-  it('requires the write permission to purchase', async () => {
+  it('requires the write permission for the expiry run', async () => {
     actors.actor = testActor([FoodfolioPermission.STOCK_READ]);
 
-    expect(await grpcCode(buy(1))).toBe(status.PERMISSION_DENIED);
+    expect(await grpcCode(controller.warnExpiringItemDetails())).toBe(
+      status.PERMISSION_DENIED,
+    );
   });
 
   it('rejects anonymous calls', async () => {

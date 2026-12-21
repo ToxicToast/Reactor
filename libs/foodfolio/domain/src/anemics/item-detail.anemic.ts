@@ -14,6 +14,11 @@ export interface ItemDetailAnemic extends Anemic<ItemDetailId> {
   readonly item_id: ItemId;
   readonly variant_id: ItemVariantId;
   readonly location_id: LocationId;
+  /** Namen zum Zeitpunkt des Kaufs, wie auf einem Kassenbon */
+  readonly item_title: string;
+  readonly variant_title: string;
+  /** wird beim Umlagern mitgezogen */
+  readonly location_title: string;
   readonly warehouse_id: Nullable<WarehouseId>;
   /** in Euro, höchstens zwei Nachkommastellen */
   readonly price: Nullable<number>;

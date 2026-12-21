@@ -1,4 +1,5 @@
 import { ITEM_DETAIL_LIMITS } from '@toxictoast/foodfolio-domain';
+import { TITLED } from '@toxictoast/shared-kernel';
 import {
   anemicColumns,
   numericTransformer,
@@ -15,6 +16,9 @@ export const ItemDetailSchema = new EntitySchema<ItemDetailRow>({
     item_id: { type: 'uuid' },
     variant_id: { type: 'uuid' },
     location_id: { type: 'uuid' },
+    item_title: { type: 'varchar', length: TITLED.TITLE_MAX },
+    variant_title: { type: 'varchar', length: TITLED.TITLE_MAX },
+    location_title: { type: 'varchar', length: TITLED.TITLE_MAX },
     warehouse_id: { type: 'uuid', nullable: true },
     price: {
       type: 'numeric',

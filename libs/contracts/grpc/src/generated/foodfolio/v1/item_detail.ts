@@ -27,6 +27,9 @@ export interface ItemDetail {
   created_at: string;
   updated_at?: string | undefined;
   deleted_at?: string | undefined;
+  item_title: string;
+  variant_title: string;
+  location_title: string;
 }
 
 export interface PurchaseItemDetailsRequest {
@@ -112,6 +115,14 @@ export interface ListItemStockResponse {
   item_details: ItemDetail[];
 }
 
+export interface WarnExpiringItemDetailsRequest {
+}
+
+export interface WarnExpiringItemDetailsResponse {
+  expiring: number;
+  expired: number;
+}
+
 export interface ItemDetailServiceClient {
   purchaseItemDetails(
     request: PurchaseItemDetailsRequest,
@@ -133,6 +144,11 @@ export interface ItemDetailServiceClient {
   getItemDetail(request: GetItemDetailRequest, metadata?: Metadata): Observable<GetItemDetailResponse>;
 
   listItemStock(request: ListItemStockRequest, metadata?: Metadata): Observable<ListItemStockResponse>;
+
+  warnExpiringItemDetails(
+    request: WarnExpiringItemDetailsRequest,
+    metadata?: Metadata,
+  ): Observable<WarnExpiringItemDetailsResponse>;
 }
 
 export interface ItemDetailServiceController {
@@ -180,6 +196,14 @@ export interface ItemDetailServiceController {
     request: ListItemStockRequest,
     metadata?: Metadata,
   ): Promise<ListItemStockResponse> | Observable<ListItemStockResponse> | ListItemStockResponse;
+
+  warnExpiringItemDetails(
+    request: WarnExpiringItemDetailsRequest,
+    metadata?: Metadata,
+  ):
+    | Promise<WarnExpiringItemDetailsResponse>
+    | Observable<WarnExpiringItemDetailsResponse>
+    | WarnExpiringItemDetailsResponse;
 }
 
 export function ItemDetailServiceControllerMethods() {
@@ -194,6 +218,7 @@ export function ItemDetailServiceControllerMethods() {
       "restoreItemDetail",
       "getItemDetail",
       "listItemStock",
+      "warnExpiringItemDetails",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

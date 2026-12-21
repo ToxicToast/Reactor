@@ -21,6 +21,7 @@ import {
   type RestoreItemDetailResponse,
   type TransferItemDetailRequest,
   type TransferItemDetailResponse,
+  type WarnExpiringItemDetailsResponse,
 } from '@toxictoast/contracts-grpc';
 import {
   ConsumeItemDetailUseCase,
@@ -32,6 +33,7 @@ import {
   PurchaseItemDetailsUseCase,
   RestoreItemDetailUseCase,
   TransferItemDetailUseCase,
+  WarnExpiringItemDetailsUseCase,
 } from '@toxictoast/foodfolio-application';
 import {
   hasPermission,
@@ -57,6 +59,7 @@ export class ItemDetailGrpcController implements ItemDetailServiceController {
     private readonly restoreItemDetailUseCase: RestoreItemDetailUseCase,
     private readonly getItemDetailUseCase: GetItemDetailUseCase,
     private readonly listItemStockUseCase: ListItemStockUseCase,
+    private readonly warnExpiringItemDetailsUseCase: WarnExpiringItemDetailsUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -171,6 +174,13 @@ export class ItemDetailGrpcController implements ItemDetailServiceController {
     return {
       item_details: details.map((detail) => itemDetailToProto(detail)),
     };
+  }
+
+  /** der tägliche Lauf aus dem cronjob-service */
+  async warnExpiringItemDetails(): Promise<WarnExpiringItemDetailsResponse> {
+    requirePermission(this.actors.current(), FoodfolioPermission.STOCK_WRITE);
+    const output = unwrap(await this.warnExpiringItemDetailsUseCase.execute());
+    return { expiring: output.expiring, expired: output.expired };
   }
 
   private withDeleted(requested: boolean): boolean {

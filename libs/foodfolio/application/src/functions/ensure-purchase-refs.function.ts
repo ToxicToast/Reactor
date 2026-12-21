@@ -1,5 +1,6 @@
 import {
   ITEM_MESSAGES,
+  type ItemDetailTitles,
   type ItemRepository,
   type LocationRepository,
   type WarehouseRepository,
@@ -13,13 +14,13 @@ import {
 import { FOODFOLIO_NAMES } from '../constants/index.js';
 import type { PurchaseItemDetailsInput } from '../data/index.js';
 
-/** Item und aktive Variante gehören zusammen, Lagerort existiert, Laden falls gesetzt */
+/** Item und aktive Variante gehören zusammen, Lagerort existiert, Laden falls gesetzt; liefert die Namen für den Eintrag */
 export const ensurePurchaseRefs = async (
   input: PurchaseItemDetailsInput,
   items: ItemRepository,
   locations: LocationRepository,
   warehouses: WarehouseRepository,
-): Promise<Result<void>> => {
+): Promise<Result<ItemDetailTitles>> => {
   const item = await items.findById(input.item_id);
   if (!item) {
     return Result.fail(new NotFoundError(FOODFOLIO_NAMES.ITEM, input.item_id));
@@ -36,17 +37,24 @@ export const ensurePurchaseRefs = async (
     return Result.fail(new ConflictError(ITEM_MESSAGES.VARIANT_DELETED));
   }
 
-  const location = await ensureExists(
-    locations,
-    FOODFOLIO_NAMES.LOCATION,
-    input.location_id,
-  );
-  if (location.isFailure) {
-    return location;
+  const location = await locations.findById(input.location_id);
+  if (!location) {
+    return Result.fail(
+      new NotFoundError(FOODFOLIO_NAMES.LOCATION, input.location_id),
+    );
   }
-  return ensureExists(
+  const warehouse = await ensureExists(
     warehouses,
     FOODFOLIO_NAMES.WAREHOUSE,
     input.warehouse_id,
   );
+  if (warehouse.isFailure) {
+    return Result.fail(warehouse.error);
+  }
+
+  return Result.ok({
+    item_title: item.title,
+    variant_title: variant.title,
+    location_title: location.title,
+  });
 };

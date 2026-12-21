@@ -1,6 +1,5 @@
 import {
   AggregateEditor,
-  ensureExists,
   type DomainPersistence,
   type UseCase,
 } from '@toxictoast/shared-application';
@@ -11,7 +10,7 @@ import type {
   ItemDetailRepository,
   LocationRepository,
 } from '@toxictoast/foodfolio-domain';
-import { Result } from '@toxictoast/shared-kernel';
+import { NotFoundError, Result } from '@toxictoast/shared-kernel';
 import { FOODFOLIO_NAMES } from '../../constants/index.js';
 import type { TransferItemDetailInput } from '../../data/index.js';
 
@@ -38,16 +37,14 @@ export class TransferItemDetailUseCase implements UseCase<
   async execute(
     input: TransferItemDetailInput,
   ): Promise<Result<ItemDetailAnemic>> {
-    const location = await ensureExists(
-      this.locations,
-      FOODFOLIO_NAMES.LOCATION,
-      input.location_id,
-    );
-    if (location.isFailure) {
-      return Result.fail(location.error);
+    const location = await this.locations.findById(input.location_id);
+    if (!location) {
+      return Result.fail(
+        new NotFoundError(FOODFOLIO_NAMES.LOCATION, input.location_id),
+      );
     }
     return this.editor.change(input.id, (domain) => {
-      return domain.transfer(input.location_id);
+      return domain.transfer(location.id, location.title);
     });
   }
 }

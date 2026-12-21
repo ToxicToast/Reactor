@@ -12,6 +12,7 @@ service ItemDetailService {
   rpc RestoreItemDetail(RestoreItemDetailRequest) returns (RestoreItemDetailResponse);
   rpc GetItemDetail(GetItemDetailRequest) returns (GetItemDetailResponse);
   rpc ListItemStock(ListItemStockRequest) returns (ListItemStockResponse);
+  rpc WarnExpiringItemDetails(WarnExpiringItemDetailsRequest) returns (WarnExpiringItemDetailsResponse);
 }
 
 message ItemDetail {
@@ -32,6 +33,9 @@ message ItemDetail {
   string created_at = 15;
   optional string updated_at = 16;
   optional string deleted_at = 17;
+  string item_title = 18;
+  string variant_title = 19;
+  string location_title = 20;
 }
 
 message PurchaseItemDetailsRequest {
@@ -115,4 +119,11 @@ message ListItemStockRequest {
 
 message ListItemStockResponse {
   repeated ItemDetail item_details = 1;
+}
+
+message WarnExpiringItemDetailsRequest {}
+
+message WarnExpiringItemDetailsResponse {
+  int32 expiring = 1;
+  int32 expired = 2;
 }
