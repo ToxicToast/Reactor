@@ -7,4 +7,5 @@ export const FOODFOLIO_NAMES = {
   LOCATION: 'Location',
   ITEM: 'Item',
   ITEM_DETAIL: 'ItemDetail',
+  SHOPPING_ENTRY: 'ShoppingEntry',
 } as const;
