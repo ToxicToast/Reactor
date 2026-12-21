@@ -1,6 +1,7 @@
 import { OutboxSchema } from '@toxictoast/shared-persistence';
 import { CategorySchema } from './category.schema.js';
 import { CompanySchema } from './company.schema.js';
+import { ItemDetailSchema } from './item-detail.schema.js';
 import { ItemVariantEanSchema } from './item-variant-ean.schema.js';
 import { ItemVariantSchema } from './item-variant.schema.js';
 import { ItemSchema } from './item.schema.js';
@@ -17,5 +18,6 @@ export const foodfolioSchemas = [
   ItemSchema,
   ItemVariantSchema,
   ItemVariantEanSchema,
+  ItemDetailSchema,
   OutboxSchema,
 ];

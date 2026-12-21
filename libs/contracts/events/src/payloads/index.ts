@@ -48,3 +48,4 @@ export * from './titled-tree.payload.js';
 export * from './foodfolio-location.payload.js';
 export * from './foodfolio-item-variant.payload.js';
 export * from './foodfolio-item.payload.js';
+export * from './foodfolio-item-detail.payload.js';

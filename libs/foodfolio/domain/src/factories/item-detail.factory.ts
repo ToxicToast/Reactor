@@ -34,6 +34,7 @@ export class ItemDetailFactory implements Factory<
       return Result.fail(artNo.error);
     }
 
+    const now = this.ctx.date.now();
     const domain = new ItemDetailDomain(
       {
         id: this.ctx.id.generate<'ItemDetail'>(),
@@ -44,12 +45,12 @@ export class ItemDetailFactory implements Factory<
         price: price.value,
         art_no: artNo.value,
         returnable: data.returnable,
-        purchased_at: data.purchased_at,
+        purchased_at: data.purchased_at ?? now,
         expires_at: data.expires_at,
         opened_at: null,
         consumed_at: null,
         discarded_at: null,
-        created_at: this.ctx.date.now(),
+        created_at: now,
         updated_at: null,
         deleted_at: null,
       },

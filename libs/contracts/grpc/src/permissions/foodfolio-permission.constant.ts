@@ -17,4 +17,7 @@ export const FoodfolioPermission = {
   ITEM_READ: 'foodfolio.item.read',
   ITEM_WRITE: 'foodfolio.item.write',
   ITEM_DELETE: 'foodfolio.item.delete',
+  STOCK_READ: 'foodfolio.stock.read',
+  STOCK_WRITE: 'foodfolio.stock.write',
+  STOCK_DELETE: 'foodfolio.stock.delete',
 } as const;

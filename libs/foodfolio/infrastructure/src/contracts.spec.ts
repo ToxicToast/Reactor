@@ -1,7 +1,9 @@
 import {
+  FoodfolioItemDetailEvents,
   FoodfolioItemEvents,
   FoodfolioTopics,
   TitledEvents,
+  type FoodfolioItemDetailPayloadV1,
   type FoodfolioItemPayloadV1,
   type FoodfolioLocationPayloadV1,
   type TitledPayloadV1,
@@ -18,12 +20,14 @@ import {
 import {
   CategoryEvents,
   CompanyEvents,
+  ItemDetailEvents,
   ItemEvents,
   LocationEvents,
   PackagingEvents,
   WarehouseEvents,
   type CategoryId,
   type CompanyId,
+  type ItemDetailEventPayload,
   type ItemEventPayload,
   type LocationEventPayload,
   type PackagingId,
@@ -58,9 +62,13 @@ describe('Event contracts', () => {
         FoodfolioLocationPayloadV1
       >,
       true as Compatible<Jsonified<ItemEventPayload>, FoodfolioItemPayloadV1>,
+      true as Compatible<
+        Jsonified<ItemDetailEventPayload>,
+        FoodfolioItemDetailPayloadV1
+      >,
     ];
 
-    expect(checks).toHaveLength(6);
+    expect(checks).toHaveLength(7);
   });
 
   it.each<
@@ -77,6 +85,12 @@ describe('Event contracts', () => {
     ['category', CategoryEvents, FoodfolioTopics.CATEGORY, TitledEvents],
     ['location', LocationEvents, FoodfolioTopics.LOCATION, TitledEvents],
     ['item', ItemEvents, FoodfolioTopics.ITEM, FoodfolioItemEvents],
+    [
+      'item detail',
+      ItemDetailEvents,
+      FoodfolioTopics.ITEM_DETAIL,
+      FoodfolioItemDetailEvents,
+    ],
   ])(
     'publish the %s events under the contract topic and names',
     (_, definitions, topic, contractNames) => {

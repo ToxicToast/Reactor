@@ -4,3 +4,4 @@ export * from './packaging-grpc.controller.js';
 export * from './category-grpc.controller.js';
 export * from './location-grpc.controller.js';
 export * from './item-grpc.controller.js';
+export * from './item-detail-grpc.controller.js';

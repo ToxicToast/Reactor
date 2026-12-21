@@ -20,6 +20,8 @@ import { LocationController } from './locations/controllers/index.js';
 import { LocationGateway } from './locations/location.gateway.js';
 import { PackagingController } from './packagings/controllers/index.js';
 import { PackagingGateway } from './packagings/packaging.gateway.js';
+import { ItemDetailController } from './stock/controllers/index.js';
+import { ItemDetailGateway } from './stock/item-detail.gateway.js';
 import { WarehouseController } from './warehouses/controllers/index.js';
 import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
 
@@ -40,6 +42,7 @@ import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
     FoodfolioCategoryController,
     LocationController,
     ItemController,
+    ItemDetailController,
   ],
   providers: [
     provideClass(WarehouseGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
@@ -51,6 +54,7 @@ import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
     ]),
     provideClass(LocationGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
     provideClass(ItemGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
+    provideClass(ItemDetailGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
   ],
 })
 export class FoodfolioModule {}
