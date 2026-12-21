@@ -4,3 +4,6 @@ export * from './uuid-pattern.constant.js';
 export * from './ip.constant.js';
 export * from './hierarchy.constant.js';
 export * from './titled.constant.js';
+export * from './ean-lengths.constant.js';
+export * from './ean-pattern.constant.js';
+export * from './ean-messages.constant.js';

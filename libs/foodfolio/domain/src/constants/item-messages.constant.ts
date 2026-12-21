@@ -6,7 +6,6 @@ export const ITEM_MESSAGES = {
   VARIANT_DELETED: 'Variant is deleted',
   VARIANT_TITLE_TAKEN: 'Another variant of this item has the same title',
   AMOUNT: 'Amount must be greater than 0',
-  EAN_INVALID: 'EAN must be a valid EAN-8, UPC-A or EAN-13',
   EAN_TWICE: 'EAN is listed twice',
   EAN_TAKEN: 'EAN belongs to another variant of this item',
 } as const;

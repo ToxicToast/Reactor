@@ -4,8 +4,6 @@ export * from './packaging-messages.constant.js';
 export * from './category-messages.constant.js';
 export * from './location-messages.constant.js';
 export * from './units.constant.js';
-export * from './ean-lengths.constant.js';
-export * from './ean-pattern.constant.js';
 export * from './item-messages.constant.js';
 export * from './item-detail-statuses.constant.js';
 export * from './item-detail-limits.constant.js';

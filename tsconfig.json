@@ -248,6 +248,21 @@
     },
     {
       "path": "./libs/foodfolio/api"
+    },
+    {
+      "path": "./libs/openfoodfacts/domain"
+    },
+    {
+      "path": "./libs/openfoodfacts/application"
+    },
+    {
+      "path": "./libs/openfoodfacts/infrastructure"
+    },
+    {
+      "path": "./libs/openfoodfacts/api"
+    },
+    {
+      "path": "./apps/openfoodfacts-integration"
     }
   ],
   "compilerOptions": {}

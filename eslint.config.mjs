@@ -277,6 +277,15 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:openfoodfacts',
+              onlyDependOnLibsWithTags: [
+                'scope:openfoodfacts',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],

@@ -306,6 +306,24 @@
         "${workspaceFolder}/apps/foodfolio-service/dist/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug openfoodfacts-integration with Nx",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["nx", "serve", "openfoodfacts-integration"],
+      "env": {
+        "NODE_OPTIONS": "--inspect=9246"
+      },
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/apps/openfoodfacts-integration/dist/**/*.(m|c|)js",
+        "!**/node_modules/**"
+      ]
     }
   ]
 }

@@ -78,7 +78,7 @@
       "options": {
         "targetName": "test"
       },
-      "exclude": []
+      "exclude": ["apps/openfoodfacts-integration-e2e/**/*"]
     }
   ],
   "nxCloudId": "6ad1eb99cfb4a55667ac0649",

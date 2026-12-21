@@ -14,3 +14,4 @@ export * from './normalize-scopes.function.js';
 export * from './missing-scopes.function.js';
 export * from './chunks-of.function.js';
 export * from './title-of.function.js';
+export * from './is-valid-ean.function.js';
