@@ -23,3 +23,9 @@ export interface TransferItemDetailInput {
 export interface ListItemStockInput {
   readonly item_id: ItemId;
 }
+
+/** wie viele Packungen ein Lauf neu gemeldet hat */
+export interface WarnExpiringOutput {
+  readonly expiring: number;
+  readonly expired: number;
+}

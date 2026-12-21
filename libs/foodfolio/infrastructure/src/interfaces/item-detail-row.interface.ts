@@ -14,4 +14,6 @@ export interface ItemDetailRow extends AnemicRow {
   opened_at: Nullable<Date>;
   consumed_at: Nullable<Date>;
   discarded_at: Nullable<Date>;
+  expiry_warned_at: Nullable<Date>;
+  expired_warned_at: Nullable<Date>;
 }

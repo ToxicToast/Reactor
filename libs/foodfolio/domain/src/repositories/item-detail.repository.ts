@@ -7,4 +7,6 @@ export interface ItemDetailRepository extends Repository<ItemDetailAnemic> {
   findInStock(itemId: ItemId): Promise<Array<ItemDetailAnemic>>;
   /** dieselbe Regel, gezählt je Item; Items ohne Bestand fehlen */
   countInStock(): Promise<ReadonlyMap<ItemId, number>>;
+  /** im Bestand, läuft bis until ab und ist noch nicht als abgelaufen gemeldet; die Domain prüft nach */
+  findExpiringUntil(until: Date): Promise<Array<ItemDetailAnemic>>;
 }

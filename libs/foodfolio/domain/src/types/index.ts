@@ -9,3 +9,4 @@ export * from './unit.type.js';
 export * from './item-detail-id.type.js';
 export * from './item-detail-status.type.js';
 export * from './shopping-entry-id.type.js';
+export * from './expiry-notice.type.js';

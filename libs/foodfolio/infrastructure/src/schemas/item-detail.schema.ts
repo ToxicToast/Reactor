@@ -34,6 +34,8 @@ export const ItemDetailSchema = new EntitySchema<ItemDetailRow>({
     opened_at: { type: 'timestamptz', nullable: true },
     consumed_at: { type: 'timestamptz', nullable: true },
     discarded_at: { type: 'timestamptz', nullable: true },
+    expiry_warned_at: { type: 'timestamptz', nullable: true },
+    expired_warned_at: { type: 'timestamptz', nullable: true },
   },
   indices: [
     /** der Bestand je Item: nur offene Packungen */
@@ -44,5 +46,12 @@ export const ItemDetailSchema = new EntitySchema<ItemDetailRow>({
         'deleted_at IS NULL AND consumed_at IS NULL AND discarded_at IS NULL',
     },
     { name: 'idx_item_details_location', columns: ['location_id'] },
+    /** der tägliche Lauf: offene Packungen mit Datum, die noch nicht als abgelaufen gemeldet sind */
+    {
+      name: 'idx_item_details_expiry',
+      columns: ['expires_at'],
+      where:
+        'deleted_at IS NULL AND consumed_at IS NULL AND discarded_at IS NULL AND expired_warned_at IS NULL',
+    },
   ],
 });

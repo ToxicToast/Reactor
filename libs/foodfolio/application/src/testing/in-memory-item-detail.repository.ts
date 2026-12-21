@@ -28,6 +28,16 @@ export class InMemoryItemDetailRepository
     return counts;
   }
 
+  async findExpiringUntil(until: Date): Promise<Array<ItemDetailAnemic>> {
+    return this.inStock().filter((detail) => {
+      return (
+        detail.expires_at !== null &&
+        detail.expires_at.getTime() <= until.getTime() &&
+        detail.expired_warned_at === null
+      );
+    });
+  }
+
   private inStock(): Array<ItemDetailAnemic> {
     return [...this.items.values()].filter((detail) => {
       return (

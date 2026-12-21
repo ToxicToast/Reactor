@@ -14,6 +14,8 @@ export interface FoodfolioItemDetailPayloadV1 {
   readonly opened_at: Nullable<string>;
   readonly consumed_at: Nullable<string>;
   readonly discarded_at: Nullable<string>;
+  readonly expiry_warned_at: Nullable<string>;
+  readonly expired_warned_at: Nullable<string>;
   readonly status: 'in_stock' | 'opened' | 'consumed' | 'discarded';
   readonly created_at: string;
   readonly updated_at: Nullable<string>;

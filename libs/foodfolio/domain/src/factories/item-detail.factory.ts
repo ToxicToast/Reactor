@@ -50,6 +50,8 @@ export class ItemDetailFactory implements Factory<
         opened_at: null,
         consumed_at: null,
         discarded_at: null,
+        expiry_warned_at: null,
+        expired_warned_at: null,
         created_at: now,
         updated_at: null,
         deleted_at: null,

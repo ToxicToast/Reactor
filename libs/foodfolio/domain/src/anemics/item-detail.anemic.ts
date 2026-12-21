@@ -24,4 +24,8 @@ export interface ItemDetailAnemic extends Anemic<ItemDetailId> {
   readonly opened_at: Nullable<Date>;
   readonly consumed_at: Nullable<Date>;
   readonly discarded_at: Nullable<Date>;
+  /** einmal gemeldet: läuft bald ab */
+  readonly expiry_warned_at: Nullable<Date>;
+  /** einmal gemeldet: ist abgelaufen */
+  readonly expired_warned_at: Nullable<Date>;
 }

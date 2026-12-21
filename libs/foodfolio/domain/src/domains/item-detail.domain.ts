@@ -4,14 +4,15 @@ import {
   Result,
   type DomainEventDefinition,
 } from '@toxictoast/shared-kernel';
+import { TIME_MS, type Nullable } from '@toxictoast/shared-types';
 import type { ItemDetailAnemic } from '../anemics/index.js';
-import { ITEM_DETAIL_MESSAGES } from '../constants/index.js';
+import { ExpiryNotices, ITEM_DETAIL_MESSAGES } from '../constants/index.js';
 import {
   ItemDetailEvents,
   type ItemDetailEventPayload,
 } from '../events/index.js';
 import { itemDetailStatusOf } from '../functions/index.js';
-import type { LocationId } from '../types/index.js';
+import type { ExpiryNotice, LocationId } from '../types/index.js';
 
 export class ItemDetailDomain extends BaseDomain<
   ItemDetailAnemic,
@@ -77,6 +78,32 @@ export class ItemDetailDomain extends BaseDomain<
     return Result.ok();
   }
 
+  /** meldet jede Packung höchstens einmal als bald ablaufend und einmal als abgelaufen */
+  checkExpiry(warningDays: number): Nullable<ExpiryNotice> {
+    const expiresAt = this.state.expires_at;
+    if (this.isDeleted || this.isClosed || expiresAt === null) {
+      return null;
+    }
+
+    const now = this.ctx.date.now();
+    if (expiresAt.getTime() <= now.getTime()) {
+      if (this.state.expired_warned_at !== null) {
+        return null;
+      }
+      this.state.expired_warned_at = now;
+      this.changed(ItemDetailEvents.EXPIRED);
+      return ExpiryNotices.EXPIRED;
+    }
+
+    const warnFrom = expiresAt.getTime() - warningDays * TIME_MS.DAY;
+    if (now.getTime() < warnFrom || this.state.expiry_warned_at !== null) {
+      return null;
+    }
+    this.state.expiry_warned_at = now;
+    this.changed(ItemDetailEvents.EXPIRING);
+    return ExpiryNotices.EXPIRING;
+  }
+
   delete(): void {
     this.markDeleted(ItemDetailEvents.DELETED);
   }
@@ -100,6 +127,8 @@ export class ItemDetailDomain extends BaseDomain<
       opened_at: this.state.opened_at,
       consumed_at: this.state.consumed_at,
       discarded_at: this.state.discarded_at,
+      expiry_warned_at: this.state.expiry_warned_at,
+      expired_warned_at: this.state.expired_warned_at,
       status: itemDetailStatusOf(this.state),
       created_at: this.state.created_at,
       updated_at: this.state.updated_at,
@@ -107,12 +136,16 @@ export class ItemDetailDomain extends BaseDomain<
     };
   }
 
+  private get isClosed(): boolean {
+    return this.state.consumed_at !== null || this.state.discarded_at !== null;
+  }
+
   /** gelöschte und abgeschlossene Einträge lassen sich nicht mehr ändern */
   private ensureUsable(): Result<void> {
     if (this.isDeleted) {
       return Result.fail(new ConflictError(ITEM_DETAIL_MESSAGES.DELETED));
     }
-    if (this.state.consumed_at !== null || this.state.discarded_at !== null) {
+    if (this.isClosed) {
       return Result.fail(new ConflictError(ITEM_DETAIL_MESSAGES.CLOSED));
     }
     return Result.ok();

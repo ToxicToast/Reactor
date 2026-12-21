@@ -6,6 +6,8 @@ export const ItemDetailEvents = defineDomainEvents('foodfolio.item_detail', 1, {
   CONSUMED: 'consumed',
   DISCARDED: 'discarded',
   TRANSFERRED: 'transferred',
+  EXPIRING: 'expiring',
+  EXPIRED: 'expired',
   DELETED: 'deleted',
   RESTORED: 'restored',
 });

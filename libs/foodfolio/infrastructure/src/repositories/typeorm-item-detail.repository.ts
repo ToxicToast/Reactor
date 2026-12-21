@@ -39,6 +39,17 @@ export class TypeOrmItemDetailRepository
     );
   }
 
+  /** dieselbe Regel wie der Index idx_item_details_expiry */
+  findExpiringUntil(until: Date): Promise<Array<ItemDetailAnemic>> {
+    return this.many(
+      this.inStock()
+        .andWhere('e.expires_at IS NOT NULL')
+        .andWhere('e.expires_at <= :until', { until })
+        .andWhere('e.expired_warned_at IS NULL')
+        .orderBy('e.expires_at', 'ASC'),
+    );
+  }
+
   /** dieselbe Regel wie der Index idx_item_details_stock */
   private inStock(): SelectQueryBuilder<ItemDetailRow> {
     return this.query()

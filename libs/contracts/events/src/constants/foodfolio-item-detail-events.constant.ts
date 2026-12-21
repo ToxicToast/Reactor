@@ -4,6 +4,8 @@ export const FoodfolioItemDetailEvents = {
   CONSUMED: 'consumed',
   DISCARDED: 'discarded',
   TRANSFERRED: 'transferred',
+  EXPIRING: 'expiring',
+  EXPIRED: 'expired',
   DELETED: 'deleted',
   RESTORED: 'restored',
 } as const;
