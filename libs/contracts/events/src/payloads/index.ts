@@ -49,3 +49,4 @@ export * from './foodfolio-location.payload.js';
 export * from './foodfolio-item-variant.payload.js';
 export * from './foodfolio-item.payload.js';
 export * from './foodfolio-item-detail.payload.js';
+export * from './foodfolio-shopping-entry.payload.js';

@@ -4,8 +4,10 @@ import {
   CompanyGrpcController,
   ItemDetailGrpcController,
   ItemGrpcController,
+  ItemPurchasedHandler,
   LocationGrpcController,
   PackagingGrpcController,
+  ShoppingGrpcController,
   WarehouseGrpcController,
 } from '@toxictoast/foodfolio-api';
 import {
@@ -13,12 +15,15 @@ import {
   ChangeCategoryParentUseCase,
   ChangeItemCategoryUseCase,
   ChangeLocationParentUseCase,
+  CheckShoppingEntryUseCase,
+  CompleteShoppingEntriesUseCase,
   ConsumeItemDetailUseCase,
   CreateCategoryUseCase,
   CreateCompanyUseCase,
   CreateItemUseCase,
   CreateLocationUseCase,
   CreatePackagingUseCase,
+  CreateShoppingEntryUseCase,
   CreateWarehouseUseCase,
   DeleteCategoryUseCase,
   DeleteCompanyUseCase,
@@ -26,6 +31,7 @@ import {
   DeleteItemUseCase,
   DeleteLocationUseCase,
   DeletePackagingUseCase,
+  DeleteShoppingEntryUseCase,
   DeleteWarehouseUseCase,
   DiscardItemDetailUseCase,
   FindItemByEanUseCase,
@@ -35,6 +41,7 @@ import {
   GetItemUseCase,
   GetLocationUseCase,
   GetPackagingUseCase,
+  GetShoppingListUseCase,
   GetWarehouseUseCase,
   ListCategoriesUseCase,
   ListCompaniesUseCase,
@@ -53,16 +60,19 @@ import {
   RestoreItemVariantUseCase,
   RestoreLocationUseCase,
   RestorePackagingUseCase,
+  RestoreShoppingEntryUseCase,
   RestoreWarehouseUseCase,
   SetItemStockLimitsUseCase,
   SetLocationFreezerUseCase,
   TransferItemDetailUseCase,
+  UncheckShoppingEntryUseCase,
   UpdateCategoryUseCase,
   UpdateCompanyUseCase,
   UpdateItemUseCase,
   UpdateItemVariantUseCase,
   UpdateLocationUseCase,
   UpdatePackagingUseCase,
+  UpdateShoppingEntryUseCase,
   UpdateWarehouseUseCase,
 } from '@toxictoast/foodfolio-application';
 import {
@@ -72,6 +82,7 @@ import {
   ItemFactory,
   LocationFactory,
   PackagingFactory,
+  ShoppingEntryFactory,
   WarehouseFactory,
 } from '@toxictoast/foodfolio-domain';
 import {
@@ -81,6 +92,7 @@ import {
   TypeOrmItemRepository,
   TypeOrmLocationRepository,
   TypeOrmPackagingRepository,
+  TypeOrmShoppingEntryRepository,
   TypeOrmWarehouseRepository,
 } from '@toxictoast/foodfolio-infrastructure';
 import { DomainPersistence } from '@toxictoast/shared-application';
@@ -95,6 +107,7 @@ const {
   LOCATION_REPOSITORY,
   ITEM_REPOSITORY,
   ITEM_DETAIL_REPOSITORY,
+  SHOPPING_ENTRY_REPOSITORY,
 } = FOODFOLIO_TOKENS;
 const { DOMAIN_CONTEXT } = TOKENS;
 
@@ -107,6 +120,7 @@ const { DOMAIN_CONTEXT } = TOKENS;
     LocationGrpcController,
     ItemGrpcController,
     ItemDetailGrpcController,
+    ShoppingGrpcController,
   ],
   providers: [
     // ── Factories ───────────────────────────────
@@ -117,6 +131,7 @@ const { DOMAIN_CONTEXT } = TOKENS;
     provideClass(LocationFactory, [DOMAIN_CONTEXT]),
     provideClass(ItemFactory, [DOMAIN_CONTEXT]),
     provideClass(ItemDetailFactory, [DOMAIN_CONTEXT]),
+    provideClass(ShoppingEntryFactory, [DOMAIN_CONTEXT]),
 
     // ── Repositories ────────────────────────────
     provideClass(
@@ -145,6 +160,11 @@ const { DOMAIN_CONTEXT } = TOKENS;
       TypeOrmItemDetailRepository,
       DATABASE_INJECT,
       ITEM_DETAIL_REPOSITORY,
+    ),
+    provideClass(
+      TypeOrmShoppingEntryRepository,
+      DATABASE_INJECT,
+      SHOPPING_ENTRY_REPOSITORY,
     ),
 
     // ── Warehouse ───────────────────────────────
@@ -385,6 +405,54 @@ const { DOMAIN_CONTEXT } = TOKENS;
     ]),
     provideClass(GetItemDetailUseCase, [ITEM_DETAIL_REPOSITORY]),
     provideClass(ListItemStockUseCase, [ITEM_DETAIL_REPOSITORY]),
+
+    // ── Shopping ────────────────────────────────
+    provideClass(CreateShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(UpdateShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      ITEM_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(CheckShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(UncheckShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(DeleteShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(RestoreShoppingEntryUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      DomainPersistence,
+    ]),
+    provideClass(GetShoppingListUseCase, [
+      ITEM_REPOSITORY,
+      ITEM_DETAIL_REPOSITORY,
+      SHOPPING_ENTRY_REPOSITORY,
+    ]),
+    provideClass(CompleteShoppingEntriesUseCase, [
+      ShoppingEntryFactory,
+      SHOPPING_ENTRY_REPOSITORY,
+      DomainPersistence,
+    ]),
+
+    // ── Consumers ───────────────────────────────
+    ItemPurchasedHandler,
   ],
+  exports: [ItemPurchasedHandler],
 })
 export class FoodfolioModule {}

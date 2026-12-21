@@ -6,4 +6,5 @@ export const FoodfolioTopics = {
   LOCATION: 'foodfolio.location',
   ITEM: 'foodfolio.item',
   ITEM_DETAIL: 'foodfolio.item_detail',
+  SHOPPING_ENTRY: 'foodfolio.shopping_entry',
 } as const;

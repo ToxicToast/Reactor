@@ -1,11 +1,13 @@
 import {
   FoodfolioItemDetailEvents,
   FoodfolioItemEvents,
+  FoodfolioShoppingEntryEvents,
   FoodfolioTopics,
   TitledEvents,
   type FoodfolioItemDetailPayloadV1,
   type FoodfolioItemPayloadV1,
   type FoodfolioLocationPayloadV1,
+  type FoodfolioShoppingEntryPayloadV1,
   type TitledPayloadV1,
   type TitledTreePayloadV1,
 } from '@toxictoast/contracts-events';
@@ -24,6 +26,7 @@ import {
   ItemEvents,
   LocationEvents,
   PackagingEvents,
+  ShoppingEntryEvents,
   WarehouseEvents,
   type CategoryId,
   type CompanyId,
@@ -31,6 +34,7 @@ import {
   type ItemEventPayload,
   type LocationEventPayload,
   type PackagingId,
+  type ShoppingEntryEventPayload,
   type WarehouseId,
 } from '@toxictoast/foodfolio-domain';
 import type {
@@ -66,9 +70,13 @@ describe('Event contracts', () => {
         Jsonified<ItemDetailEventPayload>,
         FoodfolioItemDetailPayloadV1
       >,
+      true as Compatible<
+        Jsonified<ShoppingEntryEventPayload>,
+        FoodfolioShoppingEntryPayloadV1
+      >,
     ];
 
-    expect(checks).toHaveLength(7);
+    expect(checks).toHaveLength(8);
   });
 
   it.each<
@@ -90,6 +98,12 @@ describe('Event contracts', () => {
       ItemDetailEvents,
       FoodfolioTopics.ITEM_DETAIL,
       FoodfolioItemDetailEvents,
+    ],
+    [
+      'shopping entry',
+      ShoppingEntryEvents,
+      FoodfolioTopics.SHOPPING_ENTRY,
+      FoodfolioShoppingEntryEvents,
     ],
   ])(
     'publish the %s events under the contract topic and names',

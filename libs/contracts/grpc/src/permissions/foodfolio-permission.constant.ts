@@ -20,4 +20,7 @@ export const FoodfolioPermission = {
   STOCK_READ: 'foodfolio.stock.read',
   STOCK_WRITE: 'foodfolio.stock.write',
   STOCK_DELETE: 'foodfolio.stock.delete',
+  SHOPPING_READ: 'foodfolio.shopping.read',
+  SHOPPING_WRITE: 'foodfolio.shopping.write',
+  SHOPPING_DELETE: 'foodfolio.shopping.delete',
 } as const;

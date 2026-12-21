@@ -59,3 +59,4 @@ export * from './foodfolio-topics.constant.js';
 export * from './foodfolio-topic-retention.constant.js';
 export * from './foodfolio-item-events.constant.js';
 export * from './foodfolio-item-detail-events.constant.js';
+export * from './foodfolio-shopping-entry-events.constant.js';

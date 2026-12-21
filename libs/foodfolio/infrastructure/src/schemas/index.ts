@@ -7,4 +7,5 @@ export * from './item.schema.js';
 export * from './item-variant.schema.js';
 export * from './item-variant-ean.schema.js';
 export * from './item-detail.schema.js';
+export * from './shopping-entry.schema.js';
 export * from './foodfolio.schemas.js';

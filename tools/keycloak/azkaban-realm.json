@@ -108,7 +108,10 @@
               "foodfolio.item.delete",
               "foodfolio.stock.read",
               "foodfolio.stock.write",
-              "foodfolio.stock.delete"
+              "foodfolio.stock.delete",
+              "foodfolio.shopping.read",
+              "foodfolio.shopping.write",
+              "foodfolio.shopping.delete"
             ]
           }
         }
@@ -313,6 +316,18 @@
         {
           "name": "foodfolio.stock.delete",
           "description": "falsch erfasste Einträge löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.shopping.read",
+          "description": "Einkaufsliste ansehen"
+        },
+        {
+          "name": "foodfolio.shopping.write",
+          "description": "Einträge anlegen, ändern und abhaken"
+        },
+        {
+          "name": "foodfolio.shopping.delete",
+          "description": "Einträge löschen und wiederherstellen"
         }
       ]
     }

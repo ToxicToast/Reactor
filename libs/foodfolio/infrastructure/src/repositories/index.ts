@@ -5,3 +5,4 @@ export * from './typeorm-category.repository.js';
 export * from './typeorm-location.repository.js';
 export * from './typeorm-item.repository.js';
 export * from './typeorm-item-detail.repository.js';
+export * from './typeorm-shopping-entry.repository.js';
