@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package openfoodfacts.v1;
+
+service OpenFoodFactsService {
+  /** erst der Cache, sonst einmal bei Open Food Facts holen */
+  rpc GetOpenFoodFactsProduct(GetOpenFoodFactsProductRequest) returns (GetOpenFoodFactsProductResponse);
+  /** neu bei Open Food Facts holen, auch wenn die EAN im Cache liegt */
+  rpc RefreshOpenFoodFactsProduct(RefreshOpenFoodFactsProductRequest) returns (RefreshOpenFoodFactsProductResponse);
+}
+
+message OpenFoodFactsProductNutriments {
+  optional double energy_kcal = 1;
+  optional double fat = 2;
+  optional double saturated_fat = 3;
+  optional double carbohydrates = 4;
+  optional double sugars = 5;
+  optional double fiber = 6;
+  optional double proteins = 7;
+  optional double salt = 8;
+}
+
+message OpenFoodFactsProduct {
+  string id = 1;
+  string ean = 2;
+  optional string name = 3;
+  optional string brand = 4;
+  optional string quantity = 5;
+  optional double amount = 6;
+  optional string unit = 7;
+  optional string serving_size = 8;
+  optional string image_url = 9;
+  optional string nutriscore_grade = 10;
+  optional int32 nova_group = 11;
+  OpenFoodFactsProductNutriments nutriments_100g = 12;
+  OpenFoodFactsProductNutriments nutriments_serving = 13;
+  repeated string categories = 14;
+  repeated string allergens = 15;
+  /** das vollständige Produkt von Open Food Facts als JSON */
+  string raw = 16;
+  string fetched_at = 17;
+  string created_at = 18;
+  optional string updated_at = 19;
+}
+
+message GetOpenFoodFactsProductRequest {
+  string ean = 1;
+}
+
+message GetOpenFoodFactsProductResponse {
+  OpenFoodFactsProduct product = 1;
+}
+
+message RefreshOpenFoodFactsProductRequest {
+  string ean = 1;
+}
+
+message RefreshOpenFoodFactsProductResponse {
+  OpenFoodFactsProduct product = 1;
+}

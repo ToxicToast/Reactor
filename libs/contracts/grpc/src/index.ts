@@ -34,5 +34,7 @@ export * from './generated/foodfolio/v1/item.js';
 export * from './generated/foodfolio/v1/item_detail.js';
 export * from './generated/foodfolio/v1/shopping.js';
 
+export * from './generated/openfoodfacts/v1/openfoodfacts.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';

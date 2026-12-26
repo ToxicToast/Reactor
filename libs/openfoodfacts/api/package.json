@@ -20,5 +20,15 @@
       "type:api"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-grpc": "*",
+    "@toxictoast/openfoodfacts-domain": "*",
+    "@toxictoast/openfoodfacts-application": "*",
+    "@toxictoast/contracts-grpc": "*",
+    "@nestjs/common": "^11.0.0"
+  },
+  "devDependencies": {
+    "@toxictoast/shared-application": "*"
+  }
 }

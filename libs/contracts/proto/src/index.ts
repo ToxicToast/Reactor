@@ -110,3 +110,11 @@ export const FOODFOLIO_PROTO_FILES = [
   'foodfolio/v1/item_detail.proto',
   'foodfolio/v1/shopping.proto',
 ].map((file) => join(PROTO_ROOT, file));
+
+/* --------------------- */
+
+export const OPENFOODFACTS_PACKAGE = 'openfoodfacts.v1';
+
+export const OPENFOODFACTS_PROTO_FILES = [
+  'openfoodfacts/v1/openfoodfacts.proto',
+].map((file) => join(PROTO_ROOT, file));
