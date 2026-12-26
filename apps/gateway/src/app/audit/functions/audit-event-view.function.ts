@@ -1,14 +1,7 @@
 import { AuditActorType, type AuditEvent } from '@toxictoast/contracts-grpc';
+import { parseJson } from '../../common/functions/index.js';
 import { AUDIT_ACTOR_TYPE_NAMES } from '../constants/index.js';
 import type { AuditEventView } from '../interfaces/index.js';
-
-const parsePayload = (json: string): unknown => {
-  try {
-    return JSON.parse(json);
-  } catch {
-    return { unparsable: json };
-  }
-};
 
 export const auditEventView = (event: AuditEvent): AuditEventView => {
   const type = event.actor?.type ?? AuditActorType.AUDIT_ACTOR_TYPE_UNKNOWN;
@@ -25,7 +18,7 @@ export const auditEventView = (event: AuditEvent): AuditEventView => {
       ip: event.actor?.ip,
     },
     correlation_id: event.correlation_id,
-    payload: parsePayload(event.payload_json),
+    payload: parseJson(event.payload_json),
     recorded_at: event.recorded_at,
   };
 };

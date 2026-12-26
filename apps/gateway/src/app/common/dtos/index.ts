@@ -11,3 +11,4 @@ export * from './title-body.dto.js';
 export * from './title-parent-body.schema.js';
 export * from './title-parent-body.dto.js';
 export * from './parent-body.dto.js';
+export * from './ean-param.dto.js';

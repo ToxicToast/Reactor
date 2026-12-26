@@ -8,4 +8,3 @@ export * from './item-stock-limits.dto.js';
 export * from './item-category.dto.js';
 export * from './item-variant-body.dto.js';
 export * from './item-variant-param.dto.js';
-export * from './ean-param.dto.js';

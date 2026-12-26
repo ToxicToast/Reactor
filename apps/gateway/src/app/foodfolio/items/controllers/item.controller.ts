@@ -34,6 +34,7 @@ import type {
 } from '@toxictoast/contracts-grpc';
 import type { Observable } from 'rxjs';
 import {
+  EanParamDto,
   IdParamDto,
   ListQueryDto,
   TitleBodyDto,
@@ -41,7 +42,6 @@ import {
 } from '../../../common/dtos/index.js';
 import {
   CreateItemDto,
-  EanParamDto,
   ItemCategoryDto,
   ItemListResponseDto,
   ItemResponseDto,

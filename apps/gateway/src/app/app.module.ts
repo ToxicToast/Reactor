@@ -40,6 +40,7 @@ import { ReportsAdminModule } from './reports/reports-admin.module.js';
 import { PublishingAdminModule } from './publishing/publishing-admin.module.js';
 import { WebhooksAdminModule } from './webhooks/webhooks-admin.module.js';
 import { FoodfolioModule } from './foodfolio/foodfolio.module.js';
+import { OpenFoodFactsModule } from './openfoodfacts/openfoodfacts.module.js';
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { FoodfolioModule } from './foodfolio/foodfolio.module.js';
     PublishingAdminModule,
     WebhooksAdminModule,
     FoodfolioModule,
+    OpenFoodFactsModule,
   ],
   providers: [
     // ── Auth ────────────────────────────────────
