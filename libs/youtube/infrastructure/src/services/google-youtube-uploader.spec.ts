@@ -1,7 +1,7 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { NotFoundError } from '@toxictoast/shared-kernel';
+import type { HttpFetch } from '@toxictoast/shared-types';
 import { youtubeChannelAnemic } from '@toxictoast/youtube-application/testing';
-import type { YouTubeFetch } from '../types/index.js';
 import { GoogleYouTubeUploader } from './google-youtube-uploader.service.js';
 import type { YouTubeConnection } from './youtube-connection.service.js';
 
@@ -33,7 +33,7 @@ const response = (
 describe('GoogleYouTubeUploader', () => {
   const calls: Array<{ url: string; init: RequestInit }> = [];
   let answers: Array<Response> = [];
-  const fakeFetch: YouTubeFetch = async (url, init) => {
+  const fakeFetch: HttpFetch<string> = async (url, init) => {
     calls.push({ url, init });
     const next = answers.shift();
     if (!next) {

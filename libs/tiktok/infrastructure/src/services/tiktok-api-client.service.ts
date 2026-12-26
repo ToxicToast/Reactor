@@ -1,4 +1,4 @@
-import { HTTP_TIMEOUTS } from '@toxictoast/shared-types';
+import { HTTP_TIMEOUTS, type HttpFetch } from '@toxictoast/shared-types';
 import {
   TIKTOK_API,
   TIKTOK_API_PARAMS,
@@ -10,14 +10,12 @@ import {
   tiktokBodyOf,
   tiktokOAuthErrorOf,
 } from '../functions/index.js';
-import type { TikTokFetch } from '../types/index.js';
-
 /**
  * Dünner Client für die TikTok API. Der Token geht nur im
  * Authorization-Header mit, nie in die URL; sonst stünde er in jedem Log.
  */
 export class TikTokApiClient {
-  constructor(private readonly fetcher: TikTokFetch = fetch) {}
+  constructor(private readonly fetcher: HttpFetch = fetch) {}
 
   get<T>(
     path: string,

@@ -1,6 +1,6 @@
 import { instagramAccountAnemic } from '@toxictoast/instagram-application/testing';
 import { NotFoundError } from '@toxictoast/shared-kernel';
-import type { MetaFetch } from '../types/index.js';
+import type { HttpFetch } from '@toxictoast/shared-types';
 import type { InstagramConnection } from './instagram-connection.service.js';
 import { MetaGraphClient } from './meta-graph-client.service.js';
 import { MetaInstagramReelPublisher } from './meta-instagram-reel-publisher.service.js';
@@ -25,7 +25,7 @@ describe('MetaInstagramReelPublisher', () => {
   const calls: Array<{ url: URL; init: RequestInit }> = [];
   let answers: Array<Response> = [];
   let sleeps = 0;
-  const fakeFetch: MetaFetch = async (url, init) => {
+  const fakeFetch: HttpFetch = async (url, init) => {
     calls.push({ url, init });
     const next = answers.shift();
     if (!next) {

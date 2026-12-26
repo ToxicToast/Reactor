@@ -1,9 +1,9 @@
 import { InMemoryOAuthTokenStore } from '@toxictoast/shared-application/testing';
+import { jsonResponse } from '@toxictoast/shared-system/testing';
+import type { HttpFetch } from '@toxictoast/shared-types';
 import { tiktokAccountAnemic } from '@toxictoast/tiktok-application/testing';
 import type { TikTokAccountId } from '@toxictoast/tiktok-domain';
 import { TikTokApiError } from '../errors/index.js';
-import { jsonResponse } from '../testing/index.js';
-import type { TikTokFetch } from '../types/index.js';
 import { TikTokApiClient } from './tiktok-api-client.service.js';
 import { TikTokApiVideoSource } from './tiktok-api-video-source.service.js';
 import { TikTokConnection } from './tiktok-connection.service.js';
@@ -27,7 +27,7 @@ describe('TikTokApiVideoSource', () => {
   const bodies: Array<{ path: string; body: Record<string, unknown> }> = [];
   let failWith: string | null = null;
 
-  const fakeFetch: TikTokFetch = async (url, init) => {
+  const fakeFetch: HttpFetch = async (url, init) => {
     const body = JSON.parse(String(init.body)) as Record<string, unknown>;
     bodies.push({ path: url.pathname, body });
     if (failWith) {

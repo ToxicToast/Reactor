@@ -1,14 +1,17 @@
-import { HTTP_TIMEOUTS, type Nullable } from '@toxictoast/shared-types';
+import {
+  HTTP_TIMEOUTS,
+  type HttpFetch,
+  type Nullable,
+} from '@toxictoast/shared-types';
 import { META_GRAPH } from '../constants/index.js';
 import { metaGraphErrorOf } from '../functions/index.js';
-import type { MetaFetch } from '../types/index.js';
 
 /**
  * Dünner Client für die Graph API. Der Token geht nur im
  * Authorization-Header mit, nie in die URL; sonst stünde er in jedem Log.
  */
 export class MetaGraphClient {
-  constructor(private readonly fetcher: MetaFetch = fetch) {}
+  constructor(private readonly fetcher: HttpFetch = fetch) {}
 
   async get<T>(
     path: string,

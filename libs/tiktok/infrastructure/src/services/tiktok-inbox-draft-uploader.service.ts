@@ -1,9 +1,10 @@
 import { PublishError } from '@toxictoast/shared-application';
-import { mediaRangeOf, type MediaFetch } from '@toxictoast/shared-storage';
+import { mediaRangeOf } from '@toxictoast/shared-storage';
 import { errorMessage, wait, type Sleep } from '@toxictoast/shared-system';
 import {
   HTTP_STATUSES,
   HTTP_TIMEOUTS,
+  type HttpFetch,
   type Nullable,
 } from '@toxictoast/shared-types';
 import type {
@@ -39,7 +40,7 @@ export class TikTokInboxDraftUploader implements TikTokDraftUploader {
   constructor(
     private readonly connection: TikTokConnection,
     private readonly api: TikTokApiClient,
-    private readonly fetcher: MediaFetch = fetch,
+    private readonly fetcher: HttpFetch<string> = fetch,
     private readonly sleep: Sleep = wait,
   ) {}
 

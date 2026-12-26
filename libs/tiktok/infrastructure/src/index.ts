@@ -8,4 +8,3 @@ export * from './migrations/index.js';
 export * from './repositories/index.js';
 export * from './schemas/index.js';
 export * from './services/index.js';
-export * from './types/index.js';
