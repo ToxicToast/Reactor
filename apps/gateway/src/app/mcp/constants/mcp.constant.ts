@@ -1,0 +1,21 @@
+export const MCP_SERVER = {
+  NAME: 'azkaban',
+  VERSION: '1.0.0',
+} as const;
+
+export const MCP_PATHS = {
+  ENDPOINT: 'mcp',
+  /** RFC 9728: Metadaten des geschützten Endpunkts */
+  PROTECTED_RESOURCE: '.well-known/oauth-protected-resource',
+} as const;
+
+export const MCP_AUTH = {
+  HEADER: 'WWW-Authenticate',
+  REALM: 'mcp',
+  BEARER_METHODS: ['header'],
+  ERROR: 'unauthorized',
+} as const;
+
+export const MCP_TOOL_NAMES = {
+  WHOAMI: 'whoami',
+} as const;
