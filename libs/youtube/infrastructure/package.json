@@ -37,7 +37,7 @@
     }
   },
   "dependencies": {
-    "@googleapis/youtube": "^40.1.0",
+    "@googleapis/youtube": "^42.0.0",
     "@googleapis/youtubeanalytics": "^11.0.1",
     "@toxictoast/shared-application": "*",
     "@toxictoast/shared-kernel": "*",
