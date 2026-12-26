@@ -4,3 +4,6 @@ export * from './www-authenticate-of.function.js';
 export * from './audience-list-of.function.js';
 export * from './json-content.function.js';
 export * from './method-not-allowed.function.js';
+export * from './tool-error-of.function.js';
+export * from './tool-result-of.function.js';
+export * from './product-without-raw.function.js';

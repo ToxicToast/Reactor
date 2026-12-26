@@ -30,5 +30,7 @@ import { OpenFoodFactsGateway } from './openfoodfacts.gateway.js';
       RequestMetadata,
     ]),
   ],
+  /** für die MCP-Tools */
+  exports: [OpenFoodFactsGateway],
 })
 export class OpenFoodFactsModule {}
