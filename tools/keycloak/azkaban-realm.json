@@ -111,7 +111,9 @@
               "foodfolio.stock.delete",
               "foodfolio.shopping.read",
               "foodfolio.shopping.write",
-              "foodfolio.shopping.delete"
+              "foodfolio.shopping.delete",
+              "openfoodfacts.product.read",
+              "openfoodfacts.product.write"
             ]
           }
         }
@@ -328,6 +330,14 @@
         {
           "name": "foodfolio.shopping.delete",
           "description": "Einträge löschen und wiederherstellen"
+        },
+        {
+          "name": "openfoodfacts.product.read",
+          "description": "Produkt zu einer EAN aus Open Food Facts lesen"
+        },
+        {
+          "name": "openfoodfacts.product.write",
+          "description": "Produkt neu bei Open Food Facts holen"
         }
       ]
     }

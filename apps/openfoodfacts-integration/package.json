@@ -48,7 +48,10 @@
         ],
         "options": {
           "buildTarget": "openfoodfacts-integration:build",
-          "runBuildTargetDependencies": false
+          "runBuildTargetDependencies": false,
+          "runtimeArgs": [
+            "--env-file=apps/openfoodfacts-integration/.env"
+          ]
         },
         "configurations": {
           "development": {
@@ -63,6 +66,29 @@
         "options": {
           "passWithNoTests": true
         }
+      },
+      "docker-build": {
+        "dependsOn": [
+          "prune"
+        ],
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "command": "docker build -f apps/openfoodfacts-integration/Dockerfile -t {args.REGISTRY}/openfoodfacts-integration:{args.VERSION} -t {args.REGISTRY}/openfoodfacts-integration:latest apps/openfoodfacts-integration/dist"
+        }
+      },
+      "docker-push": {
+        "executor": "nx:run-commands",
+        "options": {
+          "VERSION": "local",
+          "REGISTRY": "ghcr.io/toxictoast",
+          "parallel": false,
+          "commands": [
+            "docker push {args.REGISTRY}/openfoodfacts-integration:{args.VERSION}",
+            "docker push {args.REGISTRY}/openfoodfacts-integration:latest"
+          ]
+        }
       }
     },
     "tags": [
@@ -71,12 +97,21 @@
     ]
   },
   "dependencies": {
+    "@toxictoast/openfoodfacts-api": "*",
+    "@toxictoast/openfoodfacts-application": "*",
+    "@toxictoast/openfoodfacts-domain": "*",
+    "@toxictoast/openfoodfacts-infrastructure": "*",
+    "@toxictoast/contracts-proto": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-nest": "*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0",
-    "tslib": "^2.3.0"
+    "rxjs": "^7.8.2",
+    "tslib": "^2.3.0",
+    "typeorm": "^1.1.2",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.0"
