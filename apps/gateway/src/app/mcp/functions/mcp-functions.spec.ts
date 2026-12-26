@@ -3,21 +3,22 @@ import { protectedResourceMetadataOf } from './protected-resource-metadata-of.fu
 import { wwwAuthenticateOf } from './www-authenticate-of.function.js';
 
 const config = {
-  resourceUrl: 'https://mcp.thoraxia.de/mcp',
+  resourceUrl: 'https://api.thoraxia.de/mcp',
   authorizationServer: 'https://auth.thoraxia.de/realms/azkaban',
 };
 
 describe('mcp functions', () => {
-  it('points the client to the metadata below the endpoint path', () => {
+  it('points the client to the metadata below the endpoint path and the scope to ask for', () => {
     expect(wwwAuthenticateOf(config)).toBe(
-      'Bearer realm="mcp", resource_metadata="https://mcp.thoraxia.de/.well-known/oauth-protected-resource/mcp"',
+      'Bearer realm="mcp", resource_metadata="https://api.thoraxia.de/.well-known/oauth-protected-resource/mcp", scope="openid"',
     );
   });
 
-  it('names keycloak as the authorization server', () => {
+  it('names keycloak as the authorization server and only openid as scope', () => {
     expect(protectedResourceMetadataOf(config)).toEqual({
-      resource: 'https://mcp.thoraxia.de/mcp',
+      resource: 'https://api.thoraxia.de/mcp',
       authorization_servers: ['https://auth.thoraxia.de/realms/azkaban'],
+      scopes_supported: ['openid'],
       bearer_methods_supported: ['header'],
       resource_name: 'azkaban',
     });

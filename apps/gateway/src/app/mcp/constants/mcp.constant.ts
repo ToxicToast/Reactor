@@ -13,6 +13,9 @@ export const MCP_AUTH = {
   HEADER: 'WWW-Authenticate',
   REALM: 'mcp',
   BEARER_METHODS: ['header'],
+  /** nur openid anfragen; die Default-Scopes des Clients (u. a. roles) setzt Keycloak selbst */
+  SCOPES: ['openid'],
+  SCOPE_SEPARATOR: ' ',
   ERROR: 'unauthorized',
 } as const;
 
