@@ -25,6 +25,6 @@ export class UpdateTagUseCase implements UseCase<UpdateTagInput, TagAnemic> {
   }
 
   execute(input: UpdateTagInput): Promise<Result<TagAnemic>> {
-    return this.editor.change(input.id, (tag) => tag.updateTitle(input.title));
+    return this.editor.change(input.id, (tag) => tag.rename(input.title));
   }
 }

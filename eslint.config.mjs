@@ -268,6 +268,24 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:foodfolio',
+              onlyDependOnLibsWithTags: [
+                'scope:foodfolio',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
+            {
+              sourceTag: 'scope:openfoodfacts',
+              onlyDependOnLibsWithTags: [
+                'scope:openfoodfacts',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],

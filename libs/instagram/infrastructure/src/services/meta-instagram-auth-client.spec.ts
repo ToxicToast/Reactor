@@ -1,6 +1,6 @@
 import { INSTAGRAM_SCOPES } from '@toxictoast/instagram-application';
 import { ValidationError } from '@toxictoast/shared-kernel';
-import type { MetaFetch } from '../types/index.js';
+import type { HttpFetch } from '@toxictoast/shared-types';
 import { MetaGraphClient } from './meta-graph-client.service.js';
 import { MetaInstagramAuthClient } from './meta-instagram-auth-client.service.js';
 
@@ -16,7 +16,7 @@ describe('MetaInstagramAuthClient', () => {
   const calls: Array<{ url: URL; authorization: string | null }> = [];
   let ownPages: Array<unknown> = [];
 
-  const fakeFetch: MetaFetch = async (url, init) => {
+  const fakeFetch: HttpFetch = async (url, init) => {
     const headers = new Headers(init.headers);
     calls.push({ url, authorization: headers.get('Authorization') });
     const path = url.pathname;

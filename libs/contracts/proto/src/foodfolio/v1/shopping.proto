@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package foodfolio.v1;
+
+service ShoppingService {
+  rpc CreateShoppingEntry(CreateShoppingEntryRequest) returns (CreateShoppingEntryResponse);
+  rpc UpdateShoppingEntry(UpdateShoppingEntryRequest) returns (UpdateShoppingEntryResponse);
+  rpc CheckShoppingEntry(CheckShoppingEntryRequest) returns (CheckShoppingEntryResponse);
+  rpc UncheckShoppingEntry(UncheckShoppingEntryRequest) returns (UncheckShoppingEntryResponse);
+  rpc DeleteShoppingEntry(DeleteShoppingEntryRequest) returns (DeleteShoppingEntryResponse);
+  rpc RestoreShoppingEntry(RestoreShoppingEntryRequest) returns (RestoreShoppingEntryResponse);
+  rpc GetShoppingList(GetShoppingListRequest) returns (GetShoppingListResponse);
+}
+
+message ShoppingEntry {
+  string id = 1;
+  optional string title = 2;
+  optional string item_id = 3;
+  int32 quantity = 4;
+  optional string done_at = 5;
+  string created_at = 6;
+  optional string updated_at = 7;
+  optional string deleted_at = 8;
+}
+
+message ShoppingSuggestion {
+  string item_id = 1;
+  string title = 2;
+  string category_id = 3;
+  int32 stock = 4;
+  int32 min_sku = 5;
+  int32 max_sku = 6;
+  int32 needed = 7;
+}
+
+message CreateShoppingEntryRequest {
+  optional string title = 1;
+  optional string item_id = 2;
+  int32 quantity = 3;
+}
+
+message CreateShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message UpdateShoppingEntryRequest {
+  string id = 1;
+  optional string title = 2;
+  optional string item_id = 3;
+  int32 quantity = 4;
+}
+
+message UpdateShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message CheckShoppingEntryRequest {
+  string id = 1;
+}
+
+message CheckShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message UncheckShoppingEntryRequest {
+  string id = 1;
+}
+
+message UncheckShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message DeleteShoppingEntryRequest {
+  string id = 1;
+}
+
+message DeleteShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message RestoreShoppingEntryRequest {
+  string id = 1;
+}
+
+message RestoreShoppingEntryResponse {
+  ShoppingEntry entry = 1;
+}
+
+message GetShoppingListRequest {}
+
+message GetShoppingListResponse {
+  repeated ShoppingSuggestion suggestions = 1;
+  repeated ShoppingEntry entries = 2;
+}

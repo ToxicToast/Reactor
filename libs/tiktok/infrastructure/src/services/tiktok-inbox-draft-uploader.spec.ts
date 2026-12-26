@@ -1,6 +1,6 @@
 import { NotFoundError } from '@toxictoast/shared-kernel';
+import { jsonResponse } from '@toxictoast/shared-system/testing';
 import { tiktokAccountAnemic } from '@toxictoast/tiktok-application/testing';
-import { jsonResponse } from '../testing/index.js';
 import { TikTokApiClient } from './tiktok-api-client.service.js';
 import type { TikTokConnection } from './tiktok-connection.service.js';
 import { TikTokInboxDraftUploader } from './tiktok-inbox-draft-uploader.service.js';

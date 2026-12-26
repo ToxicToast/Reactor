@@ -11,3 +11,7 @@ export * from './counter-columns.function.js';
 export * from './primary-column.function.js';
 export * from './oauth-token-schema.function.js';
 export * from './publication-checkpoint-schema.function.js';
+export * from './titled-schema.function.js';
+export * from './titled-tree-indices.function.js';
+export * from './titled-tree-schema.function.js';
+export * from './titled-indices.function.js';

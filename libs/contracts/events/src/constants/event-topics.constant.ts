@@ -1,4 +1,5 @@
 import { BlogTopics } from './blog-topics.constant.js';
+import { FoodfolioTopics } from './foodfolio-topics.constant.js';
 import { InstagramTopics } from './instagram-topics.constant.js';
 import { PublisherTopics } from './publisher-topics.constant.js';
 import { SecurityTopics } from './security-topics.constant.js';
@@ -22,4 +23,5 @@ export const EVENT_TOPICS: ReadonlyArray<string> = [
   ...Object.values(InstagramTopics),
   ...Object.values(TikTokTopics),
   ...Object.values(PublisherTopics),
+  ...Object.values(FoodfolioTopics),
 ];

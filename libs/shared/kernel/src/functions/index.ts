@@ -13,3 +13,8 @@ export * from './metrics-changed.function.js';
 export * from './normalize-scopes.function.js';
 export * from './missing-scopes.function.js';
 export * from './chunks-of.function.js';
+export * from './title-of.function.js';
+export * from './is-valid-ean.function.js';
+export * from './trimmed-text-of.function.js';
+export * from './finite-number-of.function.js';
+export * from './string-list-of.function.js';

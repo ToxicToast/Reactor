@@ -1,3 +1,5 @@
+import type { Jsonified } from './jsonified.type.js';
+
 export type JsonValue<T> = T extends Date
   ? string
   : T extends string
@@ -6,4 +8,6 @@ export type JsonValue<T> = T extends Date
       : string
     : T extends ReadonlyArray<infer TItem>
       ? ReadonlyArray<JsonValue<TItem>>
-      : T;
+      : T extends object
+        ? Jsonified<T>
+        : T;

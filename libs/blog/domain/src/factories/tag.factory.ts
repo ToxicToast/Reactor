@@ -2,7 +2,7 @@ import {
   DomainContext,
   Factory,
   Result,
-  ValidationError,
+  titleOf,
 } from '@toxictoast/shared-kernel';
 import type { TagAnemic } from '../anemics/index.js';
 import { TagDomain } from '../domains/index.js';
@@ -21,11 +21,11 @@ export class TagFactory implements Factory<TagAnemic, TagDomain, TagData> {
   }
 
   createDomain(data: TagData): Result<TagDomain> {
-    const trimmed = data.title.trim();
-    if (!trimmed) {
-      return Result.fail(new ValidationError('Title must not be empty'));
+    const title = titleOf(data.title);
+    if (title.isFailure) {
+      return Result.fail(title.error);
     }
-    const slug = Slug.fromTitle(trimmed);
+    const slug = Slug.fromTitle(title.value);
     if (slug.isFailure) {
       return Result.fail(slug.error);
     }
@@ -33,7 +33,7 @@ export class TagFactory implements Factory<TagAnemic, TagDomain, TagData> {
     const domain = new TagDomain(
       {
         id: this.ctx.id.generate<'Tag'>(),
-        title: trimmed,
+        title: title.value,
         slug: slug.value.value,
         created_at: this.ctx.date.now(),
         updated_at: null,

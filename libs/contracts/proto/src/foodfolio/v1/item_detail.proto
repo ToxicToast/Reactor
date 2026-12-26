@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package foodfolio.v1;
+
+service ItemDetailService {
+  rpc PurchaseItemDetails(PurchaseItemDetailsRequest) returns (PurchaseItemDetailsResponse);
+  rpc OpenItemDetail(OpenItemDetailRequest) returns (OpenItemDetailResponse);
+  rpc ConsumeItemDetail(ConsumeItemDetailRequest) returns (ConsumeItemDetailResponse);
+  rpc DiscardItemDetail(DiscardItemDetailRequest) returns (DiscardItemDetailResponse);
+  rpc TransferItemDetail(TransferItemDetailRequest) returns (TransferItemDetailResponse);
+  rpc DeleteItemDetail(DeleteItemDetailRequest) returns (DeleteItemDetailResponse);
+  rpc RestoreItemDetail(RestoreItemDetailRequest) returns (RestoreItemDetailResponse);
+  rpc GetItemDetail(GetItemDetailRequest) returns (GetItemDetailResponse);
+  rpc ListItemStock(ListItemStockRequest) returns (ListItemStockResponse);
+  rpc WarnExpiringItemDetails(WarnExpiringItemDetailsRequest) returns (WarnExpiringItemDetailsResponse);
+}
+
+message ItemDetail {
+  string id = 1;
+  string item_id = 2;
+  string variant_id = 3;
+  string location_id = 4;
+  optional string warehouse_id = 5;
+  optional double price = 6;
+  optional string art_no = 7;
+  bool returnable = 8;
+  string purchased_at = 9;
+  optional string expires_at = 10;
+  optional string opened_at = 11;
+  optional string consumed_at = 12;
+  optional string discarded_at = 13;
+  string status = 14;
+  string created_at = 15;
+  optional string updated_at = 16;
+  optional string deleted_at = 17;
+  string item_title = 18;
+  string variant_title = 19;
+  string location_title = 20;
+}
+
+message PurchaseItemDetailsRequest {
+  string item_id = 1;
+  string variant_id = 2;
+  string location_id = 3;
+  optional string warehouse_id = 4;
+  optional double price = 5;
+  optional string art_no = 6;
+  bool returnable = 7;
+  optional string purchased_at = 8;
+  optional string expires_at = 9;
+  int32 quantity = 10;
+}
+
+message PurchaseItemDetailsResponse {
+  repeated ItemDetail item_details = 1;
+}
+
+message OpenItemDetailRequest {
+  string id = 1;
+}
+
+message OpenItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message ConsumeItemDetailRequest {
+  string id = 1;
+}
+
+message ConsumeItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message DiscardItemDetailRequest {
+  string id = 1;
+}
+
+message DiscardItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message TransferItemDetailRequest {
+  string id = 1;
+  string location_id = 2;
+}
+
+message TransferItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message DeleteItemDetailRequest {
+  string id = 1;
+}
+
+message DeleteItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message RestoreItemDetailRequest {
+  string id = 1;
+}
+
+message RestoreItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message GetItemDetailRequest {
+  string id = 1;
+  bool with_deleted = 2;
+}
+
+message GetItemDetailResponse {
+  ItemDetail item_detail = 1;
+}
+
+message ListItemStockRequest {
+  string item_id = 1;
+}
+
+message ListItemStockResponse {
+  repeated ItemDetail item_details = 1;
+}
+
+message WarnExpiringItemDetailsRequest {}
+
+message WarnExpiringItemDetailsResponse {
+  int32 expiring = 1;
+  int32 expired = 2;
+}

@@ -5,4 +5,5 @@ export const SERVICE_DISCORD_COLORS = {
   SECURITY: 0xe74c3c,
   SHORTENER: 0x1abc9c,
   WEBHOOK: 0x95a5a6,
+  FOODFOLIO: 0xe67e22,
 } as const;

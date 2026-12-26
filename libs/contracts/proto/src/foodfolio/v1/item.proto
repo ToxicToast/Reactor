@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package foodfolio.v1;
+
+service ItemService {
+  rpc CreateItem(CreateItemRequest) returns (CreateItemResponse);
+  rpc UpdateItem(UpdateItemRequest) returns (UpdateItemResponse);
+  rpc ChangeItemCategory(ChangeItemCategoryRequest) returns (ChangeItemCategoryResponse);
+  rpc SetItemStockLimits(SetItemStockLimitsRequest) returns (SetItemStockLimitsResponse);
+  rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse);
+  rpc RestoreItem(RestoreItemRequest) returns (RestoreItemResponse);
+  rpc GetItem(GetItemRequest) returns (GetItemResponse);
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse);
+  rpc AddItemVariant(AddItemVariantRequest) returns (AddItemVariantResponse);
+  rpc UpdateItemVariant(UpdateItemVariantRequest) returns (UpdateItemVariantResponse);
+  rpc RemoveItemVariant(RemoveItemVariantRequest) returns (RemoveItemVariantResponse);
+  rpc RestoreItemVariant(RestoreItemVariantRequest) returns (RestoreItemVariantResponse);
+  rpc FindItemByEan(FindItemByEanRequest) returns (FindItemByEanResponse);
+}
+
+message ItemVariant {
+  string id = 1;
+  optional string company_id = 2;
+  optional string packaging_id = 3;
+  string title = 4;
+  double amount = 5;
+  string unit = 6;
+  repeated string eans = 7;
+  string created_at = 8;
+  optional string updated_at = 9;
+  optional string deleted_at = 10;
+}
+
+message Item {
+  string id = 1;
+  string title = 2;
+  string category_id = 3;
+  int32 min_sku = 4;
+  int32 max_sku = 5;
+  repeated ItemVariant variants = 6;
+  string created_at = 7;
+  optional string updated_at = 8;
+  optional string deleted_at = 9;
+}
+
+message CreateItemRequest {
+  string title = 1;
+  string category_id = 2;
+  int32 min_sku = 3;
+  int32 max_sku = 4;
+}
+
+message CreateItemResponse {
+  Item item = 1;
+}
+
+message UpdateItemRequest {
+  string id = 1;
+  string title = 2;
+}
+
+message UpdateItemResponse {
+  Item item = 1;
+}
+
+message ChangeItemCategoryRequest {
+  string id = 1;
+  string category_id = 2;
+}
+
+message ChangeItemCategoryResponse {
+  Item item = 1;
+}
+
+message SetItemStockLimitsRequest {
+  string id = 1;
+  int32 min_sku = 2;
+  int32 max_sku = 3;
+}
+
+message SetItemStockLimitsResponse {
+  Item item = 1;
+}
+
+message DeleteItemRequest {
+  string id = 1;
+}
+
+message DeleteItemResponse {
+  Item item = 1;
+}
+
+message RestoreItemRequest {
+  string id = 1;
+}
+
+message RestoreItemResponse {
+  Item item = 1;
+}
+
+message GetItemRequest {
+  string id = 1;
+  bool with_deleted = 2;
+}
+
+message GetItemResponse {
+  Item item = 1;
+}
+
+message ListItemsRequest {
+  optional int32 limit = 1;
+  optional int32 offset = 2;
+  bool with_deleted = 3;
+}
+
+message ListItemsResponse {
+  repeated Item items = 1;
+}
+
+message AddItemVariantRequest {
+  string item_id = 1;
+  optional string company_id = 2;
+  optional string packaging_id = 3;
+  string title = 4;
+  double amount = 5;
+  string unit = 6;
+  repeated string eans = 7;
+}
+
+message AddItemVariantResponse {
+  Item item = 1;
+}
+
+message UpdateItemVariantRequest {
+  string item_id = 1;
+  optional string company_id = 2;
+  optional string packaging_id = 3;
+  string title = 4;
+  double amount = 5;
+  string unit = 6;
+  repeated string eans = 7;
+  string variant_id = 8;
+}
+
+message UpdateItemVariantResponse {
+  Item item = 1;
+}
+
+message RemoveItemVariantRequest {
+  string item_id = 1;
+  string variant_id = 2;
+}
+
+message RemoveItemVariantResponse {
+  Item item = 1;
+}
+
+message RestoreItemVariantRequest {
+  string item_id = 1;
+  string variant_id = 2;
+}
+
+message RestoreItemVariantResponse {
+  Item item = 1;
+}
+
+message FindItemByEanRequest {
+  string ean = 1;
+}
+
+message FindItemByEanResponse {
+  Item item = 1;
+}

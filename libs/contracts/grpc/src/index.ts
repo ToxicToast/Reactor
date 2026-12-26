@@ -25,5 +25,16 @@ export * from './generated/tiktok/v1/tiktok.js';
 
 export * from './generated/webhook/v1/webhook.js';
 
+export * from './generated/foodfolio/v1/warehouse.js';
+export * from './generated/foodfolio/v1/company.js';
+export * from './generated/foodfolio/v1/packaging.js';
+export * from './generated/foodfolio/v1/category.js';
+export * from './generated/foodfolio/v1/location.js';
+export * from './generated/foodfolio/v1/item.js';
+export * from './generated/foodfolio/v1/item_detail.js';
+export * from './generated/foodfolio/v1/shopping.js';
+
+export * from './generated/openfoodfacts/v1/openfoodfacts.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';

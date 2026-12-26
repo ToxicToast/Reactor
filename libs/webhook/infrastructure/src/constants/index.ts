@@ -11,3 +11,4 @@ export * from './security-discord-embeds.constant.js';
 export * from './shortener-discord-embeds.constant.js';
 export * from './webhook-event-discord-embeds.constant.js';
 export * from './webhook-discord-embeds.constant.js';
+export * from './foodfolio-discord-embeds.constant.js';

@@ -80,6 +80,43 @@
             ]
           }
         }
+      },
+      {
+        "name": "foodfolio-admin",
+        "description": "All foodfolio permissions",
+        "composite": true,
+        "composites": {
+          "client": {
+            "azkaban-api": [
+              "foodfolio.warehouse.read",
+              "foodfolio.warehouse.write",
+              "foodfolio.warehouse.delete",
+              "foodfolio.company.read",
+              "foodfolio.company.write",
+              "foodfolio.company.delete",
+              "foodfolio.packaging.read",
+              "foodfolio.packaging.write",
+              "foodfolio.packaging.delete",
+              "foodfolio.category.read",
+              "foodfolio.category.write",
+              "foodfolio.category.delete",
+              "foodfolio.location.read",
+              "foodfolio.location.write",
+              "foodfolio.location.delete",
+              "foodfolio.item.read",
+              "foodfolio.item.write",
+              "foodfolio.item.delete",
+              "foodfolio.stock.read",
+              "foodfolio.stock.write",
+              "foodfolio.stock.delete",
+              "foodfolio.shopping.read",
+              "foodfolio.shopping.write",
+              "foodfolio.shopping.delete",
+              "openfoodfacts.product.read",
+              "openfoodfacts.product.write"
+            ]
+          }
+        }
       }
     ],
     "client": {
@@ -197,6 +234,110 @@
         {
           "name": "publisher.publish",
           "description": "Claim due clip targets and report their results"
+        },
+        {
+          "name": "foodfolio.warehouse.read",
+          "description": "Läden ansehen"
+        },
+        {
+          "name": "foodfolio.warehouse.write",
+          "description": "Läden anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.warehouse.delete",
+          "description": "Läden löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.company.read",
+          "description": "Marken ansehen"
+        },
+        {
+          "name": "foodfolio.company.write",
+          "description": "Marken anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.company.delete",
+          "description": "Marken löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.packaging.read",
+          "description": "Gebinde ansehen"
+        },
+        {
+          "name": "foodfolio.packaging.write",
+          "description": "Gebinde anlegen und umbenennen"
+        },
+        {
+          "name": "foodfolio.packaging.delete",
+          "description": "Gebinde löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.category.read",
+          "description": "Kategorien ansehen"
+        },
+        {
+          "name": "foodfolio.category.write",
+          "description": "Kategorien anlegen, umbenennen und umhängen"
+        },
+        {
+          "name": "foodfolio.category.delete",
+          "description": "Kategorien löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.location.read",
+          "description": "Lagerorte ansehen"
+        },
+        {
+          "name": "foodfolio.location.write",
+          "description": "Lagerorte anlegen, umbenennen, umhängen und als Gefrierfach markieren"
+        },
+        {
+          "name": "foodfolio.location.delete",
+          "description": "Lagerorte löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.item.read",
+          "description": "Produkt ansehen"
+        },
+        {
+          "name": "foodfolio.item.write",
+          "description": "Produkt anlegen, umbenennen"
+        },
+        {
+          "name": "foodfolio.item.delete",
+          "description": "Produkt löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.stock.read",
+          "description": "Bestand ansehen"
+        },
+        {
+          "name": "foodfolio.stock.write",
+          "description": "Bestand einkaufen, öffnen, verbrauchen, wegwerfen und umlagern"
+        },
+        {
+          "name": "foodfolio.stock.delete",
+          "description": "falsch erfasste Einträge löschen, wiederherstellen und gelöschte anzeigen"
+        },
+        {
+          "name": "foodfolio.shopping.read",
+          "description": "Einkaufsliste ansehen"
+        },
+        {
+          "name": "foodfolio.shopping.write",
+          "description": "Einträge anlegen, ändern und abhaken"
+        },
+        {
+          "name": "foodfolio.shopping.delete",
+          "description": "Einträge löschen und wiederherstellen"
+        },
+        {
+          "name": "openfoodfacts.product.read",
+          "description": "Produkt zu einer EAN aus Open Food Facts lesen"
+        },
+        {
+          "name": "openfoodfacts.product.write",
+          "description": "Produkt neu bei Open Food Facts holen"
         }
       ]
     }

@@ -11,6 +11,7 @@ import { redisConnectionFromEnv } from '@toxictoast/shared-system';
 import { AuditJobsModule } from './audit/audit-jobs.module.js';
 import { BlogJobsModule } from './blog/blog-jobs.module.js';
 import { CronjobConfigModule } from './cronjob-config.module.js';
+import { FoodfolioJobsModule } from './foodfolio/foodfolio-jobs.module.js';
 import { defaultJobOptionsFromEnv } from './functions/index.js';
 import { InstagramJobsModule } from './instagram/instagram-jobs.module.js';
 import { PublishingJobsModule } from './publishing/publishing-jobs.module.js';
@@ -48,6 +49,7 @@ import { YouTubeJobsModule } from './youtube/youtube-jobs.module.js';
     TikTokJobsModule,
     SocialJobsModule,
     PublishingJobsModule,
+    FoodfolioJobsModule,
   ],
 })
 export class AppModule {}

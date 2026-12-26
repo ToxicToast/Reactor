@@ -1,0 +1,7 @@
+export const FOODFOLIO_ENV = {
+  EXPIRY_WARNING_DAYS: 'FOODFOLIO_EXPIRY_WARNING_DAYS',
+} as const;
+
+export const FOODFOLIO_DEFAULTS = {
+  EXPIRY_WARNING_DAYS: 3,
+} as const;

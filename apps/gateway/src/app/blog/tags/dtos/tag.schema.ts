@@ -1,10 +1,6 @@
 import { z } from 'zod';
+import { TitledSchema } from '../../../common/dtos/index.js';
 
-export const TagSchema = z.object({
-  id: z.uuid(),
-  title: z.string(),
+export const TagSchema = TitledSchema.extend({
   slug: z.string(),
-  created_at: z.string(),
-  updated_at: z.string().optional(),
-  deleted_at: z.string().optional(),
 });

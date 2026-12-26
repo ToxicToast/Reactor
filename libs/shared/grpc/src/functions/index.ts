@@ -14,3 +14,5 @@ export * from './permission-denied.function.js';
 export * from './require-permission.function.js';
 export * from './has-permission.function.js';
 export * from './parse-optional-uuid.function.js';
+export * from './titled-to-proto.function.js';
+export * from './titled-tree-to-proto.function.js';

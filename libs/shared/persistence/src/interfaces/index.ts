@@ -7,3 +7,6 @@ export * from './oauth-token-row.interface.js';
 export * from './oauth-token-schema-options.interface.js';
 export * from './publication-checkpoint-row.interface.js';
 export * from './publication-checkpoint-schema-options.interface.js';
+export * from './titled-row.interface.js';
+export * from './titled-schema-options.interface.js';
+export * from './titled-tree-row.interface.js';

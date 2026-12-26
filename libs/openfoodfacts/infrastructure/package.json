@@ -1,0 +1,42 @@
+{
+  "name": "@toxictoast/openfoodfacts-infrastructure",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "nx": {
+    "name": "openfoodfacts-infrastructure",
+    "tags": [
+      "scope:openfoodfacts",
+      "type:infrastructure"
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/openfoodfacts/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/openfoodfacts/infrastructure/typeorm.data-source.ts libs/openfoodfacts/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/openfoodfacts/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/openfoodfacts/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/openfoodfacts/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/openfoodfacts/infrastructure/typeorm.data-source.ts"
+      }
+    }
+  },
+  "dependencies": {
+    "@toxictoast/openfoodfacts-application": "*",
+    "@toxictoast/openfoodfacts-domain": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@toxictoast/shared-types": "*",
+    "typeorm": "^1.1.2"
+  }
+}

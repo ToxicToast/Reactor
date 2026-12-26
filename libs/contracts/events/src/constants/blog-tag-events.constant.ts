@@ -1,6 +1,3 @@
-export const BlogTagEvents = {
-  CREATED: 'created',
-  UPDATED: 'updated',
-  DELETED: 'deleted',
-  RESTORED: 'restored',
-} as const;
+import { TitledEvents } from './titled-events.constant.js';
+
+export const BlogTagEvents = TitledEvents;

@@ -233,6 +233,36 @@
     },
     {
       "path": "./libs/webhook/infrastructure"
+    },
+    {
+      "path": "./apps/foodfolio-service"
+    },
+    {
+      "path": "./libs/foodfolio/domain"
+    },
+    {
+      "path": "./libs/foodfolio/application"
+    },
+    {
+      "path": "./libs/foodfolio/infrastructure"
+    },
+    {
+      "path": "./libs/foodfolio/api"
+    },
+    {
+      "path": "./libs/openfoodfacts/domain"
+    },
+    {
+      "path": "./libs/openfoodfacts/application"
+    },
+    {
+      "path": "./libs/openfoodfacts/infrastructure"
+    },
+    {
+      "path": "./libs/openfoodfacts/api"
+    },
+    {
+      "path": "./apps/openfoodfacts-integration"
     }
   ],
   "compilerOptions": {}

@@ -1,8 +1,8 @@
 import { ValidationError } from '@toxictoast/shared-kernel';
+import { jsonResponse } from '@toxictoast/shared-system/testing';
+import type { HttpFetch } from '@toxictoast/shared-types';
 import { TIKTOK_SCOPES } from '@toxictoast/tiktok-application';
 import { TikTokApiError } from '../errors/index.js';
-import { jsonResponse } from '../testing/index.js';
-import type { TikTokFetch } from '../types/index.js';
 import { TikTokApiClient } from './tiktok-api-client.service.js';
 import { TikTokLoginKitAuthClient } from './tiktok-login-kit-auth-client.service.js';
 
@@ -13,7 +13,7 @@ const OPEN_ID = '723f24d7-e717-40f8-a2b6-cb8464cd23b4';
 describe('TikTokLoginKitAuthClient', () => {
   const calls: Array<{ url: URL; init: RequestInit }> = [];
 
-  const fakeFetch: TikTokFetch = async (url, init) => {
+  const fakeFetch: HttpFetch = async (url, init) => {
     calls.push({ url, init });
     if (url.pathname === '/v2/oauth/token/') {
       const form = new URLSearchParams(String(init.body));

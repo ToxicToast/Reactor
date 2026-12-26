@@ -3,10 +3,10 @@ import { errorMessage } from '@toxictoast/shared-system';
 import {
   HTTP_STATUSES,
   HTTP_TIMEOUTS,
+  type HttpFetch,
   type Nullable,
 } from '@toxictoast/shared-types';
 import { MEDIA_RANGE_MESSAGES } from '../constants/index.js';
-import type { MediaFetch } from '../types/index.js';
 
 /**
  * Bytes first bis last (einschließlich) aus der vorsignierten Media-URL;
@@ -15,7 +15,7 @@ import type { MediaFetch } from '../types/index.js';
  * Das Timeout gilt auch für den Body, der danach als Stream weitergereicht wird.
  */
 export const mediaRangeOf = async (
-  fetcher: MediaFetch,
+  fetcher: HttpFetch<string>,
   url: string,
   first: number,
   last: Nullable<number> = null,

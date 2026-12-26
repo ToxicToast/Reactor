@@ -1,6 +1,10 @@
 import { PublishError } from '@toxictoast/shared-application';
 import { mediaRangeOf } from '@toxictoast/shared-storage';
-import { HTTP_STATUSES, HTTP_TIMEOUTS } from '@toxictoast/shared-types';
+import {
+  HTTP_STATUSES,
+  HTTP_TIMEOUTS,
+  type HttpFetch,
+} from '@toxictoast/shared-types';
 import {
   YouTubeUploadStates,
   type YouTubeUploader,
@@ -17,7 +21,6 @@ import {
   isTokenRejected,
   youtubePublishErrorOf,
 } from '../functions/index.js';
-import type { YouTubeFetch } from '../types/index.js';
 import type { YouTubeConnection } from './youtube-connection.service.js';
 
 /**
@@ -28,7 +31,7 @@ import type { YouTubeConnection } from './youtube-connection.service.js';
 export class GoogleYouTubeUploader implements YouTubeUploader {
   constructor(
     private readonly connection: YouTubeConnection,
-    private readonly fetcher: YouTubeFetch = fetch,
+    private readonly fetcher: HttpFetch<string> = fetch,
   ) {}
 
   async createSession(
