@@ -2,15 +2,22 @@ import { status } from '@grpc/grpc-js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { of, throwError } from 'rxjs';
+import type { FoodfolioCategoryGateway } from '../../foodfolio/categories/foodfolio-category.gateway.js';
+import type { CompanyGateway } from '../../foodfolio/companies/company.gateway.js';
 import type { ItemGateway } from '../../foodfolio/items/item.gateway.js';
 import type { LocationGateway } from '../../foodfolio/locations/location.gateway.js';
+import type { PackagingGateway } from '../../foodfolio/packagings/packaging.gateway.js';
 import type { ShoppingGateway } from '../../foodfolio/shopping/shopping.gateway.js';
 import type { ItemDetailGateway } from '../../foodfolio/stock/item-detail.gateway.js';
+import type { WarehouseGateway } from '../../foodfolio/warehouses/warehouse.gateway.js';
 import type { OpenFoodFactsGateway } from '../../openfoodfacts/openfoodfacts.gateway.js';
-import { MCP_TOOL_NAMES } from '../constants/index.js';
+import { MCP_ENTITIES, MCP_TOOL_ACTIONS } from '../constants/index.js';
+import { toolNameOf } from '../functions/index.js';
 import { FoodfolioTools } from './foodfolio.tools.js';
 
 type Handler = (input: Record<string, unknown>) => Promise<CallToolResult>;
+
+const ITEM_ID = '0192f3a0-0000-7000-8000-000000000f01';
 
 const grpcError = (code: number, details: string): Error => {
   return Object.assign(new Error(details), { code, details });
@@ -29,15 +36,20 @@ describe('FoodfolioTools', () => {
     },
   } as unknown as McpServer;
 
-  const items = { findByEan: jest.fn() };
+  const warehouses = { create: jest.fn() };
+  const items = { findByEan: jest.fn(), addVariant: jest.fn() };
   const stock = { consume: jest.fn() };
   const products = { get: jest.fn() };
 
   new FoodfolioTools(
+    warehouses as unknown as WarehouseGateway,
+    {} as CompanyGateway,
+    {} as PackagingGateway,
+    {} as FoodfolioCategoryGateway,
+    {} as LocationGateway,
     items as unknown as ItemGateway,
     stock as unknown as ItemDetailGateway,
     {} as ShoppingGateway,
-    {} as LocationGateway,
     products as unknown as OpenFoodFactsGateway,
   ).register(server);
 
@@ -45,18 +57,36 @@ describe('FoodfolioTools', () => {
     return (handlers.get(name) as Handler)(input);
   };
 
-  it('answers a known barcode from foodfolio', async () => {
-    items.findByEan.mockReturnValue(of({ item: { id: 'i-1', title: 'Cola' } }));
+  it('registers every foodfolio endpoint as a tool', () => {
+    expect(handlers.size).toBe(62);
+  });
 
-    const result = await call(MCP_TOOL_NAMES.FOODFOLIO_FIND_BY_EAN, {
-      ean: '5449000131805',
-    });
+  it('creates a shop through the titled tools', async () => {
+    warehouses.create.mockReturnValue(of({ warehouse: { title: 'Rewe' } }));
 
-    expect(JSON.parse(textOf(result))).toEqual({
-      source: 'foodfolio',
-      item: { id: 'i-1', title: 'Cola' },
+    await call(
+      toolNameOf(MCP_ENTITIES.FOODFOLIO_WAREHOUSE, MCP_TOOL_ACTIONS.CREATE),
+      { title: 'Rewe' },
+    );
+
+    expect(warehouses.create).toHaveBeenCalledWith({ title: 'Rewe' });
+  });
+
+  it('adds a variant to the item given as id', async () => {
+    items.addVariant.mockReturnValue(of({ item: { id: ITEM_ID } }));
+
+    await call(
+      toolNameOf(MCP_ENTITIES.FOODFOLIO_VARIANT, MCP_TOOL_ACTIONS.ADD),
+      {
+        id: ITEM_ID,
+        title: 'Ultra White 500 ml',
+      },
+    );
+
+    expect(items.addVariant).toHaveBeenCalledWith({
+      item_id: ITEM_ID,
+      title: 'Ultra White 500 ml',
     });
-    expect(products.get).not.toHaveBeenCalled();
   });
 
   it('falls back to open food facts without the raw data', async () => {
@@ -64,16 +94,17 @@ describe('FoodfolioTools', () => {
       throwError(() => grpcError(status.NOT_FOUND, 'Item not found')),
     );
     products.get.mockReturnValue(
-      of({ product: { ean: '5449000131805', name: 'Cola', raw: '{}' } }),
+      of({ product: { ean: '5060337500401', name: 'Monster', raw: '{}' } }),
     );
 
-    const result = await call(MCP_TOOL_NAMES.FOODFOLIO_FIND_BY_EAN, {
-      ean: '5449000131805',
-    });
+    const result = await call(
+      toolNameOf(MCP_ENTITIES.FOODFOLIO_ITEM, MCP_TOOL_ACTIONS.FIND_BY_EAN),
+      { ean: '5060337500401' },
+    );
 
     expect(JSON.parse(textOf(result))).toEqual({
       source: 'openfoodfacts',
-      product: { ean: '5449000131805', name: 'Cola' },
+      product: { ean: '5060337500401', name: 'Monster' },
     });
   });
 
@@ -84,7 +115,10 @@ describe('FoodfolioTools', () => {
       ),
     );
 
-    const result = await call(MCP_TOOL_NAMES.FOODFOLIO_CONSUME, { id: 'd-1' });
+    const result = await call(
+      toolNameOf(MCP_ENTITIES.FOODFOLIO_STOCK, MCP_TOOL_ACTIONS.CONSUME),
+      { id: 'd-1' },
+    );
 
     expect(result.isError).toBe(true);
     expect(textOf(result)).toBe('missing permission');

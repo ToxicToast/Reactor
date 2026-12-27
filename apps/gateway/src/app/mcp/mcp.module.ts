@@ -10,11 +10,15 @@ import { CommentGateway } from '../blog/comments/comment.gateway.js';
 import { PostGateway } from '../blog/posts/post.gateway.js';
 import { TagGateway } from '../blog/tags/tag.gateway.js';
 import { GATEWAY_TOKENS } from '../constants/index.js';
+import { FoodfolioCategoryGateway } from '../foodfolio/categories/foodfolio-category.gateway.js';
+import { CompanyGateway } from '../foodfolio/companies/company.gateway.js';
 import { FoodfolioModule } from '../foodfolio/foodfolio.module.js';
 import { ItemGateway } from '../foodfolio/items/item.gateway.js';
 import { LocationGateway } from '../foodfolio/locations/location.gateway.js';
+import { PackagingGateway } from '../foodfolio/packagings/packaging.gateway.js';
 import { ShoppingGateway } from '../foodfolio/shopping/shopping.gateway.js';
 import { ItemDetailGateway } from '../foodfolio/stock/item-detail.gateway.js';
+import { WarehouseGateway } from '../foodfolio/warehouses/warehouse.gateway.js';
 import { OpenFoodFactsModule } from '../openfoodfacts/openfoodfacts.module.js';
 import { OpenFoodFactsGateway } from '../openfoodfacts/openfoodfacts.gateway.js';
 import { LinkGateway } from '../shortener/link.gateway.js';
@@ -53,10 +57,14 @@ const { KEYCLOAK_CONFIG, MCP_CONFIG, MCP_TOOLS } = GATEWAY_TOKENS;
     // ── Tools ───────────────────────────────────
     provideClass(SessionTools, [ActorContext]),
     provideClass(FoodfolioTools, [
+      WarehouseGateway,
+      CompanyGateway,
+      PackagingGateway,
+      FoodfolioCategoryGateway,
+      LocationGateway,
       ItemGateway,
       ItemDetailGateway,
       ShoppingGateway,
-      LocationGateway,
       OpenFoodFactsGateway,
     ]),
     provideClass(OpenFoodFactsTools, [OpenFoodFactsGateway]),
