@@ -1,8 +1,15 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { firstValueFrom } from 'rxjs';
+import {
+  EanParamDto,
+  IdParamDto,
+  PagingSchema,
+} from '../../common/dtos/index.js';
 import type { ItemGateway } from '../../foodfolio/items/item.gateway.js';
 import type { LocationGateway } from '../../foodfolio/locations/location.gateway.js';
+import { ShoppingEntryBodyDto } from '../../foodfolio/shopping/dtos/index.js';
 import type { ShoppingGateway } from '../../foodfolio/shopping/shopping.gateway.js';
+import { PurchaseItemDetailsDto } from '../../foodfolio/stock/dtos/index.js';
 import type { ItemDetailGateway } from '../../foodfolio/stock/item-detail.gateway.js';
 import { isGrpcNotFound } from '../../grpc/functions/index.js';
 import type { OpenFoodFactsGateway } from '../../openfoodfacts/openfoodfacts.gateway.js';
@@ -13,7 +20,6 @@ import {
   toolResultOf,
 } from '../functions/index.js';
 import type { McpTools } from '../interfaces/index.js';
-import { FOODFOLIO_TOOL_INPUTS } from '../schemas/index.js';
 
 export class FoodfolioTools implements McpTools {
   constructor(
@@ -36,8 +42,8 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Find by barcode',
         description:
-          'Looks up a barcode. Returns the Foodfolio item with its variants if it is known, otherwise the Open Food Facts product as a suggestion for creating one.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.EAN,
+          'Looks up a barcode (EAN-8, UPC-A or EAN-13). Returns the Foodfolio item with its variants if it is known, otherwise the Open Food Facts product as a suggestion for creating one.',
+        inputSchema: EanParamDto.schema,
         annotations: { readOnlyHint: true },
       },
       async ({ ean }) => {
@@ -64,7 +70,7 @@ export class FoodfolioTools implements McpTools {
         title: 'List items',
         description:
           'Lists Foodfolio items with their variants, stock limits and barcodes. Use it to find item and variant ids.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.PAGING,
+        inputSchema: PagingSchema,
         annotations: { readOnlyHint: true },
       },
       async ({ limit, offset }) => {
@@ -80,7 +86,7 @@ export class FoodfolioTools implements McpTools {
         title: 'List locations',
         description:
           'Lists the storage locations as a tree (parent_id) with their freezer flag. Use it to find location ids.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.PAGING,
+        inputSchema: PagingSchema,
         annotations: { readOnlyHint: true },
       },
       async ({ limit, offset }) => {
@@ -97,12 +103,12 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Stock of an item',
         description:
-          'Lists the packages of an item that are still in stock (unopened or opened), soonest expiry first.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.ITEM,
+          'Lists the packages of an item (id = item id) that are still in stock, unopened or opened, soonest expiry first.',
+        inputSchema: IdParamDto.schema,
         annotations: { readOnlyHint: true },
       },
-      async ({ item_id }) => {
-        return toolResultOf(this.stock.listStock(item_id));
+      async ({ id }) => {
+        return toolResultOf(this.stock.listStock(id));
       },
     );
 
@@ -111,8 +117,8 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Record a purchase',
         description:
-          'Records bought packages of one variant at one location. Each package becomes its own stock entry. Open shopping list entries for the item get checked off.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.PURCHASE,
+          'Records bought packages of one variant at one location. Each package becomes its own stock entry. Dates are ISO 8601 date-times, the price is per package in euro. Open shopping list entries for the item get checked off.',
+        inputSchema: PurchaseItemDetailsDto.schema,
       },
       async (input) => {
         return toolResultOf(this.stock.purchase(input));
@@ -123,8 +129,8 @@ export class FoodfolioTools implements McpTools {
       MCP_TOOL_NAMES.FOODFOLIO_OPEN,
       {
         title: 'Open a package',
-        description: 'Marks one package in stock as opened.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.ITEM_DETAIL,
+        description: 'Marks one package in stock (id = package id) as opened.',
+        inputSchema: IdParamDto.schema,
         annotations: { idempotentHint: true },
       },
       async ({ id }) => {
@@ -137,8 +143,8 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Consume a package',
         description:
-          'Marks one package as used up; it leaves the stock and may put the item on the shopping list.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.ITEM_DETAIL,
+          'Marks one package (id = package id) as used up; it leaves the stock and may put the item on the shopping list.',
+        inputSchema: IdParamDto.schema,
         annotations: { idempotentHint: true },
       },
       async ({ id }) => {
@@ -151,8 +157,8 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Discard a package',
         description:
-          'Marks one package as thrown away, e.g. because it expired; it leaves the stock.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.ITEM_DETAIL,
+          'Marks one package (id = package id) as thrown away, e.g. because it expired; it leaves the stock.',
+        inputSchema: IdParamDto.schema,
         annotations: { destructiveHint: true, idempotentHint: true },
       },
       async ({ id }) => {
@@ -180,11 +186,11 @@ export class FoodfolioTools implements McpTools {
       {
         title: 'Add to shopping list',
         description:
-          'Adds an entry to the shopping list, either for an item (item_id) or as free text (title), never both.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.SHOPPING_ENTRY,
+          'Adds an entry to the shopping list, either for an item (item_id, preferred) or as free text (title), never both.',
+        inputSchema: ShoppingEntryBodyDto.schema,
       },
-      async ({ title, item_id, quantity }) => {
-        return toolResultOf(this.shopping.create({ title, item_id, quantity }));
+      async (input) => {
+        return toolResultOf(this.shopping.create(input));
       },
     );
 
@@ -192,8 +198,9 @@ export class FoodfolioTools implements McpTools {
       MCP_TOOL_NAMES.FOODFOLIO_CHECK_SHOPPING_ENTRY,
       {
         title: 'Check off shopping entry',
-        description: 'Checks off one manual entry of the shopping list.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.SHOPPING_ENTRY_ID,
+        description:
+          'Checks off one manual entry of the shopping list (id = entry id).',
+        inputSchema: IdParamDto.schema,
         annotations: { idempotentHint: true },
       },
       async ({ id }) => {

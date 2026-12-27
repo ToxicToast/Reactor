@@ -1,9 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { EanParamDto } from '../../common/dtos/index.js';
 import type { OpenFoodFactsGateway } from '../../openfoodfacts/openfoodfacts.gateway.js';
 import { MCP_TOOL_NAMES } from '../constants/index.js';
 import { productWithoutRaw, toolResultOf } from '../functions/index.js';
 import type { McpTools } from '../interfaces/index.js';
-import { FOODFOLIO_TOOL_INPUTS } from '../schemas/index.js';
 
 export class OpenFoodFactsTools implements McpTools {
   constructor(private readonly products: OpenFoodFactsGateway) {}
@@ -15,7 +15,7 @@ export class OpenFoodFactsTools implements McpTools {
         title: 'Nutrition facts',
         description:
           'Nutrition facts of a product by barcode from Open Food Facts: energy in kcal, fat, saturated fat, carbohydrates, sugars, fiber, proteins and salt per 100 g and per serving, plus Nutri-Score, NOVA group, serving size and allergens.',
-        inputSchema: FOODFOLIO_TOOL_INPUTS.EAN,
+        inputSchema: EanParamDto.schema,
         annotations: { readOnlyHint: true, openWorldHint: true },
       },
       async ({ ean }) => {

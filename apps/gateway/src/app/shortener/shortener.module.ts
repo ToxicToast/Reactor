@@ -59,5 +59,7 @@ import { LinkClickReporter } from './services/index.js';
       GATEWAY_TOKENS.COUNTRY_LOOKUP,
     ]),
   ],
+  /** für die MCP-Tools */
+  exports: [LinkGateway],
 })
 export class ShortenerModule {}

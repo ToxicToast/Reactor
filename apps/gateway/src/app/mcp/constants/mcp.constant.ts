@@ -33,6 +33,20 @@ export const MCP_TOOL_NAMES = {
   FOODFOLIO_ADD_TO_SHOPPING_LIST: 'foodfolio_add_to_shopping_list',
   FOODFOLIO_CHECK_SHOPPING_ENTRY: 'foodfolio_check_shopping_entry',
   OPENFOODFACTS_NUTRITION: 'openfoodfacts_nutrition',
+  BLOG_LIST_POSTS: 'blog_list_posts',
+  BLOG_GET_POST: 'blog_get_post',
+  BLOG_CREATE_POST: 'blog_create_post',
+  BLOG_UPDATE_POST: 'blog_update_post',
+  BLOG_PUBLISH_POST: 'blog_publish_post',
+  BLOG_ARCHIVE_POST: 'blog_archive_post',
+  BLOG_LIST_CATEGORIES: 'blog_list_categories',
+  BLOG_LIST_TAGS: 'blog_list_tags',
+  BLOG_LIST_COMMENTS: 'blog_list_comments',
+  BLOG_MODERATE_COMMENT: 'blog_moderate_comment',
+  SHORTENER_LIST_LINKS: 'shortener_list_links',
+  SHORTENER_CREATE_LINK: 'shortener_create_link',
+  SHORTENER_UPDATE_LINK: 'shortener_update_link',
+  SHORTENER_LINK_STATS: 'shortener_link_stats',
 } as const;
 
 /** woher foodfolio_find_by_ean seine Antwort hat */
