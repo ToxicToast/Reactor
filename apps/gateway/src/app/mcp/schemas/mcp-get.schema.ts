@@ -1,6 +1,6 @@
-import { z } from 'zod';
 import { IdParamDto } from '../../common/dtos/index.js';
+import { McpWithDeletedSchema } from './mcp-with-deleted.schema.js';
 
-export const McpGetSchema = IdParamDto.schema.extend({
-  with_deleted: z.boolean().default(false),
-});
+export const McpGetSchema = IdParamDto.schema.extend(
+  McpWithDeletedSchema.shape,
+);

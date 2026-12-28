@@ -40,6 +40,12 @@ import { MediaGateway } from './media/media.gateway.js';
     provideClass(MediaGateway, [BLOG_GRPC_CLIENT, RequestMetadata]),
   ],
   /** für die MCP-Tools */
-  exports: [PostGateway, CommentGateway, CategoryGateway, TagGateway],
+  exports: [
+    PostGateway,
+    CommentGateway,
+    CategoryGateway,
+    TagGateway,
+    MediaGateway,
+  ],
 })
 export class BlogModule {}

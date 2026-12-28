@@ -9,6 +9,7 @@ import { CategoryGateway } from '../blog/categories/category.gateway.js';
 import { CommentGateway } from '../blog/comments/comment.gateway.js';
 import { PostGateway } from '../blog/posts/post.gateway.js';
 import { TagGateway } from '../blog/tags/tag.gateway.js';
+import { MediaGateway } from '../blog/media/media.gateway.js';
 import { GATEWAY_TOKENS } from '../constants/index.js';
 import { FoodfolioCategoryGateway } from '../foodfolio/categories/foodfolio-category.gateway.js';
 import { CompanyGateway } from '../foodfolio/companies/company.gateway.js';
@@ -73,6 +74,7 @@ const { KEYCLOAK_CONFIG, MCP_CONFIG, MCP_TOOLS } = GATEWAY_TOKENS;
       CommentGateway,
       CategoryGateway,
       TagGateway,
+      MediaGateway,
     ]),
     provideClass(ShortenerTools, [LinkGateway]),
     {

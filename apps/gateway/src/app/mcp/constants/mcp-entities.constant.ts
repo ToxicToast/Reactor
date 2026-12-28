@@ -51,4 +51,34 @@ export const MCP_ENTITIES = {
     singular: 'Open Food Facts product',
     plural: 'Open Food Facts products',
   },
+  BLOG_POST: {
+    prefix: 'blog_post',
+    singular: 'blog post',
+    plural: 'blog posts',
+  },
+  BLOG_CATEGORY: {
+    prefix: 'blog_category',
+    singular: 'blog category',
+    plural: 'blog categories',
+  },
+  BLOG_TAG: {
+    prefix: 'blog_tag',
+    singular: 'blog tag',
+    plural: 'blog tags',
+  },
+  BLOG_COMMENT: {
+    prefix: 'blog_comment',
+    singular: 'blog comment',
+    plural: 'blog comments',
+  },
+  BLOG_MEDIA: {
+    prefix: 'blog_media',
+    singular: 'blog image (media)',
+    plural: 'blog images (media)',
+  },
+  SHORTENER_LINK: {
+    prefix: 'shortener_link',
+    singular: 'short link',
+    plural: 'short links',
+  },
 } as const satisfies Record<string, McpEntity>;
