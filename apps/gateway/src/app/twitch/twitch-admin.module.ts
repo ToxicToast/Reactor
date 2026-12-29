@@ -44,5 +44,7 @@ import { TwitchGateway } from './twitch.gateway.js';
     },
     provideClass(TwitchGateway, [TWITCH_BOT_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [TwitchGateway],
 })
 export class TwitchAdminModule {}

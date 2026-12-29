@@ -40,5 +40,7 @@ import { InstagramGateway } from './instagram.gateway.js';
     },
     provideClass(InstagramGateway, [INSTAGRAM_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [InstagramGateway],
 })
 export class InstagramAdminModule {}

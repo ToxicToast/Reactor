@@ -27,5 +27,7 @@ import { PublishingGateway } from './publishing.gateway.js';
   providers: [
     provideClass(PublishingGateway, [PUBLISHER_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [PublishingGateway],
 })
 export class PublishingAdminModule {}

@@ -27,5 +27,7 @@ import { WebhooksGateway } from './webhooks.gateway.js';
   providers: [
     provideClass(WebhooksGateway, [WEBHOOK_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [WebhooksGateway],
 })
 export class WebhooksAdminModule {}

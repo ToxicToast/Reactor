@@ -21,7 +21,10 @@ import {
   ReportAccountListResponseDto,
   ReportRefParamDto,
 } from '../dtos/index.js';
-import { reportFilterOf, reportMeasureOf } from '../functions/index.js';
+import {
+  postPatternsRequestOf,
+  postReportsRequestOf,
+} from '../functions/index.js';
 import { ReportsGateway } from '../reports.gateway';
 
 @ApiTags('Admin · Reports')
@@ -52,12 +55,7 @@ export class ReportsController {
   posts(
     @Query() query: ListPostReportsQueryDto,
   ): Observable<ListPostReportsResponse> {
-    return this.reports.listPosts({
-      filter: reportFilterOf(query),
-      sort: reportMeasureOf(query),
-      limit: query.limit ?? 0,
-      offset: query.offset ?? 0,
-    });
+    return this.reports.listPosts(postReportsRequestOf(query));
   }
 
   @Get('posts/:platform/:remote_id')
@@ -74,10 +72,7 @@ export class ReportsController {
   patterns(
     @Query() query: PostPatternsQueryDto,
   ): Observable<GetPostPatternsResponse> {
-    return this.reports.patterns({
-      filter: reportFilterOf(query),
-      measure: reportMeasureOf(query),
-    });
+    return this.reports.patterns(postPatternsRequestOf(query));
   }
 
   @Get('clips/:id')

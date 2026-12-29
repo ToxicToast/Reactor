@@ -19,5 +19,7 @@ import { AuditGateway } from './audit.gateway.js';
   ],
   controllers: [AuditController],
   providers: [provideClass(AuditGateway, [AUDIT_GRPC_CLIENT, RequestMetadata])],
+  /** für die MCP-Tools */
+  exports: [AuditGateway],
 })
 export class AuditAdminModule {}
