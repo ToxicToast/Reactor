@@ -3,3 +3,7 @@ export * from './foodfolio.tools.js';
 export * from './openfoodfacts.tools.js';
 export * from './blog.tools.js';
 export * from './shortener.tools.js';
+export * from './twitch.tools.js';
+export * from './social.tools.js';
+export * from './publishing.tools.js';
+export * from './admin.tools.js';

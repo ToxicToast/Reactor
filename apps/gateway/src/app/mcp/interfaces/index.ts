@@ -8,3 +8,4 @@ export * from './removable-gateway.interface.js';
 export * from './renamable-gateway.interface.js';
 export * from './tree-gateway.interface.js';
 export * from './titled-gateway.interface.js';
+export * from './mcp-connection-calls.interface.js';
