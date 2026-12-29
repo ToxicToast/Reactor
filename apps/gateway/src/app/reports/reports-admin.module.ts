@@ -27,5 +27,7 @@ import { ReportsGateway } from './reports.gateway.js';
   providers: [
     provideClass(ReportsGateway, [PUBLISHER_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [ReportsGateway],
 })
 export class ReportsAdminModule {}

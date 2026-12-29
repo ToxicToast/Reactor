@@ -1,4 +1,5 @@
 import type {
+  CategoryId,
   ItemDetailData,
   ItemDetailId,
   ItemDetailTitles,
@@ -33,4 +34,14 @@ export interface ListItemStockInput {
 export interface WarnExpiringOutput {
   readonly expiring: number;
   readonly expired: number;
+}
+
+/** ein Item mit seinem Bestand in Packungen, geöffnete eingerechnet */
+export interface ItemStockLevel {
+  readonly item_id: ItemId;
+  readonly title: string;
+  readonly category_id: CategoryId;
+  readonly stock: number;
+  readonly min_sku: number;
+  readonly max_sku: number;
 }

@@ -23,6 +23,7 @@ import type {
 } from '@toxictoast/contracts-grpc';
 import type { Observable } from 'rxjs';
 import { IdParamDto } from '../../common/dtos/index.js';
+import { pagingOf } from '../../common/functions/index.js';
 import {
   AssignClipStreamDto,
   ClipListResponseDto,
@@ -47,10 +48,7 @@ export class ClipsController {
   list(
     @Query() query: ListClipsQueryDto,
   ): Observable<ListScheduledClipsResponse> {
-    return this.publishing.list({
-      limit: query.limit ?? 0,
-      offset: query.offset ?? 0,
-    });
+    return this.publishing.list(pagingOf(query));
   }
 
   @Get(':id')

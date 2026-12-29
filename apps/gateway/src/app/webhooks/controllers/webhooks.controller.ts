@@ -34,7 +34,7 @@ import {
   WebhookResponseDto,
   WebhookSecretResponseDto,
 } from '../dtos/index.js';
-import { webhookDeliveryView } from '../functions/index.js';
+import { webhookDeliveryListView } from '../functions/index.js';
 import type { WebhookDeliveryView } from '../interfaces/index.js';
 import { WebhooksGateway } from '../webhooks.gateway.js';
 
@@ -86,10 +86,8 @@ export class WebhooksController {
     @Param() { id }: IdParamDto,
     @Query() query: WebhookDeliveriesQueryDto,
   ): Observable<{ deliveries: Array<WebhookDeliveryView> }> {
-    return this.webhooks.listDeliveries({ webhook_id: id, ...query }).pipe(
-      map((response) => {
-        return { deliveries: response.deliveries.map(webhookDeliveryView) };
-      }),
-    );
+    return this.webhooks
+      .listDeliveries({ webhook_id: id, ...query })
+      .pipe(map(webhookDeliveryListView));
   }
 }

@@ -7,6 +7,7 @@ import {
 } from '@toxictoast/foodfolio-domain';
 import { Result } from '@toxictoast/shared-kernel';
 import type { ShoppingList, ShoppingSuggestion } from '../../data/index.js';
+import { stockLevelsOf } from '../../functions/index.js';
 
 /** berechnete Vorschläge aus dem Bestand plus die offenen manuellen Einträge */
 export class GetShoppingListUseCase implements UseCase<void, ShoppingList> {
@@ -23,21 +24,17 @@ export class GetShoppingListUseCase implements UseCase<void, ShoppingList> {
       this.entries.findOpen(),
     ]);
 
-    const suggestions: Array<ShoppingSuggestion> = items
-      .map((item) => {
-        const count = stock.get(item.id) ?? 0;
+    const suggestions: Array<ShoppingSuggestion> = stockLevelsOf(items, stock)
+      .map((level) => {
         return {
-          item_id: item.id,
-          title: item.title,
-          category_id: item.category_id,
-          stock: count,
-          min_sku: item.min_sku,
-          max_sku: item.max_sku,
-          needed: restockNeedOf(item, count),
+          ...level,
+          needed: restockNeedOf(
+            { min_sku: level.min_sku, max_sku: level.max_sku },
+            level.stock,
+          ),
         };
       })
-      .filter((suggestion) => suggestion.needed > 0)
-      .sort((left, right) => left.title.localeCompare(right.title));
+      .filter((suggestion) => suggestion.needed > 0);
 
     return Result.ok({ suggestions, entries });
   }

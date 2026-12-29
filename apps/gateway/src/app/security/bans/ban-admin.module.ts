@@ -27,5 +27,7 @@ import { BanGateway } from './ban.gateway.js';
   providers: [
     provideClass(BanGateway, [SECURITY_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [BanGateway],
 })
 export class BanAdminModule {}

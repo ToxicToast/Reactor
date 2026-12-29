@@ -1,15 +1,13 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import {
-  TwitchFollowState,
-  type ListFollowsResponse,
-} from '@toxictoast/contracts-grpc';
+import type { ListFollowsResponse } from '@toxictoast/contracts-grpc';
 import type { Observable } from 'rxjs';
 import {
   ChannelIdParamDto,
   FollowListResponseDto,
   FollowQueryDto,
 } from '../dtos/index.js';
+import { followsRequestOf } from '../functions/index.js';
 import { TwitchServiceGateway } from '../twitch-service.gateway.js';
 
 @ApiTags('Admin · Twitch')
@@ -22,12 +20,8 @@ export class TwitchFollowsController {
   @ApiOkResponse({ type: FollowListResponseDto })
   list(
     @Param() { channel_id }: ChannelIdParamDto,
-    @Query() { state, ...query }: FollowQueryDto,
+    @Query() query: FollowQueryDto,
   ): Observable<ListFollowsResponse> {
-    return this.twitch.listFollows({
-      channel_id,
-      ...query,
-      state: state ?? TwitchFollowState.TWITCH_FOLLOW_STATE_UNSPECIFIED,
-    });
+    return this.twitch.listFollows(followsRequestOf(channel_id, query));
   }
 }

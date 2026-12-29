@@ -39,5 +39,7 @@ import { TikTokGateway } from './tiktok.gateway.js';
     },
     provideClass(TikTokGateway, [TIKTOK_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [TikTokGateway],
 })
 export class TikTokAdminModule {}

@@ -41,5 +41,7 @@ import { TwitchServiceGateway } from './twitch-service.gateway.js';
   providers: [
     provideClass(TwitchServiceGateway, [TWITCH_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [TwitchServiceGateway],
 })
 export class TwitchServiceModule {}

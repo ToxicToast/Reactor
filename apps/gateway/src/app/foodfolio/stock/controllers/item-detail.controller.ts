@@ -21,6 +21,7 @@ import type {
   DeleteItemDetailResponse,
   DiscardItemDetailResponse,
   GetItemDetailResponse,
+  GetStockOverviewResponse,
   ListItemStockResponse,
   OpenItemDetailResponse,
   PurchaseItemDetailsResponse,
@@ -34,6 +35,7 @@ import {
   ItemDetailLocationDto,
   ItemDetailResponseDto,
   PurchaseItemDetailsDto,
+  StockOverviewResponseDto,
 } from '../dtos/index.js';
 import { ItemDetailGateway } from '../item-detail.gateway.js';
 
@@ -49,6 +51,12 @@ export class ItemDetailController {
     @Body() body: PurchaseItemDetailsDto,
   ): Observable<PurchaseItemDetailsResponse> {
     return this.stock.purchase(body);
+  }
+
+  @Get('overview')
+  @ApiOkResponse({ type: StockOverviewResponseDto })
+  overview(): Observable<GetStockOverviewResponse> {
+    return this.stock.overview();
   }
 
   @Get('items/:id')

@@ -60,5 +60,16 @@ import { WarehouseGateway } from './warehouses/warehouse.gateway.js';
     provideClass(ItemDetailGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
     provideClass(ShoppingGateway, [FOODFOLIO_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [
+    WarehouseGateway,
+    CompanyGateway,
+    PackagingGateway,
+    FoodfolioCategoryGateway,
+    LocationGateway,
+    ItemGateway,
+    ItemDetailGateway,
+    ShoppingGateway,
+  ],
 })
 export class FoodfolioModule {}

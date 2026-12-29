@@ -39,5 +39,7 @@ import { YouTubeGateway } from './youtube.gateway.js';
     },
     provideClass(YouTubeGateway, [YOUTUBE_GRPC_CLIENT, RequestMetadata]),
   ],
+  /** für die MCP-Tools */
+  exports: [YouTubeGateway],
 })
 export class YouTubeAdminModule {}

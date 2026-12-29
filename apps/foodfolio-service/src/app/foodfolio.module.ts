@@ -42,6 +42,7 @@ import {
   GetLocationUseCase,
   GetPackagingUseCase,
   GetShoppingListUseCase,
+  GetStockOverviewUseCase,
   GetWarehouseUseCase,
   ListCategoriesUseCase,
   ListCompaniesUseCase,
@@ -428,6 +429,10 @@ const { CLOCK, DOMAIN_CONTEXT } = TOKENS;
       DomainPersistence,
       CLOCK,
       EXPIRY_WARNING_DAYS,
+    ]),
+    provideClass(GetStockOverviewUseCase, [
+      ITEM_REPOSITORY,
+      ITEM_DETAIL_REPOSITORY,
     ]),
 
     // ── Shopping ────────────────────────────────
