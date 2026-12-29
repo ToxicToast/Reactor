@@ -58,7 +58,7 @@ describe('FoodfolioTools', () => {
   };
 
   it('registers every foodfolio endpoint as a tool', () => {
-    expect(handlers.size).toBe(62);
+    expect(handlers.size).toBe(63);
   });
 
   it('creates a shop through the titled tools', async () => {

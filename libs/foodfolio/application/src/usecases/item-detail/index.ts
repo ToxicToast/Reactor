@@ -8,3 +8,4 @@ export * from './restore-item-detail.usecase.js';
 export * from './get-item-detail.usecase.js';
 export * from './list-item-stock.usecase.js';
 export * from './warn-expiring-item-details.usecase.js';
+export * from './get-stock-overview.usecase.js';

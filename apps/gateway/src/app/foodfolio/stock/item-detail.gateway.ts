@@ -6,6 +6,7 @@ import {
   type DiscardItemDetailResponse,
   type GetItemDetailRequest,
   type GetItemDetailResponse,
+  type GetStockOverviewResponse,
   type ItemDetailServiceClient,
   type ListItemStockResponse,
   type OpenItemDetailResponse,
@@ -62,5 +63,9 @@ export class ItemDetailGateway extends GrpcGateway<ItemDetailServiceClient> {
 
   listStock(itemId: string): Observable<ListItemStockResponse> {
     return this.service.listItemStock({ item_id: itemId }, this.metadata());
+  }
+
+  overview(): Observable<GetStockOverviewResponse> {
+    return this.service.getStockOverview({}, this.metadata());
   }
 }

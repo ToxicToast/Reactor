@@ -1,10 +1,10 @@
 import type {
-  CategoryId,
   ItemId,
   ShoppingEntryAnemic,
   ShoppingEntryData,
   ShoppingEntryId,
 } from '@toxictoast/foodfolio-domain';
+import type { ItemStockLevel } from './item-detail.data.js';
 
 export interface UpdateShoppingEntryInput extends ShoppingEntryData {
   readonly id: ShoppingEntryId;
@@ -19,13 +19,7 @@ export interface CompleteShoppingEntriesInput {
 }
 
 /** ein berechneter Vorschlag: das Item liegt unter dem Mindestbestand */
-export interface ShoppingSuggestion {
-  readonly item_id: ItemId;
-  readonly title: string;
-  readonly category_id: CategoryId;
-  readonly stock: number;
-  readonly min_sku: number;
-  readonly max_sku: number;
+export interface ShoppingSuggestion extends ItemStockLevel {
   readonly needed: number;
 }
 

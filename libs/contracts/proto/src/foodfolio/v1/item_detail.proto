@@ -13,6 +13,7 @@ service ItemDetailService {
   rpc GetItemDetail(GetItemDetailRequest) returns (GetItemDetailResponse);
   rpc ListItemStock(ListItemStockRequest) returns (ListItemStockResponse);
   rpc WarnExpiringItemDetails(WarnExpiringItemDetailsRequest) returns (WarnExpiringItemDetailsResponse);
+  rpc GetStockOverview(GetStockOverviewRequest) returns (GetStockOverviewResponse);
 }
 
 message ItemDetail {
@@ -36,6 +37,15 @@ message ItemDetail {
   string item_title = 18;
   string variant_title = 19;
   string location_title = 20;
+}
+
+message ItemStockLevel {
+  string item_id = 1;
+  string title = 2;
+  string category_id = 3;
+  int32 stock = 4;
+  int32 min_sku = 5;
+  int32 max_sku = 6;
 }
 
 message PurchaseItemDetailsRequest {
@@ -126,4 +136,10 @@ message WarnExpiringItemDetailsRequest {}
 message WarnExpiringItemDetailsResponse {
   int32 expiring = 1;
   int32 expired = 2;
+}
+
+message GetStockOverviewRequest {}
+
+message GetStockOverviewResponse {
+  repeated ItemStockLevel items = 1;
 }

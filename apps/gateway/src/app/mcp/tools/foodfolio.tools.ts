@@ -273,6 +273,18 @@ export class FoodfolioTools implements McpTools {
 
   private registerStock(server: McpServer): void {
     server.registerTool(
+      toolNameOf(FOODFOLIO_STOCK, MCP_TOOL_ACTIONS.OVERVIEW),
+      {
+        title: 'Stock overview',
+        description:
+          'Lists every item with its stock in packages (opened ones included), min_sku and max_sku in one call. Use it to check which ingredients of a recipe are at home; stock 0 means none.',
+        annotations: MCP_ANNOTATIONS.READ,
+      },
+      async () => {
+        return toolResultOf(this.stock.overview());
+      },
+    );
+    server.registerTool(
       toolNameOf(FOODFOLIO_STOCK, MCP_TOOL_ACTIONS.LIST_FOR_ITEM),
       {
         title: 'Stock of an item',

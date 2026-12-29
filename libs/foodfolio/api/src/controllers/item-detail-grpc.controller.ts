@@ -10,6 +10,7 @@ import {
   type DiscardItemDetailResponse,
   type GetItemDetailRequest,
   type GetItemDetailResponse,
+  type GetStockOverviewResponse,
   type ItemDetailServiceController,
   type ListItemStockRequest,
   type ListItemStockResponse,
@@ -28,6 +29,7 @@ import {
   DeleteItemDetailUseCase,
   DiscardItemDetailUseCase,
   GetItemDetailUseCase,
+  GetStockOverviewUseCase,
   ListItemStockUseCase,
   OpenItemDetailUseCase,
   PurchaseItemDetailsUseCase,
@@ -60,6 +62,7 @@ export class ItemDetailGrpcController implements ItemDetailServiceController {
     private readonly getItemDetailUseCase: GetItemDetailUseCase,
     private readonly listItemStockUseCase: ListItemStockUseCase,
     private readonly warnExpiringItemDetailsUseCase: WarnExpiringItemDetailsUseCase,
+    private readonly getStockOverviewUseCase: GetStockOverviewUseCase,
     private readonly actors: ActorProvider,
   ) {}
 
@@ -181,6 +184,12 @@ export class ItemDetailGrpcController implements ItemDetailServiceController {
     requirePermission(this.actors.current(), FoodfolioPermission.STOCK_WRITE);
     const output = unwrap(await this.warnExpiringItemDetailsUseCase.execute());
     return { expiring: output.expiring, expired: output.expired };
+  }
+
+  async getStockOverview(): Promise<GetStockOverviewResponse> {
+    requirePermission(this.actors.current(), FoodfolioPermission.STOCK_READ);
+    const items = unwrap(await this.getStockOverviewUseCase.execute());
+    return { items };
   }
 
   private withDeleted(requested: boolean): boolean {

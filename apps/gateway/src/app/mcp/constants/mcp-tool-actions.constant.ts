@@ -15,6 +15,7 @@ export const MCP_TOOL_ACTIONS = {
   ADD: 'add',
   REMOVE: 'remove',
   LIST_FOR_ITEM: 'list_for_item',
+  OVERVIEW: 'overview',
   PURCHASE: 'purchase',
   OPEN: 'open',
   CONSUME: 'consume',

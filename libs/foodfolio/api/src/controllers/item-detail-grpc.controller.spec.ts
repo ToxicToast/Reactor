@@ -9,6 +9,7 @@ import {
   DeleteItemDetailUseCase,
   DiscardItemDetailUseCase,
   GetItemDetailUseCase,
+  GetStockOverviewUseCase,
   ListItemStockUseCase,
   OpenItemDetailUseCase,
   PurchaseItemDetailsUseCase,
@@ -147,6 +148,7 @@ describe('ItemDetailGrpcController', () => {
         ctx.date,
         3,
       ),
+      new GetStockOverviewUseCase(items, details),
       actors,
     );
   });
@@ -219,5 +221,15 @@ describe('ItemDetailGrpcController', () => {
     expect(await grpcCode(controller.listItemStock({ item_id: cola.id }))).toBe(
       status.UNAUTHENTICATED,
     );
+  });
+
+  it('lists every item with its stock', async () => {
+    await buy(2);
+
+    const { items } = await controller.getStockOverview();
+
+    expect(items).toEqual([
+      expect.objectContaining({ title: 'Cola', stock: 2, min_sku: 2 }),
+    ]);
   });
 });
