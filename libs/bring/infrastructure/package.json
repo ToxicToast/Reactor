@@ -17,7 +17,27 @@
     "tags": [
       "scope:bring",
       "type:infrastructure"
-    ]
+    ],
+    "targets": {
+      "migration-generate": {
+        "command": "tsx --env-file=libs/bring/infrastructure/.env node_modules/typeorm/cli.js migration:generate -d libs/bring/infrastructure/typeorm.data-source.ts libs/bring/infrastructure/src/migrations/{args.name}"
+      },
+      "migration-run": {
+        "command": "tsx --env-file=libs/bring/infrastructure/.env node_modules/typeorm/cli.js migration:run -d libs/bring/infrastructure/typeorm.data-source.ts"
+      },
+      "migration-revert": {
+        "command": "tsx --env-file=libs/bring/infrastructure/.env node_modules/typeorm/cli.js migration:revert -d libs/bring/infrastructure/typeorm.data-source.ts"
+      }
+    }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/bring-application": "*",
+    "@toxictoast/bring-domain": "*",
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-persistence": "*",
+    "@toxictoast/shared-system": "*",
+    "@toxictoast/shared-types": "*",
+    "bring-shopping": "^2.1.0",
+    "typeorm": "^1.1.2"
+  }
 }
