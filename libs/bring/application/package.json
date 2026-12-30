@@ -1,0 +1,33 @@
+{
+  "name": "@toxictoast/bring-application",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "import": "./src/testing/index.ts",
+      "default": "./src/testing/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "nx": {
+    "name": "bring-application",
+    "tags": [
+      "scope:bring",
+      "type:application"
+    ]
+  },
+  "dependencies": {
+    "@toxictoast/bring-domain": "*",
+    "@toxictoast/shared-application": "*",
+    "@toxictoast/shared-kernel": "*"
+  }
+}

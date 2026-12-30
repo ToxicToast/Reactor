@@ -263,6 +263,21 @@
     },
     {
       "path": "./apps/openfoodfacts-integration"
+    },
+    {
+      "path": "./libs/bring/domain"
+    },
+    {
+      "path": "./libs/bring/application"
+    },
+    {
+      "path": "./libs/bring/infrastructure"
+    },
+    {
+      "path": "./libs/bring/api"
+    },
+    {
+      "path": "./apps/bring-integration"
     }
   ],
   "compilerOptions": {}
