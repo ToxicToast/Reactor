@@ -38,6 +38,12 @@
   "references": [
     {
       "path": "../../libs/web/shared/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/web/shared/auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/web/shared/api/tsconfig.lib.json"
     }
   ]
 }

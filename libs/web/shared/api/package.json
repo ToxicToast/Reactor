@@ -19,5 +19,9 @@
       "platform:web"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.17.0",
+    "@toxictoast/web-shared-auth": "*",
+    "@toxictoast/shared-types": "*"
+  }
 }

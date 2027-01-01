@@ -1,6 +1,7 @@
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -12,6 +13,7 @@ import {
 } from '@toxictoast/web-shared-ui';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ADMIN_NAVIGATION, ADMIN_TEXTS } from '../constants/index';
+import { AdminUserMenu } from './admin-user-menu';
 
 export function AdminSidebar() {
   const location = useLocation();
@@ -51,6 +53,9 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <AdminUserMenu />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
