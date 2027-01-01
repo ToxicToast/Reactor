@@ -21,7 +21,7 @@
     ]
   },
   "dependencies": {
-    "@nestjs/common": "^11.0.0",
+    "@nestjs/common": "^12.0.0",
     "@toxictoast/contracts-grpc": "*",
     "@toxictoast/instagram-application": "*",
     "@toxictoast/instagram-domain": "*",
