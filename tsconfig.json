@@ -278,6 +278,18 @@
     },
     {
       "path": "./apps/bring-integration"
+    },
+    {
+      "path": "./apps/admin-ui"
+    },
+    {
+      "path": "./libs/web/shared/ui"
+    },
+    {
+      "path": "./libs/web/shared/auth"
+    },
+    {
+      "path": "./libs/web/shared/api"
     }
   ],
   "compilerOptions": {}

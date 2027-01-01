@@ -18,11 +18,20 @@ const dependencyCheckIgnoredFiles = [
   '{projectRoot}/jest.config.cts',
   '{projectRoot}/jest.integration.config.cts',
   '{projectRoot}/webpack.config.js',
+  '{projectRoot}/vite.config.mts',
   '{projectRoot}/**/*.spec.ts',
+  '{projectRoot}/**/*.spec.tsx',
   '{projectRoot}/src/**/testing/**',
 ];
 
 const runtimeOnlyPackages = ['tslib', 'reflect-metadata'];
+
+// Nur per CSS-@import genutzt (Theme der UI-Lib); @nx/dependency-checks liest kein CSS.
+const cssOnlyPackages = [
+  'shadcn',
+  'tw-animate-css',
+  '@fontsource-variable/inter',
+];
 
 // Apps brauchen diese Pakete zur Laufzeit (Treiber, Nest-Plattform, Peers), ohne sie direkt zu importieren.
 const appRuntimePackages = [
@@ -64,7 +73,7 @@ const workspaceConfig = [
   ...nx.configs['flat/javascript'],
   { ignores: ['**/dist', 'libs/contracts/grpc/src/generated/**'] },
   {
-    files: ['**/*.ts', '**/*.js'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'warn',
@@ -74,7 +83,7 @@ const workspaceConfig = [
         'error',
         {
           enforceBuildableLibDependency: false,
-          allow: [],
+          allow: ['^#(components|hooks|lib)/'],
           depConstraints: [
             // ── Schichten ───────────────────────────────
             {
@@ -120,6 +129,10 @@ const workspaceConfig = [
               onlyDependOnLibsWithTags: ['type:contracts', 'type:types'],
             },
             {
+              sourceTag: 'type:ui',
+              onlyDependOnLibsWithTags: ['type:ui', 'type:types'],
+            },
+            {
               sourceTag: 'type:app',
               onlyDependOnLibsWithTags: [
                 'type:domain',
@@ -127,6 +140,7 @@ const workspaceConfig = [
                 'type:infrastructure',
                 'type:api',
                 'type:contracts',
+                'type:ui',
                 'type:types',
               ],
             },
@@ -295,13 +309,26 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:admin',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:types'],
+            },
+
+            // ── Plattformen ─────────────────────────────
+            {
+              sourceTag: 'platform:web',
+              onlyDependOnLibsWithTags: ['platform:web', 'scope:types'],
+            },
           ],
         },
       ],
     },
   },
   // Patterns gelten relativ zur geladenen Projekt-Config, daher **/package.json statt libs/** bzw. apps/*.
-  dependencyChecks(['**/package.json'], runtimeOnlyPackages),
+  dependencyChecks(
+    ['**/package.json'],
+    [...runtimeOnlyPackages, ...cssOnlyPackages],
+  ),
 ];
 
 export const appConfig = [

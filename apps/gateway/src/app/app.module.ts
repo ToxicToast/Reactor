@@ -42,6 +42,7 @@ import { WebhooksAdminModule } from './webhooks/webhooks-admin.module.js';
 import { FoodfolioModule } from './foodfolio/foodfolio.module.js';
 import { OpenFoodFactsModule } from './openfoodfacts/openfoodfacts.module.js';
 import { BringModule } from './bring/bring.module.js';
+import { SessionModule } from './session/session.module.js';
 import { McpModule } from './mcp/mcp.module.js';
 
 @Module({
@@ -88,6 +89,7 @@ import { McpModule } from './mcp/mcp.module.js';
     FoodfolioModule,
     OpenFoodFactsModule,
     BringModule,
+    SessionModule,
     McpModule,
   ],
   providers: [
