@@ -18,7 +18,9 @@ const dependencyCheckIgnoredFiles = [
   '{projectRoot}/jest.config.cts',
   '{projectRoot}/jest.integration.config.cts',
   '{projectRoot}/webpack.config.js',
+  '{projectRoot}/vite.config.mts',
   '{projectRoot}/**/*.spec.ts',
+  '{projectRoot}/**/*.spec.tsx',
   '{projectRoot}/src/**/testing/**',
 ];
 
@@ -64,7 +66,7 @@ const workspaceConfig = [
   ...nx.configs['flat/javascript'],
   { ignores: ['**/dist', 'libs/contracts/grpc/src/generated/**'] },
   {
-    files: ['**/*.ts', '**/*.js'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'warn',
@@ -120,6 +122,10 @@ const workspaceConfig = [
               onlyDependOnLibsWithTags: ['type:contracts', 'type:types'],
             },
             {
+              sourceTag: 'type:ui',
+              onlyDependOnLibsWithTags: ['type:ui', 'type:types'],
+            },
+            {
               sourceTag: 'type:app',
               onlyDependOnLibsWithTags: [
                 'type:domain',
@@ -127,6 +133,7 @@ const workspaceConfig = [
                 'type:infrastructure',
                 'type:api',
                 'type:contracts',
+                'type:ui',
                 'type:types',
               ],
             },
@@ -294,6 +301,16 @@ const workspaceConfig = [
                 'scope:shared',
                 'scope:types',
               ],
+            },
+            {
+              sourceTag: 'scope:admin',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:types'],
+            },
+
+            // ── Plattformen ─────────────────────────────
+            {
+              sourceTag: 'platform:web',
+              onlyDependOnLibsWithTags: ['platform:web', 'scope:types'],
             },
           ],
         },
