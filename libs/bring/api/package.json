@@ -20,5 +20,11 @@
       "type:api"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@toxictoast/shared-kernel": "*",
+    "@toxictoast/shared-grpc": "*",
+    "@toxictoast/bring-application": "*",
+    "@toxictoast/contracts-grpc": "*",
+    "@nestjs/common": "^11.0.0"
+  }
 }

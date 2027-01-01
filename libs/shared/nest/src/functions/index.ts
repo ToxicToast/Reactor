@@ -7,3 +7,4 @@ export * from './actor-to-metadata.function.js';
 export * from './correlation-from-metadata.function.js';
 export * from './add-correlation-metadata.function.js';
 export * from './provide-secret-rotation.function.js';
+export * from './system-actor-metadata.function.js';

@@ -36,5 +36,7 @@ export * from './generated/foodfolio/v1/shopping.js';
 
 export * from './generated/openfoodfacts/v1/openfoodfacts.js';
 
+export * from './generated/bring/v1/bring.js';
+
 export * from './permissions/index.js';
 export * from './clients/index.js';

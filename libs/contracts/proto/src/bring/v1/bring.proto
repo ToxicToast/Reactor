@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package bring.v1;
+
+service BringService {
+  /** schreibt die Foodfolio-Einkaufsliste nach Bring! */
+  rpc SyncBring(SyncBringRequest) returns (SyncBringResponse);
+}
+
+message SyncBringRequest {}
+
+message SyncBringResponse {
+  int32 saved = 1;
+  int32 removed = 2;
+}

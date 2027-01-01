@@ -1,10 +1,7 @@
 import type { Metadata } from '@grpc/grpc-js';
 import { WorkerHost } from '@nestjs/bullmq';
-import { ActorType, type DomainContext } from '@toxictoast/shared-kernel';
-import {
-  actorToMetadata,
-  addCorrelationMetadata,
-} from '@toxictoast/shared-nest';
+import type { DomainContext } from '@toxictoast/shared-kernel';
+import { systemActorMetadata } from '@toxictoast/shared-nest';
 import type { CorrelationContext } from '@toxictoast/shared-system';
 import { UnrecoverableError, type Job } from 'bullmq';
 
@@ -26,13 +23,9 @@ export abstract class SystemJobProcessor extends WorkerHost {
   protected abstract dispatch(job: Job): Promise<unknown>;
 
   protected metadataFor(permissions: ReadonlyArray<string>): Metadata {
-    return addCorrelationMetadata(
-      actorToMetadata({
-        type: ActorType.SYSTEM,
-        id: this.actorId,
-        ip: null,
-        permissions,
-      }),
+    return systemActorMetadata(
+      this.actorId,
+      permissions,
       this.correlations.current(),
     );
   }
