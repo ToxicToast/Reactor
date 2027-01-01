@@ -141,6 +141,38 @@ const workspaceConfig = [
                 'type:api',
                 'type:contracts',
                 'type:ui',
+                'type:state',
+                'type:feature',
+                'type:types',
+              ],
+            },
+
+            {
+              sourceTag: 'type:state',
+              onlyDependOnLibsWithTags: [
+                'type:domain',
+                'type:state',
+                'type:types',
+              ],
+            },
+            {
+              sourceTag: 'type:web-application',
+              onlyDependOnLibsWithTags: [
+                'type:domain',
+                'type:infrastructure',
+                'type:state',
+                'type:web-application',
+                'type:types',
+              ],
+            },
+            {
+              sourceTag: 'type:feature',
+              onlyDependOnLibsWithTags: [
+                'type:domain',
+                'type:web-application',
+                'type:state',
+                'type:feature',
+                'type:ui',
                 'type:types',
               ],
             },
@@ -311,7 +343,12 @@ const workspaceConfig = [
             },
             {
               sourceTag: 'scope:admin',
-              onlyDependOnLibsWithTags: ['scope:shared', 'scope:types'],
+              onlyDependOnLibsWithTags: [
+                'scope:admin',
+                'scope:blog',
+                'scope:shared',
+                'scope:types',
+              ],
             },
 
             // ── Plattformen ─────────────────────────────

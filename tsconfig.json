@@ -290,6 +290,24 @@
     },
     {
       "path": "./libs/web/shared/api"
+    },
+    {
+      "path": "./libs/web/shared/domain"
+    },
+    {
+      "path": "./libs/web/blog/domain"
+    },
+    {
+      "path": "./libs/web/blog/infrastructure"
+    },
+    {
+      "path": "./libs/web/blog/application"
+    },
+    {
+      "path": "./libs/web/blog/state"
+    },
+    {
+      "path": "./libs/web/blog/feature"
     }
   ],
   "compilerOptions": {}

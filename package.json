@@ -100,7 +100,8 @@
     "apps/*",
     "libs/*/*",
     "libs/shared/webhooks/*",
-    "libs/web/shared/*"
+    "libs/web/shared/*",
+    "libs/web/blog/*"
   ],
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1153.0",
