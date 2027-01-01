@@ -119,6 +119,7 @@
     "@twurple/eventsub-base": "^8.2.0",
     "@twurple/eventsub-ws": "^8.2.0",
     "axios": "^1.6.0",
+    "bring-shopping": "^2.1.0",
     "bullmq": "^5.81.5",
     "jose": "^5.10.0",
     "nestjs-zod": "^5.5.0",

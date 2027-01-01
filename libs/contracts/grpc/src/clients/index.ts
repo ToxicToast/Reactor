@@ -11,5 +11,6 @@ export * from './tiktok-grpc-client.constant.js';
 export * from './webhook-grpc-client.constant.js';
 export * from './foodfolio-grpc-client.constant.js';
 export * from './openfoodfacts-grpc-client.constant.js';
+export * from './bring-grpc-client.constant.js';
 
 export * from './grpc-client-env.constant.js';

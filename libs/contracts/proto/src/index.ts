@@ -118,3 +118,11 @@ export const OPENFOODFACTS_PACKAGE = 'openfoodfacts.v1';
 export const OPENFOODFACTS_PROTO_FILES = [
   'openfoodfacts/v1/openfoodfacts.proto',
 ].map((file) => join(PROTO_ROOT, file));
+
+/* --------------------- */
+
+export const BRING_PACKAGE = 'bring.v1';
+
+export const BRING_PROTO_FILES = ['bring/v1/bring.proto'].map((file) =>
+  join(PROTO_ROOT, file),
+);

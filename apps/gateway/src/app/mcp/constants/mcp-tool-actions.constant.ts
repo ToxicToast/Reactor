@@ -24,6 +24,7 @@ export const MCP_TOOL_ACTIONS = {
   CHECK: 'check',
   UNCHECK: 'uncheck',
   REFRESH: 'refresh',
+  SYNC: 'sync',
   GET_BY_SLUG: 'get_by_slug',
   PUBLISH: 'publish',
   ARCHIVE: 'archive',

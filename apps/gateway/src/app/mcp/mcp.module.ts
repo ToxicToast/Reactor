@@ -44,6 +44,8 @@ import { WebhooksAdminModule } from '../webhooks/webhooks-admin.module.js';
 import { WebhooksGateway } from '../webhooks/webhooks.gateway.js';
 import { YouTubeAdminModule } from '../youtube/youtube-admin.module.js';
 import { YouTubeGateway } from '../youtube/youtube.gateway.js';
+import { BringGateway } from '../bring/bring.gateway.js';
+import { BringModule } from '../bring/bring.module.js';
 import { McpController, McpMetadataController } from './controllers/index.js';
 import { mcpConfigOf } from './functions/index.js';
 import type { McpTools } from './interfaces/index.js';
@@ -51,6 +53,7 @@ import { McpAuthorization, McpServerFactory } from './services/index.js';
 import {
   AdminTools,
   BlogTools,
+  BringTools,
   FoodfolioTools,
   OpenFoodFactsTools,
   PublishingTools,
@@ -67,6 +70,7 @@ const { KEYCLOAK_CONFIG, MCP_CONFIG, MCP_TOOLS } = GATEWAY_TOKENS;
     AuthModule,
     FoodfolioModule,
     OpenFoodFactsModule,
+    BringModule,
     BlogModule,
     ShortenerModule,
     TwitchAdminModule,
@@ -103,6 +107,7 @@ const { KEYCLOAK_CONFIG, MCP_CONFIG, MCP_TOOLS } = GATEWAY_TOKENS;
       OpenFoodFactsGateway,
     ]),
     provideClass(OpenFoodFactsTools, [OpenFoodFactsGateway]),
+    provideClass(BringTools, [BringGateway]),
     provideClass(BlogTools, [
       PostGateway,
       CommentGateway,
@@ -125,6 +130,7 @@ const { KEYCLOAK_CONFIG, MCP_CONFIG, MCP_TOOLS } = GATEWAY_TOKENS;
         SessionTools,
         FoodfolioTools,
         OpenFoodFactsTools,
+        BringTools,
         BlogTools,
         ShortenerTools,
         TwitchTools,

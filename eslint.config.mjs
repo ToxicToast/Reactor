@@ -286,6 +286,15 @@ const workspaceConfig = [
                 'scope:types',
               ],
             },
+            {
+              sourceTag: 'scope:bring',
+              onlyDependOnLibsWithTags: [
+                'scope:bring',
+                'scope:contracts',
+                'scope:shared',
+                'scope:types',
+              ],
+            },
           ],
         },
       ],
