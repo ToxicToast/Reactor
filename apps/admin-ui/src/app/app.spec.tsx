@@ -1,26 +1,16 @@
 import { render } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
-
+import { MemoryRouter } from 'react-router-dom';
 import App from './app';
 
 describe('App', () => {
-  it('should render successfully', () => {
-    const { baseElement } = render(
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>,
-    );
-    expect(baseElement).toBeTruthy();
-  });
-
-  it('should have a greeting as the title', () => {
+  it('shows the dashboard inside the admin layout', () => {
     const { getAllByText } = render(
-      <BrowserRouter>
+      <MemoryRouter>
         <App />
-      </BrowserRouter>,
+      </MemoryRouter>,
     );
-    expect(
-      getAllByText(new RegExp('Welcome admin-ui', 'gi')).length > 0,
-    ).toBeTruthy();
+
+    expect(getAllByText('Übersicht').length).toBeGreaterThan(0);
+    expect(getAllByText('Azkaban').length).toBeGreaterThan(0);
   });
 });

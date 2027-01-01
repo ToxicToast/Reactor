@@ -26,6 +26,13 @@ const dependencyCheckIgnoredFiles = [
 
 const runtimeOnlyPackages = ['tslib', 'reflect-metadata'];
 
+// Nur per CSS-@import genutzt (Theme der UI-Lib); @nx/dependency-checks liest kein CSS.
+const cssOnlyPackages = [
+  'shadcn',
+  'tw-animate-css',
+  '@fontsource-variable/inter',
+];
+
 // Apps brauchen diese Pakete zur Laufzeit (Treiber, Nest-Plattform, Peers), ohne sie direkt zu importieren.
 const appRuntimePackages = [
   ...runtimeOnlyPackages,
@@ -76,7 +83,7 @@ const workspaceConfig = [
         'error',
         {
           enforceBuildableLibDependency: false,
-          allow: [],
+          allow: ['^#(components|hooks|lib)/'],
           depConstraints: [
             // ── Schichten ───────────────────────────────
             {
@@ -318,7 +325,10 @@ const workspaceConfig = [
     },
   },
   // Patterns gelten relativ zur geladenen Projekt-Config, daher **/package.json statt libs/** bzw. apps/*.
-  dependencyChecks(['**/package.json'], runtimeOnlyPackages),
+  dependencyChecks(
+    ['**/package.json'],
+    [...runtimeOnlyPackages, ...cssOnlyPackages],
+  ),
 ];
 
 export const appConfig = [
