@@ -201,4 +201,9 @@ export const MCP_ENTITIES = {
     singular: 'webhook delivery',
     plural: 'webhook deliveries',
   },
+  BRING_LIST: {
+    prefix: 'bring_list',
+    singular: 'Bring! shopping list',
+    plural: 'Bring! shopping lists',
+  },
 } as const satisfies Record<string, McpEntity>;
